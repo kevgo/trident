@@ -1,9 +1,9 @@
 use crate::cli::input::{RunArgs, RunArgsWithTestAndScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::commands::lint::Lints;
-use crate::commands::{determine_scope, discover_stacks, fix, lint};
+use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope};
 use crate::config::{Config, DefaultTests, to_sequences};
-use crate::domain::{DetectedStacks, Operation, Result, Runnables, StackType};
+use crate::domain::{FilesToFix, FilesToLint, Operation, Result, Runnables, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -16,8 +16,14 @@ pub fn pitstop(
     let config = Config::load()?;
     let ignores = config.ignores()?;
     let repo = Repo::load();
-    let scope = determine_scope(&scope, repo.as_ref());
-    let stacks = discover_stacks(scope, repo.as_ref(), &ignores)?;
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
+        scope_flag: scope,
+        default_scope: None,
+        repo: repo.as_ref(),
+        ignores: &ignores,
+    });
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
     let tests = to_sequences(
         config.tests_for(
             &test,
@@ -30,28 +36,32 @@ pub fn pitstop(
     run_tasks(RunTasksArgs {
         run: &run,
         config: &config,
-        stacks: &stacks,
+        files_to_fix: &files_to_fix,
+        files_to_lint: &files_to_lint,
         repo: repo.as_ref(),
         tests,
     })
 }
 
+/// arguments for [`run_tasks`]
 pub(crate) struct RunTasksArgs<'a> {
-    pub run: &'a RunArgs,
-    pub config: &'a Config,
-    pub stacks: &'a DetectedStacks,
-    pub repo: Option<&'a Repo>,
-    pub tests: Vec<NonEmpty<ToolCall>>,
+    pub(crate) run: &'a RunArgs,
+    pub(crate) config: &'a Config,
+    pub(crate) files_to_fix: &'a FilesToFix,
+    pub(crate) files_to_lint: &'a FilesToLint,
+    pub(crate) repo: Option<&'a Repo>,
+
+    /// tests to run together with the global lints
+    pub(crate) tests: Vec<NonEmpty<ToolCall>>,
 }
 
-/// runs global fixes, then stack-specific fixes, then lints on the given stacks
-///
-/// `tests` run together with the global lints.
+/// runs global fixes, then stack-specific fixes and lints, then global lints and tests
 pub(crate) fn run_tasks(
     RunTasksArgs {
         run,
         config,
-        stacks,
+        files_to_fix,
+        files_to_lint,
         repo,
         tests,
     }: RunTasksArgs,
@@ -62,11 +72,15 @@ pub(crate) fn run_tasks(
     let stderr_to_stdout = true;
 
     // step 1: discover the runnables
-    let fixes = fix::determine_fixes(config, stacks)?;
-    let mut lints = lint::determine_lints(config, stacks, repo)?;
+    let fixes = fix::determine_fixes(config, files_to_fix)?;
+    let mut lints = lint::determine_lints(config, files_to_lint, repo)?;
     lints.global.extend(tests);
     if show.display_metadata() {
-        print_metadata(stacks, fixes.tool_calls().chain(lints.tool_calls()));
+        // the files to lint include the files to fix
+        print_metadata(
+            files_to_lint.stacks(),
+            fixes.tool_calls().chain(lints.tool_calls()),
+        );
         eprintln!("running {} tasks", fixes.len() + lints.len());
     }
     let Runnables {

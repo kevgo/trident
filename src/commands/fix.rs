@@ -1,11 +1,11 @@
-use super::{determine_scope, discover_stacks};
+use super::{LoadFilesInScopeArgs, load_files_in_scope};
 use crate::apps::delete_empty_folders;
 use crate::apps::delete_empty_folders::DeleteEmptyFolders;
 use crate::apps::keep_sorted;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::{Application, Config, ToolDefinition};
-use crate::domain::{DetectedStacks, Operation, Result, Runnables, StackType};
+use crate::domain::{FilesToFix, Operation, Result, Runnables, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -21,15 +21,20 @@ pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode
     let sequential = run.sequential;
     let stderr_to_stdout = true;
 
-    // step 2: discover the stacks
+    // step 2: determine the files to fix
     let repo = Repo::load();
-    let scope = determine_scope(&scope, repo.as_ref());
-    let stacks = discover_stacks(scope, repo.as_ref(), &ignores)?;
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
+        scope_flag: scope,
+        default_scope: None,
+        repo: repo.as_ref(),
+        ignores: &ignores,
+    });
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
 
     // step 3: discover the fixes to run
-    let fixes = determine_fixes(&config, &stacks)?;
+    let fixes = determine_fixes(&config, &files_to_fix)?;
     if show.display_metadata() {
-        print_metadata(&stacks, fixes.tool_calls());
+        print_metadata(files_to_fix.stacks(), fixes.tool_calls());
         eprintln!("running {} tasks", fixes.len());
     }
     let Runnables {
@@ -62,7 +67,7 @@ pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode
     Ok(exit_code)
 }
 
-pub fn determine_fixes(config: &Config, detected_stacks: &DetectedStacks) -> Result<Runnables> {
+pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Runnables> {
     // global fixes
     let mut global = Vec::new();
     if config.operation_enabled(&DeleteEmptyFolders {}, Operation::Fix)
@@ -73,8 +78,8 @@ pub fn determine_fixes(config: &Config, detected_stacks: &DetectedStacks) -> Res
 
     // stack-specific fixes
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for detected_stack in detected_stacks {
-        let stack_type = detected_stack.stack.stack_type();
+    for stack_to_fix in files_to_fix.stacks() {
+        let stack_type = stack_to_fix.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stacks_executables.entry(stack_type).or_default();
         let stack_fixes = stack_config.and_then(|stack_config| stack_config.fix.as_ref());
@@ -94,11 +99,11 @@ pub fn determine_fixes(config: &Config, detected_stacks: &DetectedStacks) -> Res
                     .map(|tool_def| tool_def.to_call(Operation::Fix, Some(stack_type))),
             );
         } else {
-            for default_fix in detected_stack.stack.fixes() {
+            for default_fix in stack_to_fix.stack.fixes() {
                 if config.operation_enabled(default_fix.as_ref(), Operation::Fix)
                     && default_fix.enabled_when().enabled_on_disk()
                 {
-                    stack_executables.extend(default_fix.fix_commands(detected_stack, config)?);
+                    stack_executables.extend(default_fix.fix_commands(stack_to_fix, config)?);
                 }
             }
         }
@@ -126,7 +131,7 @@ pub fn determine_fixes(config: &Config, detected_stacks: &DetectedStacks) -> Res
                 keep_sorted_ignores.extend_from_slice(op_config.ignore_files());
             }
             let sort_result = keep_sorted::fix_commands(keep_sorted::FixCommandsArgs {
-                detected_stacks,
+                files_to_fix,
                 global_ignores: config.ignore_files.as_ref(),
                 keep_sorted_ignores: &keep_sorted_ignores,
             })?;
