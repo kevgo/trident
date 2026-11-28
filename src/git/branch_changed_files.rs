@@ -173,7 +173,7 @@ mod tests {
         use crate::domain::{FileChange, FileChanges, Result};
         use crate::git::GitCommandExt;
         use crate::gittown::parent_branch;
-        use crate::gittown::tests::{append_branch, git_town_installed, gittown_repo};
+        use crate::gittown::testing::{append_branch, git_town_installed, gittown_repo};
         use tempfile::TempDir;
 
         #[test]

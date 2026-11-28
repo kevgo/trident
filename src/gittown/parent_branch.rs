@@ -14,36 +14,12 @@ pub(crate) fn parent_branch(repo: &Repo) -> Option<String> {
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
+mod tests {
     use super::parent_branch;
     use crate::domain::Result;
-    use crate::git::GitCommandExt;
     use crate::git::Repo;
-    use std::path::Path;
-    use std::process::Stdio;
+    use crate::gittown::testing::{append_branch, git_town_installed, gittown_repo};
     use tempfile::TempDir;
-
-    /// creates a Git repo that is configured for Git Town
-    pub(crate) fn gittown_repo(path: &Path) -> Result<Repo> {
-        let repo = Repo::init(path)?;
-        repo.git_command()
-            .args(["config", "git-town.main-branch", "main"])
-            .run()?;
-        Ok(repo)
-    }
-
-    /// creates a Git Town branch with the given name as a child of the current branch
-    pub(crate) fn append_branch(repo: &Repo, name: &str) -> Result<()> {
-        repo.git_command()
-            .args(["town", "append", name])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .run()
-    }
-
-    pub(crate) fn git_town_installed() -> bool {
-        which::which("git-town").is_ok()
-    }
 
     #[test]
     fn none_when_unconfigured() -> Result<()> {
