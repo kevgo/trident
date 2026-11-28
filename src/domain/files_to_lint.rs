@@ -31,7 +31,7 @@ impl FilesToLint {
     /// provides the changed files that aren't ignored,
     /// plus all files under `dir` of the stacks that the changes remove files from
     fn from_changes_in(changes: &FileChanges, dir: &Path, ignores: &Ignores) -> FilesToLint {
-        let not_ignored = |file: &&File| !ignores.matches_self_or_parent(file.as_ref());
+        let not_ignored = |file: &&File| !ignores.matches_path_or_parent(file.as_ref());
         let mut files: Vec<File> = changes.changed().filter(not_ignored).cloned().collect();
         let stacks_with_removed_files: AHashSet<StackType> = changes
             .removed()

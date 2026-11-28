@@ -22,7 +22,7 @@ impl FilesToFix {
     pub fn from_changes(changes: &FileChanges, ignores: &Ignores) -> FilesToFix {
         let files = changes
             .changed()
-            .filter(|file| !ignores.matches_self_or_parent(file.as_ref()))
+            .filter(|file| !ignores.matches_path_or_parent(file.as_ref()))
             .cloned();
         FilesToFix(stacks::group(files))
     }

@@ -19,13 +19,13 @@ impl FilesInWorkspace {
         let mut files = Vec::new();
         let ignores = ignores.clone();
         let walk = WalkBuilder::new(dir)
-            // This code still ignores most hidden files (all except the ".github" folder)
-            // using the filter below.
             .hidden(false)
             .filter_entry(move |entry| {
-                let entry_path = entry.path();
                 // exclude files ignored in the config file
-                !ignores.matches_self(entry_path, entry.file_type().is_some_and(|ft| ft.is_dir()))
+                !ignores.matches_path(
+                    entry.path(),
+                    entry.file_type().is_some_and(|ft| ft.is_dir()),
+                )
             })
             .build();
         for entry in walk {
