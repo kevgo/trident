@@ -7,6 +7,6 @@ pub fn install() -> Result<ExitCode> {
     if !Path::new(rta::FILE_NAME).is_file() {
         return Err(UserError::NoRunThatAppFile);
     }
-    let apps = rta::applications::all();
-    rta::commands::install_all(&apps).map_err(|err| UserError::Rta { err })
+    let all_apps = rta::applications::all();
+    rta::commands::install_all(&all_apps).map_err(|err| UserError::Rta { err })
 }
