@@ -1,5 +1,5 @@
 use crate::domain::Result;
-use crate::domain::{FileChanges, FileStatus};
+use crate::domain::{ChangeType, FileChanges};
 use crate::git::Repo;
 use crate::git::status::Record;
 
@@ -13,9 +13,9 @@ impl Repo {
             .filter(Record::is_change)
             .map(|record| {
                 let status = if record.is_removed() {
-                    FileStatus::Removed
+                    ChangeType::Removed
                 } else {
-                    FileStatus::Changed
+                    ChangeType::Changed
                 };
                 (record.path.into(), status)
             })
@@ -25,7 +25,7 @@ impl Repo {
 
 #[cfg(test)]
 mod tests {
-    use crate::domain::FileStatus::{Changed, Removed};
+    use crate::domain::ChangeType::{Changed, Removed};
     use crate::domain::Result;
     use crate::git::GitCommandExt;
     use crate::git::Repo;

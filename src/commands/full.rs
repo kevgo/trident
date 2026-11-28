@@ -18,7 +18,7 @@ pub fn full(RunArgsWithTest { run, test }: RunArgsWithTest) -> Result<ExitCode> 
         Operation::Test,
         None,
     );
-    run_tasks(RunTasksArgs {
+    pitstop::run_tasks(RunTasksArgs {
         run: &run,
         config: &config,
         files_to_fix: &files_to_fix,

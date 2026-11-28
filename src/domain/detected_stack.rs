@@ -1,6 +1,7 @@
 use crate::domain::{EnabledWhen, File, Files, Stack, StackType};
 
-/// a stack and the files of it that a command processes
+/// a stack and its files that a command processes
+// TODO: rename to StackWithFiles
 #[must_use]
 pub struct DetectedStack {
     pub stack: Box<dyn Stack>,

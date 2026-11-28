@@ -77,10 +77,10 @@ pub fn determine_lints(
                     .map(|tool| tool.to_call(Operation::Lint, Some(stack_type))),
             );
         } else {
-            for default_lint in detected_stack.stack.lints() {
+            for default_lint in stack_to_lint.stack.lints() {
                 if config.operation_enabled(default_lint.as_ref(), Operation::Lint)
                     && default_lint.enabled_when().enabled_on_disk()
-                    && let executables = default_lint.lint_commands(detected_stack, config)?
+                    && let executables = default_lint.lint_commands(stack_to_lint, config)?
                 {
                     stack_executables.extend(executables);
                 }

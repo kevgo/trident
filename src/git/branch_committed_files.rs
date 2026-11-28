@@ -1,5 +1,5 @@
 use crate::domain::Result;
-use crate::domain::{FileChanges, FileStatus};
+use crate::domain::{ChangeType, FileChanges};
 use crate::git::GitCommandExt;
 use crate::git::Repo;
 use crate::git::ZeroString;
@@ -35,9 +35,9 @@ fn parse_name_status(output: &ZeroString) -> FileChanges {
             break;
         };
         let file_status = if status == "D" {
-            FileStatus::Removed
+            ChangeType::Removed
         } else {
-            FileStatus::Changed
+            ChangeType::Changed
         };
         result.push((path.into(), file_status));
     }
@@ -51,7 +51,7 @@ fn log_unexpected_output(text: &str) {
 #[cfg(test)]
 mod tests {
     use super::parse_name_status;
-    use crate::domain::FileStatus::{Changed, Removed};
+    use crate::domain::ChangeType::{Changed, Removed};
     use crate::git::ZeroString;
 
     #[test]

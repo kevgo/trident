@@ -78,8 +78,8 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Run
 
     // stack-specific fixes
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for detected_stack in files_to_fix.stacks() {
-        let stack_type = detected_stack.stack.stack_type();
+    for stack_to_fix in files_to_fix.stacks() {
+        let stack_type = stack_to_fix.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stacks_executables.entry(stack_type).or_default();
         let stack_fixes = stack_config.and_then(|stack_config| stack_config.fix.as_ref());
@@ -99,11 +99,11 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Run
                     .map(|tool_def| tool_def.to_call(Operation::Fix, Some(stack_type))),
             );
         } else {
-            for default_fix in detected_stack.stack.fixes() {
+            for default_fix in stack_to_fix.stack.fixes() {
                 if config.operation_enabled(default_fix.as_ref(), Operation::Fix)
                     && default_fix.enabled_when().enabled_on_disk()
                 {
-                    stack_executables.extend(default_fix.fix_commands(detected_stack, config)?);
+                    stack_executables.extend(default_fix.fix_commands(stack_to_fix, config)?);
                 }
             }
         }

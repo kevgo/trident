@@ -1,6 +1,6 @@
 //! provides the staged files in the current directory
 
-use crate::domain::{File, FileChanges, FileStatus, Result};
+use crate::domain::{ChangeType, File, FileChanges, Result};
 use crate::git::Repo;
 use crate::git::status::{GitStatusOutput, Record};
 
@@ -69,11 +69,11 @@ impl StagedFiles {
         let changed = self
             .all()
             .into_iter()
-            .map(|file| (file.clone(), FileStatus::Changed));
+            .map(|file| (file.clone(), ChangeType::Changed));
         let removed = self
             .removed
             .iter()
-            .map(|file| (file.clone(), FileStatus::Removed));
+            .map(|file| (file.clone(), ChangeType::Removed));
         changed.chain(removed).collect()
     }
 

@@ -62,7 +62,7 @@ impl FilesToLint {
 #[cfg(test)]
 mod tests {
     use super::FilesToLint;
-    use crate::domain::{File, FileChanges, FileStatus, FilesInScope, Ignores};
+    use crate::domain::{ChangeType, File, FileChanges, FilesInScope, Ignores};
     use big_s::S;
     use std::fs;
     use std::path::Path;
@@ -72,11 +72,11 @@ mod tests {
     fn changes(changed: &[&str], removed: &[&str]) -> FilesInScope {
         let changes: FileChanges = changed
             .iter()
-            .map(|file| (File::from(*file), FileStatus::Changed))
+            .map(|file| (File::from(*file), ChangeType::Changed))
             .chain(
                 removed
                     .iter()
-                    .map(|file| (File::from(*file), FileStatus::Removed)),
+                    .map(|file| (File::from(*file), ChangeType::Removed)),
             )
             .collect();
         FilesInScope::Changes(changes)

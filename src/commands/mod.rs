@@ -59,7 +59,7 @@ pub(crate) fn load_files_in_scope(
         return all_files(ignores);
     };
     let files = match scope_flag.scope.or(default_scope) {
-        Some(scope) => files_in_scope(scope, repo, ignores),
+        Some(merged_scope) => files_in_scope(merged_scope, repo, ignores),
         None => infer_files(repo, ignores),
     };
     files.unwrap_or_else(|err| {
@@ -78,9 +78,8 @@ fn files_in_scope(scope: CLIScope, repo: &Repo, ignores: &Ignores) -> Result<Fil
     }
 }
 
-/// provides the uncommitted changes if there are any,
-/// otherwise the changes on the current branch if there are any,
-/// otherwise all files
+/// performs the flexible scope detection
+/// uncommitted changes OR branch changes OR all files
 fn infer_files(repo: &Repo, ignores: &Ignores) -> Result<FilesInScope> {
     // try uncommitted changes
     let uncommitted = repo.uncommitted_changes()?;
@@ -107,7 +106,7 @@ mod tests {
         LoadFilesInScopeArgs, all_files, files_in_scope, infer_files, load_files_in_scope,
     };
     use crate::cli::input::{CLIScope, ScopeFlag};
-    use crate::domain::FileStatus::{self, Changed, Removed};
+    use crate::domain::ChangeType::{self, Changed, Removed};
     use crate::domain::{FilesInScope, Ignores, Result};
     use crate::git::{GitCommandExt, Repo};
     use crate::stacks;
@@ -115,7 +114,7 @@ mod tests {
     use tempfile::TempDir;
 
     /// the changed files in the given scope with their status
-    fn summary(files: &FilesInScope) -> Vec<(&str, FileStatus)> {
+    fn summary(files: &FilesInScope) -> Vec<(&str, ChangeType)> {
         match files {
             FilesInScope::Changes(changes) => changes.summary(),
             FilesInScope::All(_) => panic!("expected changes, got all files"),
