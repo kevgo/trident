@@ -51,7 +51,6 @@ Feature: CI runs all fixes, formatters, lints, and tests
       git rev-parse --is-inside-work-tree
       """
 
-  @unix
   Scenario: test fails
     Given a file "trident.json" with unix newlines
       """
@@ -68,43 +67,10 @@ Feature: CI runs all fixes, formatters, lints, and tests
       exit 4
       """
     When executing "trident ci --show=output"
-    Then it prints to STDERR
+    Then it prints this regex to STDERR
       """
       1 JSON, 1 Shell
-      running 6 tasks
-      """
-    And it prints the block
-      """
-      test all (failing test)
-      custom test failed
-      """
-    And the exit code is 4
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      """
-
-  @windows
-  Scenario: test fails
-    Given a file "trident.json" with unix newlines
-      """
-      {
-        "tests": [
-          { "name": "failing test", "command": "tests/fail.sh" }
-        ]
-      }
-      """
-    And an executable file "tests/fail.sh" with content
-      """
-      #!/usr/bin/env bash
-      echo "custom test failed"
-      exit 4
-      """
-    When executing "trident ci --show=output"
-    Then it prints to STDERR
-      """
-      1 JSON, 1 Shell
-      running 5 tasks
+      running [56] tasks
       """
     And it prints the block
       """

@@ -238,6 +238,20 @@ fn it_prints_to_stderr(world: &mut TridentWorld, step: &Step) {
     pretty::assert_eq!(want, stderr.trim());
 }
 
+#[then("it prints this regex to STDERR")]
+fn it_prints_this_regex_to_stderr(world: &mut TridentWorld, step: &Step) {
+    world.stderr_verified = true;
+    let want = step.docstring.as_ref().unwrap().trim();
+    let output = world.output.as_ref().expect("no command run");
+    let stderr = command_stderr(&output.stderr);
+    assert!(
+        Regex::new(&format!(r"\A(?:{want})\z"))
+            .unwrap()
+            .is_match(stderr.trim()),
+        "STDERR does not match the regex\n\nHAVE:\n{stderr}\n\nWANT (regex):\n{want}\n\n"
+    );
+}
+
 #[then("it prints the block")]
 fn it_prints_the_block(world: &mut TridentWorld, step: &Step) {
     world.stdout_verified = true;
