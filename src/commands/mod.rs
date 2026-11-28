@@ -78,9 +78,8 @@ fn files_in_scope(scope: CLIScope, repo: &Repo, ignores: &Ignores) -> Result<Fil
     }
 }
 
-/// provides the uncommitted changes if there are any,
-/// otherwise the changes on the current branch if there are any,
-/// otherwise all files
+/// performs the flexible scope detection
+/// open changes OR branch changes OR all files
 fn infer_files(repo: &Repo, ignores: &Ignores) -> Result<FilesInScope> {
     // try uncommitted changes
     let uncommitted = repo.uncommitted_changes()?;
