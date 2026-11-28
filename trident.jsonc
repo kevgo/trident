@@ -92,15 +92,11 @@
     {
       "name": "E2E",
       "command": "make cuke"
-    },
-    {
-      "name": "E2Eslow",
-      "command": "make cuke-slow"
     }
   ],
   "commands": {
     "ci": {
-      "test": ["unit", "E2Eslow"]
+      "test": ["unit", "E2E"]
     },
     "pitstop": {
       "test": ["unit"]
