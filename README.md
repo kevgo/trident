@@ -207,16 +207,8 @@ and `test` commands choose a scope matching the current situation:
   process all files on the current branch
 - otherwise process all files
 
-A stack is in scope when one of its files is changed or deleted.
-This activates the lints, fixes,
-and [tests](#stack-specific-tests) of that stack.
-
-- Lints check all files of the stack, not only the changed ones,
-  because a change can break other files of the same stack.
-  This means they can report issues in files that you haven't changed.
-- Fixes change only the files in the scope,
-  so that they don't rewrite files you haven't changed.
-  If a stack has only deleted files, there is nothing for them to change.
+Trident lints all files of stacks that have deleted files.
+This ensures that the deleted file isn't imported by other files in that stack.
 
 ### `--sequential`
 

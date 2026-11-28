@@ -44,7 +44,7 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
     let staged_changes = FilesToFix::from_changes(&staged.changes(), &ignores);
 
     // step 3: fingerprint the staged files before running the fixes
-    let staged_files = staged.all();
+    let staged_files = staged.existing_staged();
     let before = fingerprint::scan_files(&staged_files);
 
     // step 4: discover the fixes to run

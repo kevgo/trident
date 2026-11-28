@@ -53,9 +53,9 @@ impl StagedFiles {
         }
     }
 
-    /// provides all staged files, i.e. fully and partially staged ones
+    /// provides all staged files that still exist in the workspace
     #[must_use]
-    pub fn all(&self) -> Vec<&File> {
+    pub fn existing_staged(&self) -> Vec<&File> {
         let mut result = Vec::with_capacity(self.partial.len() + self.full.len());
         result.extend(self.partial.iter());
         result.extend(self.full.iter());
@@ -66,15 +66,15 @@ impl StagedFiles {
     /// provides the staged files and the removed files, with their status
     #[must_use]
     pub fn changes(&self) -> FileChanges {
-        let changed = self
-            .all()
+        let existing = self
+            .existing_staged()
             .into_iter()
             .map(|file| (file.clone(), ChangeType::Changed));
         let removed = self
             .removed
             .iter()
             .map(|file| (file.clone(), ChangeType::Removed));
-        changed.chain(removed).collect()
+        existing.chain(removed).collect()
     }
 
     /// provides whether there are any staged files to fix
@@ -294,7 +294,7 @@ mod tests {
                 removed: vec![],
             };
             let want = vec![&full_1, &full_2, &partial_1, &partial_2];
-            let have = give.all();
+            let have = give.existing_staged();
             assert_eq!(have, want);
         }
 

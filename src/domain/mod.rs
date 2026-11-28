@@ -20,7 +20,7 @@ mod tool;
 pub use detected_stack::{DetectedStack, DetectedStacks};
 pub use error::{Result, UserError};
 pub use file::File;
-pub use file_changes::{ChangeType, FileChanges};
+pub use file_changes::{ChangeType, FileChange, FileChanges};
 pub use files::Files;
 pub use files_in_scope::FilesInScope;
 pub use files_in_workspace::FilesInWorkspace;

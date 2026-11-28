@@ -15,14 +15,14 @@ pub struct FilesToLint(DetectedStacks);
 impl FilesToLint {
     /// provides the files to lint for the given scope
     #[must_use]
-    pub fn from_files(scope: &FilesInScope, ignores: &Ignores) -> FilesToLint {
-        FilesToLint::from_files_in(scope, Path::new("./"), ignores)
+    pub fn from_files(files: &FilesInScope, ignores: &Ignores) -> FilesToLint {
+        FilesToLint::from_files_in(files, Path::new("./"), ignores)
     }
 
     /// provides the files to lint for the given scope, looking for the files of stacks with removed files under `dir`
     #[must_use]
-    pub fn from_files_in(scope: &FilesInScope, dir: &Path, ignores: &Ignores) -> FilesToLint {
-        match scope {
+    pub fn from_files_in(files: &FilesInScope, dir: &Path, ignores: &Ignores) -> FilesToLint {
+        match files {
             FilesInScope::All(workspace) => FilesToLint(stacks::group(workspace.iter().cloned())),
             FilesInScope::Changes(changes) => FilesToLint::from_changes_in(changes, dir, ignores),
         }

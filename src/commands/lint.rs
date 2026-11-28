@@ -4,8 +4,7 @@ use crate::apps::git_diff_check::GitDiffCheck;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::{Config, ToolDefinition};
-use crate::domain::{DetectedStacks, Operation, Result, StackType};
-use crate::stacks;
+use crate::domain::{FilesToLint, Operation, Result, StackType};
 use crate::subshell::ToolCall;
 use crate::{git, subshell};
 use ahash::AHashMap;
@@ -63,9 +62,8 @@ pub fn determine_lints(
 ) -> Result<Lints> {
     // determine the lints for the stacks
     let mut stack_specific: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    let whole_stacks = stacks::with_all_files(detected_stacks, &config.ignores()?);
-    for detected_stack in &whole_stacks {
-        let stack_type = detected_stack.stack.stack_type();
+    for stack_to_lint in files_to_lint.stacks() {
+        let stack_type = stack_to_lint.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stack_specific.entry(stack_type).or_default();
         // schedule either the override lints or the default lints

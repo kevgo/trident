@@ -20,6 +20,19 @@ pub fn ci(
         repo: repo.as_ref(),
         ignores: &ignores,
     });
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
+    let args_show = run.with_default_show(conc::Show::Output);
+    let tests = config.tests_for(&test, |commands| commands.ci.as_ref(), DefaultTests::All)?;
+    let test_sequences = to_sequences(tests, Operation::Test, None);
+    let exit_code = run_tasks(RunTasksArgs {
+        run: &args_show,
+        config: &config,
+        files_to_fix: &files_to_fix,
+        files_to_lint: &files_to_lint,
+        repo: repo.as_ref(),
+        ignores: &ignores,
+    });
     let args_show = args.run.with_default_show(conc::Show::Output);
     let tests = config.test_sequences(
         &args.test,

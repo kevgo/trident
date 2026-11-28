@@ -37,7 +37,7 @@ impl FilesToFix {
 #[cfg(test)]
 mod tests {
     use super::FilesToFix;
-    use crate::domain::{ChangeType, File, FileChanges, Ignores};
+    use crate::domain::{ChangeType, File, FileChange, FileChanges, Ignores};
     use big_s::S;
     use std::path::Path;
 
@@ -74,7 +74,16 @@ mod tests {
 
     #[test]
     fn skips_ignored_files() {
-        let changes = FileChanges::from_existing(vec![File::from("a.md"), File::from("b.md")]);
+        let changes = FileChanges(vec![
+            FileChange {
+                file: "a.md".into(),
+                change: ChangeType::Changed,
+            },
+            FileChange {
+                file: "b.md".into(),
+                change: ChangeType::Changed,
+            },
+        ]);
         let ignores = Ignores::new(&[S("b.md")], Path::new("./")).unwrap();
         let have = FilesToFix::from_changes(&changes, &ignores);
         pretty::assert_eq!(file_names(&have), vec!["a.md"]);

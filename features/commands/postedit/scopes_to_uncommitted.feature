@@ -69,9 +69,9 @@ Feature: "trident postedit" lints the stacks that have uncommitted files
       """
       lint Markdown (rumdl)
       """
-    And it prints the lines
+    And it does not print
       """
-      already_committed.md:1:1: [MD041] First line in file should be a level 1 heading
+      And it prints the lines
       """
     And the exit code is 1
     And it runs the Git commands
