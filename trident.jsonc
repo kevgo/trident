@@ -25,6 +25,10 @@
           {
             "name": "sort-run-that-app",
             "command": "cargo test --test=run-that-app-content-sorted"
+          },
+          {
+            "name": "install all tools in install.feature",
+            "command": "cargo test --test=install-feature-tools"
           }
         ]
       }

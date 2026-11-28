@@ -1,0 +1,12 @@
+use crate::domain::{Result, UserError};
+use std::path::Path;
+use std::process::ExitCode;
+
+/// installs all tools listed in the `run-that-app` config file without running them
+pub fn install() -> Result<ExitCode> {
+    if !Path::new(rta::FILE_NAME).is_file() {
+        return Err(UserError::NoRunThatAppFile);
+    }
+    let apps = rta::applications::all();
+    rta::commands::install_all(&apps).map_err(|err| UserError::Rta { err })
+}
