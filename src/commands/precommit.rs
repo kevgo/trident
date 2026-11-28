@@ -32,16 +32,16 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
     if staged.is_empty() {
         return Ok(());
     }
-    let files_to_fix = FilesToFix::from_changes(&staged.changes(), &ignores);
+    let staged_changes = FilesToFix::from_changes(&staged.changes(), &ignores);
 
     // step 3: fingerprint the staged files before running the fixes
     let staged_files = staged.all();
     let before = fingerprint::scan_files(&staged_files);
 
     // step 4: discover the fixes to run
-    let fixes = determine_precommit_fixes(&config, &files_to_fix)?;
+    let fixes = determine_precommit_fixes(&config, &staged_changes)?;
     if show.display_metadata() {
-        print_metadata(files_to_fix.stacks(), fixes.tool_calls());
+        print_metadata(staged_changes.stacks(), fixes.tool_calls());
         eprintln!("running {} tasks", fixes.len());
     }
     let Runnables {
