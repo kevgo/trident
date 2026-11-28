@@ -4,12 +4,29 @@ Feature: Displaying help
     When executing "trident"
     Then it prints the lines matching
       """
-      error: 'trident(\.exe)?' requires a subcommand but one was not provided
-        \[subcommands: ci, init:claude, init:config, init:githook, fix, fix-unsafe, full, lint, postgenerate, pitstop, postedit, precommit, test, update:tools, help\]
+      The all-in-one DevEx tool.
 
       Usage: trident(\.exe)? <COMMAND>
 
-      For more information, try '--help'.
+      Commands:
+        ci            Runs all fixes, lints, and tests on CI
+        init:claude   Embed into claude-compatible coding agents
+        init:config   Create the Trident configuration file
+        init:githook  Install the Git pre-commit hook
+        fix           Apply safe code quality fixes
+        fix-unsafe    Apply advanced fixes that might change behavior
+        full          Run all lints, fixes, and tests on all files
+        lint          Find code quality issues \[alias: postgenerate\]
+        pitstop       Fix and lint the current work
+        postedit      Lint uncommitted changes
+        precommit     Fix staged files before committing, never fails
+        test          Run all tests in parallel
+        update:tools  Update third-party tools
+        help          Print this message or the help of the given subcommand\(s\)
+
+      Options:
+        -h, --help     Print help
+        -V, --version  Print version
       """
     And the exit code is 1
     And it runs no Git commands
