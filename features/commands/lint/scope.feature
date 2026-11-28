@@ -1,4 +1,4 @@
-Feature: "trident lint --scope" selects which stacks to lint
+Feature: "trident lint --scope" selects which files to lint
 
   Background:
     Given a Git repository
@@ -21,7 +21,7 @@ Feature: "trident lint --scope" selects which stacks to lint
       #     Untracked
       """
 
-  Scenario: --scope=uncommitted lints all files of the stacks that have uncommitted changes
+  Scenario: --scope=uncommitted lints only uncommitted files
     When executing "trident lint --scope=uncommitted --show=output"
     Then it prints to STDERR
       """
@@ -33,13 +33,13 @@ Feature: "trident lint --scope" selects which stacks to lint
       lint Markdown (rumdl)
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
       """
-    And it prints the block
+    And it does not print
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      committed-on-branch.md
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
     And the exit code is 1
     And all files are unchanged
@@ -50,7 +50,7 @@ Feature: "trident lint --scope" selects which stacks to lint
       git diff HEAD --check
       """
 
-  Scenario: --scope=branch lints all files of the stacks changed on the current branch
+  Scenario: --scope=branch lints files changed on the current branch
     When executing "trident lint --scope=branch --show=output"
     Then it prints to STDERR
       """
@@ -65,9 +65,9 @@ Feature: "trident lint --scope" selects which stacks to lint
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
     And the exit code is 1
     And all files are unchanged

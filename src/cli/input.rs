@@ -76,7 +76,7 @@ pub enum CLIScope {
 }
 
 /// the `--scope` flag
-#[derive(Clone, clap::Args)]
+#[derive(Clone, Copy, clap::Args)]
 pub struct ScopeFlag {
     /// files to apply the operation to
     #[arg(long, ignore_case = true)]

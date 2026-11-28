@@ -55,11 +55,11 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
-    And the exit code is 1
+    And the exit code is 0
     And file "untracked.md" now has content
       """
       # Untracked
@@ -117,11 +117,11 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
       committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
-    And the exit code is 1
+    And the exit code is 0
     And file "committed-on-branch.md" now has content
       """
       # Branch
@@ -159,15 +159,15 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
       """
-    And it prints the block
+    And it does not print
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      committed-on-branch.md
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
-    And the exit code is 1
+    And the exit code is 0
     And file "untracked.md" now has content
       """
       # Untracked

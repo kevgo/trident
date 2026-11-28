@@ -29,15 +29,6 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
 
     // step 2: determine the staged files to fix
     let staged = repo.staged()?;
-    let staged_deleted = repo.staged_deleted()?;
-    if staged.is_empty() && staged_deleted.is_empty() {
-        return Ok(());
-    }
-    let stacks = stacks::with_deleted(
-        stacks::from_staged(&staged, &ignores),
-        &staged_deleted,
-        &ignores,
-    );
     if staged.is_empty() {
         return Ok(());
     }

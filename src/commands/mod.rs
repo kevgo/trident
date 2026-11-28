@@ -12,7 +12,7 @@ mod test;
 mod update_tools;
 
 use crate::cli::input::{CLIScope, ScopeFlag};
-use crate::domain::{FilesInScope, FilesInWorkspace, Ignores, Result};
+use crate::domain::{FilesInScope, FilesInWorkspace, Ignores, Result, StacksToTest};
 use crate::git::Repo;
 pub use ci::ci;
 pub use fix::fix;
@@ -27,7 +27,8 @@ pub use precommit::precommit;
 pub use test::test;
 pub use update_tools::update_tools;
 
-/// arguments for [`load_files_in_scope`]
+/// arguments for [`load_files_in_scope`] and [`load_stacks_to_test`]
+#[derive(Clone, Copy)]
 pub(crate) struct LoadFilesInScopeArgs<'a> {
     /// value of the CLI `--scope` flag
     pub(crate) scope_flag: ScopeFlag,
@@ -67,6 +68,29 @@ pub(crate) fn load_files_in_scope(
         println!("processing all files instead");
         all_files(ignores)
     })
+}
+
+/// provides the stacks whose tests to run for the given files in scope,
+/// which [`load_files_in_scope`] loaded using the same arguments
+///
+/// The workspace doesn't contain removed files.
+/// When the arguments request all files, this therefore also tests the stacks
+/// of the files that the current branch removes.
+/// An inferred scope covers all files only when the branch has no changes, so there is nothing to add then.
+pub(crate) fn load_stacks_to_test(
+    args: LoadFilesInScopeArgs,
+    files_in_scope: &FilesInScope,
+) -> StacksToTest {
+    let mut stacks = StacksToTest::from_files(files_in_scope, args.ignores);
+    if let FilesInScope::All(_) = files_in_scope
+        && args.scope_flag.scope.or(args.default_scope) == Some(CLIScope::All)
+        && let Some(repo) = args.repo
+        // processing all files doesn't otherwise need Git, so don't fail if Git doesn't work
+        && let Ok(branch_changes) = repo.branch_changes()
+    {
+        stacks.add_removed(&branch_changes, args.ignores);
+    }
+    stacks
 }
 
 /// provides the files that the given scope covers
@@ -113,13 +137,13 @@ mod tests {
 
     /// resolves the scope for the given flag and default scope
     fn determine_files(
-        flag: &ScopeFlag,
+        flag: ScopeFlag,
         default_scope: Option<CLIScope>,
         repo: Option<&Repo>,
         ignores: &Ignores,
     ) -> FilesInScope {
         load_files_in_scope(LoadFilesInScopeArgs {
-            scope_flag: ScopeFlag { scope: flag.scope },
+            scope_flag: flag,
             default_scope,
             repo,
             ignores,
@@ -174,10 +198,10 @@ mod tests {
         let want = all();
         for scope in [CLIScope::All, CLIScope::Uncommitted, CLIScope::Branch] {
             let flag = ScopeFlag { scope: Some(scope) };
-            pretty::assert_eq!(determine_files(&flag, None, None, &Ignores::empty()), want);
+            pretty::assert_eq!(determine_files(flag, None, None, &Ignores::empty()), want);
             let no_flag = ScopeFlag { scope: None };
             pretty::assert_eq!(
-                determine_files(&no_flag, Some(scope), None, &Ignores::empty()),
+                determine_files(no_flag, Some(scope), None, &Ignores::empty()),
                 want
             );
         }
@@ -187,7 +211,7 @@ mod tests {
     fn infer_all_without_git_repo() {
         let no_flag = ScopeFlag { scope: None };
         pretty::assert_eq!(
-            determine_files(&no_flag, None, None, &Ignores::empty()),
+            determine_files(no_flag, None, None, &Ignores::empty()),
             all()
         );
     }
@@ -201,7 +225,7 @@ mod tests {
         repo.create_and_commit_file("on-branch.md").unwrap();
         repo.create_unstaged_file("untracked.md");
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
         let want = FilesInScope::Changes(FileChanges(vec![FileChange {
             file: "untracked.md".into(),
             change: Changed,
@@ -217,7 +241,7 @@ mod tests {
         repo.create_and_switch_to_branch("feature").unwrap();
         repo.create_and_commit_file("on-branch.md").unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
         let want = FilesInScope::Changes(FileChanges(vec![FileChange {
             file: "on-branch.md".into(),
             change: Changed,
@@ -232,7 +256,7 @@ mod tests {
         repo.create_and_commit_file("on-main.md").unwrap();
         std::fs::remove_file(repo.file_path("on-main.md")).unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
         let want = FilesInScope::Changes(FileChanges(vec![FileChange {
             file: "on-main.md".into(),
             change: Removed,
@@ -255,7 +279,7 @@ mod tests {
             .run()
             .unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
         let want = FilesInScope::Changes(FileChanges(vec![FileChange {
             file: "on-main.md".into(),
             change: Removed,
@@ -269,7 +293,7 @@ mod tests {
         let repo = Repo::init(dir.path()).unwrap();
         repo.create_and_commit_file("on-main.md").unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
         pretty::assert_eq!(have, all());
     }
 
@@ -280,7 +304,7 @@ mod tests {
         repo.create_and_commit_file("on-main.md").unwrap();
         repo.create_and_switch_to_branch("feature").unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
         pretty::assert_eq!(have, all());
     }
 
@@ -292,7 +316,7 @@ mod tests {
         let explicit = ScopeFlag {
             scope: Some(CLIScope::All),
         };
-        let have = determine_files(&explicit, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(explicit, None, Some(&repo), &Ignores::empty());
         pretty::assert_eq!(have, all());
         Ok(())
     }
@@ -303,7 +327,7 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_unstaged_file("untracked.md");
         let omitted = ScopeFlag { scope: None };
-        let have = determine_files(&omitted, None, Some(&repo), &Ignores::empty());
+        let have = determine_files(omitted, None, Some(&repo), &Ignores::empty());
         let want = FilesInScope::Changes(FileChanges(vec![FileChange {
             file: "untracked.md".into(),
             change: Changed,
@@ -318,12 +342,7 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_unstaged_file("untracked.md");
         let omitted = ScopeFlag { scope: None };
-        let have = determine_files(
-            &omitted,
-            Some(CLIScope::All),
-            Some(&repo),
-            &Ignores::empty(),
-        );
+        let have = determine_files(omitted, Some(CLIScope::All), Some(&repo), &Ignores::empty());
         pretty::assert_eq!(have, all());
         Ok(())
     }
@@ -337,7 +356,7 @@ mod tests {
             scope: Some(CLIScope::Uncommitted),
         };
         let have = determine_files(
-            &explicit,
+            explicit,
             Some(CLIScope::All),
             Some(&repo),
             &Ignores::empty(),
@@ -370,7 +389,7 @@ mod tests {
         let want = all();
         for scope in [Some(CLIScope::Uncommitted), Some(CLIScope::Branch), None] {
             let flag = ScopeFlag { scope };
-            let have = determine_files(&flag, None, Some(&repo), &Ignores::empty());
+            let have = determine_files(flag, None, Some(&repo), &Ignores::empty());
             pretty::assert_eq!(have, want);
         }
         Ok(())

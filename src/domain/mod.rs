@@ -15,6 +15,7 @@ mod lint;
 mod operation;
 mod stack;
 mod stack_type;
+mod stacks_to_test;
 mod tool;
 
 pub use detected_stack::{DetectedStack, DetectedStacks};
@@ -33,4 +34,5 @@ pub use lint::Lint;
 pub use operation::Operation;
 pub use stack::Stack;
 pub use stack_type::StackType;
+pub use stacks_to_test::StacksToTest;
 pub use tool::{EnabledWhen, Tool};

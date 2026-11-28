@@ -21,7 +21,7 @@ Feature: "trident ci --scope" selects which files to process
       #     Untracked
       """
 
-  Scenario: --scope=uncommitted fixes only uncommitted files and lints all files of their stacks
+  Scenario: --scope=uncommitted processes only uncommitted files
     When executing "trident ci --scope=uncommitted --show=output"
     Then it prints to STDERR
       """
@@ -32,22 +32,20 @@ Feature: "trident ci --scope" selects which files to process
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
       """
-    And it prints the block
+    And it does not print
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-branch.md
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
-    And the exit code is 1
+    And the exit code is 0
     And file "untracked.md" now has content
       """
       # Untracked
       """
     And file "committed-on-branch.md" is unchanged
-    And file "committed-on-branch.md" is unchanged
-    And file "on-main.md" is unchanged
     And file "on-main.md" is unchanged
     And it runs the Git commands
       """
@@ -58,7 +56,7 @@ Feature: "trident ci --scope" selects which files to process
       git diff HEAD --color
       """
 
-  Scenario: --scope=branch fixes only files changed on the branch and lints all files of their stacks
+  Scenario: --scope=branch processes files changed on the current branch
     When executing "trident ci --scope=branch --show=output"
     Then it prints to STDERR
       """
@@ -73,9 +71,9 @@ Feature: "trident ci --scope" selects which files to process
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
       """
-    And it prints the block
+    And it does not print
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      on-main.md
       """
     And the exit code is 1
     And file "committed-on-branch.md" now has content

@@ -55,7 +55,7 @@ async fn i_change_file_to(world: &mut TridentWorld, step: &Step, filename: Strin
 async fn i_delete_file(world: &mut TridentWorld, filename: String) {
     fs::remove_file(world.dir.join(&filename))
         .await
-        .unwrap_or_else(|_| panic!("cannot delete file '{filename}'"));
+        .unwrap_or_else(|err| panic!("cannot delete file '{filename}': {err}"));
     world.original_files.retain(|file| file.name != filename);
 }
 

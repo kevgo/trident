@@ -1,4 +1,4 @@
-use crate::domain::{DetectedStacks, Ignores, Operation, Result, StackType, Tool, UserError};
+use crate::domain::{Ignores, Operation, Result, StackType, StacksToTest, Tool, UserError};
 use crate::subshell::ToolCall;
 use ahash::AHashMap;
 use itertools::Itertools;
@@ -203,10 +203,9 @@ impl Config {
     }
 
     /// provides the tests defined for the given stacks
-    fn stack_tests(&self, stacks: &DetectedStacks) -> Vec<NonEmpty<ToolCall>> {
+    fn stack_tests(&self, stacks: &StacksToTest) -> Vec<NonEmpty<ToolCall>> {
         let mut result = Vec::new();
-        for detected_stack in stacks {
-            let stack_type = detected_stack.stack.stack_type();
+        for stack_type in stacks.stack_types() {
             if let Some(tests) = self
                 .stack_config(stack_type)
                 .and_then(|stack_config| stack_config.tests.as_ref())
@@ -217,21 +216,34 @@ impl Config {
         result
     }
 
+    /// indicates whether any stack defines tests
+    fn has_stack_tests(&self) -> bool {
+        self.stacks.as_ref().is_some_and(|stacks| {
+            stacks.values().any(|stack_config| {
+                stack_config
+                    .tests
+                    .as_ref()
+                    .is_some_and(|tests| !tests.is_empty())
+            })
+        })
+    }
+
     /// determines everything a command tests: the global tests according to [`Self::tests_for`]
-    /// and the tests of the given stacks
+    /// and the tests of the stacks that `stacks_to_test` provides
     ///
     /// The `--test` CLI flag selects exactly the named global tests, so no stack tests run with it.
+    /// Calls `stacks_to_test` only if stack tests can run, since determining the stacks can require Git.
     pub(crate) fn test_sequences(
         &self,
         cli: &[String],
         command: impl FnOnce(&CommandsSection) -> Option<&CommandConfig>,
         default: DefaultTests,
-        stacks: &DetectedStacks,
+        stacks_to_test: impl FnOnce() -> StacksToTest,
     ) -> Result<Vec<NonEmpty<ToolCall>>> {
         let global_tests = self.tests_for(cli, command, default)?;
         let mut result = to_sequences(global_tests, Operation::Test, None);
-        if cli.is_empty() {
-            result.extend(self.stack_tests(stacks));
+        if cli.is_empty() && self.has_stack_tests() {
+            result.extend(self.stack_tests(&stacks_to_test()));
         }
         Ok(result)
     }
@@ -1924,8 +1936,7 @@ mod tests {
 
     mod test_sequences {
         use crate::config::{Config, DefaultTests, StackConfig, ToolDefinition};
-        use crate::domain::{DetectedStack, DetectedStacks, Files, Operation, StackType};
-        use crate::stacks::{Markdown, Rust};
+        use crate::domain::{Operation, StackType, StacksToTest};
         use ahash::AHashMap;
         use big_s::S;
 
@@ -1952,21 +1963,23 @@ mod tests {
             }
         }
 
-        fn rust_stack() -> DetectedStacks {
-            DetectedStacks::new(vec![DetectedStack {
-                stack: Box::new(Rust {}),
-                files: Files::empty(),
-            }])
+        fn rust_stack() -> StacksToTest {
+            [StackType::Rust].into_iter().collect()
         }
 
         fn run(
             config: &Config,
             cli: &[String],
             default: DefaultTests,
-            stacks: &DetectedStacks,
+            stacks: &StacksToTest,
         ) -> Vec<(Operation, Option<StackType>, String)> {
             config
-                .test_sequences(cli, |commands| commands.test.as_ref(), default, stacks)
+                .test_sequences(
+                    cli,
+                    |commands| commands.test.as_ref(),
+                    default,
+                    || stacks.stack_types().collect(),
+                )
                 .unwrap()
                 .into_iter()
                 .map(|sequence| {
@@ -1988,16 +2001,7 @@ mod tests {
 
         #[test]
         fn multiple_detected_stacks() {
-            let stacks = DetectedStacks::new(vec![
-                DetectedStack {
-                    stack: Box::new(Markdown {}),
-                    files: Files::empty(),
-                },
-                DetectedStack {
-                    stack: Box::new(Rust {}),
-                    files: Files::empty(),
-                },
-            ]);
+            let stacks: StacksToTest = [StackType::Markdown, StackType::Rust].into_iter().collect();
             let have = run(&config(), &[], DefaultTests::None, &stacks);
             let want = vec![
                 (Operation::Test, Some(StackType::Markdown), S("markdown")),
@@ -2015,12 +2019,7 @@ mod tests {
 
         #[test]
         fn no_detected_stacks() {
-            let have = run(
-                &config(),
-                &[],
-                DefaultTests::None,
-                &DetectedStacks::new(vec![]),
-            );
+            let have = run(&config(), &[], DefaultTests::None, &StacksToTest::default());
             pretty::assert_eq!(have, vec![]);
         }
 
@@ -2029,6 +2028,36 @@ mod tests {
             let have = run(&config(), &[S("global")], DefaultTests::All, &rust_stack());
             let want = vec![(Operation::Test, None, S("global"))];
             pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn does_not_load_stacks_if_no_stack_defines_tests() {
+            let config = Config {
+                tests: Some(vec![tool("global")]),
+                ..Default::default()
+            };
+            let have = config
+                .test_sequences(
+                    &[],
+                    |commands| commands.test.as_ref(),
+                    DefaultTests::All,
+                    || panic!("loaded the stacks to test"),
+                )
+                .unwrap();
+            pretty::assert_eq!(have.len(), 1);
+        }
+
+        #[test]
+        fn does_not_load_stacks_with_cli_flag() {
+            let have = config()
+                .test_sequences(
+                    &[S("global")],
+                    |commands| commands.test.as_ref(),
+                    DefaultTests::All,
+                    || panic!("loaded the stacks to test"),
+                )
+                .unwrap();
+            pretty::assert_eq!(have.len(), 1);
         }
 
         #[test]

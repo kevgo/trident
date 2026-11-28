@@ -52,8 +52,8 @@ Trident supports three categories of tools, running in this order:
    They don't need to worry about formatting,
    Trident runs the formatter afterwards.
 2. **Formatters** improve how code is formatted.
-3. **Lints** find code smells
-4. **Tests** ensure the app works correctly
+3. **Checks** look for all remaining not auto-fixable code smells
+   and run unit tests.
 
 Trident provides special commands
 for all relevant phases of the software development workflow:
@@ -62,8 +62,7 @@ for all relevant phases of the software development workflow:
 
 Run this command at any time during human development.
 It first applies all safe fixes, then formats everything,
-then reports any remaining code problems that require
-(manual or AI) attention by running the linters and tests.
+then reports any remaining code problems that require (manual or AI) attention.
 
 This command reviews the scope you currently work on:
 
@@ -72,14 +71,15 @@ This command reviews the scope you currently work on:
   it reviews all changes made on that branch
 - otherwise: it reviews the entire repo
 
-You can customize which changes get processed with the `--scope` CLI flag.
+You can configure which changes get processed with the `--scope` CLI flag.
+It runs only the global tests that you [configure](#--test) for it,
+plus the [stack-specific tests](#stack-specific-tests) of the stacks it
+processes.
 
 ### `trident postedit`
 
 This command is the equivalent of `trident pitstop` for AI agents.
-Each time your agent generates code,
-this command checks all files of the stacks that have uncommitted changes
-for code smells.
+Each time your agent generates code, this command checks it for code smells.
 It does not format files because coding agents cache file contents
 and can get tripped up by unexpected file changes.
 In the AI workflow, the changes get formatted when being committed.
@@ -166,8 +166,7 @@ These might change program behavior, please verify the results.
 
 ### `trident lint`
 
-This command runs all linters for the stacks that you have changed,
-on all files of those stacks.
+This command runs all linters that apply to your current work.
 All linters run in parallel.
 
 ### `trident test`
@@ -221,7 +220,7 @@ or the machine cannot handle the load of running them all at once.
 trident ci --sequential
 ```
 
-### `--tests`
+### `--test`
 
 You can tell each Trident command to also run certain global tests with the
 `--test` CLI flag.
@@ -264,7 +263,8 @@ The `ci`, `full`, `pitstop`,
 and `test` commands run the tests of a stack when the [`--scope`](#--scope) of
 that command contains files of that stack.
 This includes deleted files and the old names of renamed files.
-They run after all fixes and lints have passed, together with the global tests.
+They run after all fixes and stack-specific lints have passed,
+together with the global lints and tests.
 
 ## Supported stacks
 

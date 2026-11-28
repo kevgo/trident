@@ -51,10 +51,6 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
     Ok(exit_code)
 }
 
-/// Determines the lints for the given stacks.
-///
-/// Lints check all files of these stacks, not only the changed ones,
-/// because a change can break unchanged files of the same stack.
 pub fn determine_lints(
     config: &Config,
     files_to_lint: &FilesToLint,

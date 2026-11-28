@@ -1,4 +1,4 @@
-use super::{discover_stacks, resolve_scope};
+use super::{LoadFilesInScopeArgs, load_files_in_scope, load_stacks_to_test};
 use crate::cli::input::{RunArgsWithTestAndScope, ShowExt};
 use crate::config::{Config, DefaultTests};
 use crate::domain::Result;
@@ -6,18 +6,28 @@ use crate::git::Repo;
 use crate::subshell;
 use std::process::ExitCode;
 
-pub fn test(args: &RunArgsWithTestAndScope) -> Result<ExitCode> {
+pub fn test(
+    RunArgsWithTestAndScope { run, scope, test }: RunArgsWithTestAndScope,
+) -> Result<ExitCode> {
     let config = Config::load()?;
     let ignores = config.ignores()?;
-    let show = args.run.show.unwrap_or(conc::Show::Names);
-    let repo = Repo::load();
-    let scope = resolve_scope(&args.scope, repo.as_ref());
-    let stacks = discover_stacks(scope, repo.as_ref(), &ignores)?;
+    let show = run.show.unwrap_or(conc::Show::Names);
     let tests = config.test_sequences(
-        &args.test,
+        &test,
         |commands| commands.test.as_ref(),
         DefaultTests::All,
-        &stacks,
+        || {
+            // only the stack tests need Git
+            let repo = Repo::load();
+            let scope_args = LoadFilesInScopeArgs {
+                scope_flag: scope,
+                default_scope: None,
+                repo: repo.as_ref(),
+                ignores: &ignores,
+            };
+            let files_in_scope = load_files_in_scope(scope_args);
+            load_stacks_to_test(scope_args, &files_in_scope)
+        },
     )?;
     if show.display_metadata() {
         eprintln!("running {} tasks", tests.len());
@@ -28,7 +38,7 @@ pub fn test(args: &RunArgsWithTestAndScope) -> Result<ExitCode> {
     let exit_code = subshell::run(subshell::RunArgs {
         sequences: tests,
         error_on_output: false,
-        sequential: args.run.sequential,
+        sequential: run.sequential,
         show,
         stderr_to_stdout: true,
     });

@@ -440,7 +440,7 @@ Feature: stack-specific tests
       """
     And the exit code is 0
 
-  Scenario Outline: deleting a file runs the custom fixes and lints of its stack
+  Scenario Outline: deleting a file runs the custom lints of its stack
     Given a Git repository
     And a committed file "run-that-app" with content
       """
@@ -486,8 +486,6 @@ Feature: stack-specific tests
 
     Examples:
       | COMMAND  | OUTPUT            |
-      | fix      | running Rust fix  |
       | lint     | running Rust lint |
-      | pitstop  | running Rust fix  |
       | pitstop  | running Rust lint |
       | postedit | running Rust lint |

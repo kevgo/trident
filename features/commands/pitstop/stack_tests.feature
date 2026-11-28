@@ -110,20 +110,19 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: uncommitted deletion runs the global tools and the tests of the stack of the deleted file
     Given I ran "git rm main.rs"
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
       """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      running 3 tasks
       """
     And it prints the block
       """
       test Rust (backend)
       running Rust tests
       """
-    And it prints to STDERR
+    And it prints the lines
       """
-      0 Rust
-      running 3 tasks
+      fix all (delete empty folders)
+      lint all (git diff HEAD --check)
       """
     And it does not print
       """
@@ -140,20 +139,19 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     And I ran "git rm main.rs"
     And I ran "git commit --message=delete"
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
       """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      running 3 tasks
       """
     And it prints the block
       """
       test Rust (backend)
       running Rust tests
       """
-    And it prints to STDERR
+    And it prints the lines
       """
-      0 Rust
-      running 3 tasks
+      fix all (delete empty folders)
+      lint all (git diff HEAD --check)
       """
     And it does not print
       """
@@ -161,7 +159,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
     And the exit code is 0
 
-  Scenario: deletion-only changes run the fixes, lints, and tests of that stack and all global tools
+  Scenario: deletion-only changes run the tests of that stack and all global tools
     Given I change file "trident.json" to
       """
       {
@@ -214,13 +212,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     When executing "trident pitstop --show=output"
     Then it prints to STDERR
       """
-      0 Rust
-      running 8 tasks
-      """
-    And it prints the lines
-      """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      running 6 tasks
       """
     And it prints the block
       """
@@ -234,16 +226,6 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
     And it prints the block
       """
-      fix Rust (my fix)
-      running Rust fix
-      """
-    And it prints the block
-      """
-      lint Rust (my lint)
-      running Rust lint
-      """
-    And it prints the block
-      """
       test all (unit)
       running global tests
       """
@@ -251,6 +233,19 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       test Rust (backend)
       running Rust tests
+      """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
+      lint all (git diff HEAD --check)
+      """
+    And it does not print
+      """
+      running Rust fix
+      """
+    And it does not print
+      """
+      running Rust lint
       """
     And it does not print
       """
@@ -265,11 +260,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // TypeScript code
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
-      """
-      fix all (delete empty folders)
-      """
-    And it prints the block
+    Then it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -278,6 +269,10 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       test TypeScript (frontend)
       running TypeScript tests
+      """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
       """
     And it does not print
       """
@@ -288,11 +283,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: --scope=all runs fixes and lints despite deletion-only changes
     Given I ran "git rm main.rs"
     When executing "trident pitstop --scope=all --show=output"
-    Then it prints the lines
-      """
-      fix all (delete empty folders)
-      """
-    And it prints the block
+    Then it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -301,20 +292,24 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       running Markdown tests
       """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
+      """
     And the exit code is 0
 
   Scenario: --scope=uncommitted with deletion-only changes
     Given I ran "git rm main.rs"
     When executing "trident pitstop --scope=uncommitted --show=output"
-    Then it prints the lines
-      """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
-      """
-    And it prints the block
+    Then it prints the block
       """
       test Rust (backend)
       running Rust tests
+      """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
+      lint all (git diff HEAD --check)
       """
     And the exit code is 0
 

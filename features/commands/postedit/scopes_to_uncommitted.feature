@@ -1,4 +1,4 @@
-Feature: "trident postedit" lints the stacks that have uncommitted files
+Feature: "trident postedit" lints only uncommitted files
 
   Background:
     Given a Git repository
@@ -71,7 +71,7 @@ Feature: "trident postedit" lints the stacks that have uncommitted files
       """
     And it does not print
       """
-      And it prints the lines
+      already_committed.md
       """
     And the exit code is 1
     And it runs the Git commands
