@@ -74,6 +74,9 @@ pub enum UserError {
         command: String,
     },
     NoGitRepository,
+    NoRunThatAppFile {
+        filename: String,
+    },
     NotMainGitWorktree,
     Rta {
         err: rta::error::UserError,
@@ -147,6 +150,9 @@ impl UserError {
                 println!("command \"{command}\" failed with exit status {status}");
             }
             UserError::NoGitRepository => println!("not a git repository (no .git directory)"),
+            UserError::NoRunThatAppFile { filename } => {
+                println!("No \"{filename}\" file found");
+            }
             UserError::NotMainGitWorktree => {
                 println!("please run this command in the main Git worktree");
             }

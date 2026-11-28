@@ -40,6 +40,9 @@ pub enum Command {
     /// Run all lints, fixes, and tests on all files
     Full(RunArgsWithTest),
 
+    /// Install all third-party tools without running them
+    Install,
+
     /// Find code quality issues
     #[command(visible_alias = "postgenerate")]
     Lint(RunArgsWithScope),

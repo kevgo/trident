@@ -25,6 +25,10 @@
           {
             "name": "sort-run-that-app",
             "command": "cargo test --test=run-that-app-content-sorted"
+          },
+          {
+            "name": "update scenario that installs all RTA tools",
+            "command": "cargo test --test=update-tool-install-scenario"
           }
         ]
       }
@@ -88,15 +92,11 @@
     {
       "name": "E2E",
       "command": "make cuke"
-    },
-    {
-      "name": "E2Eslow",
-      "command": "make cuke-slow"
     }
   ],
   "commands": {
     "ci": {
-      "test": ["unit", "E2Eslow"]
+      "test": ["unit", "E2E"]
     },
     "pitstop": {
       "test": ["unit"]
