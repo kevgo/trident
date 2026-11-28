@@ -37,7 +37,7 @@ impl Ignores {
     ///
     /// Use this method to efficiently skip ignored subfolders when walking the file system from top to bottom.
     #[must_use]
-    pub fn matches_self(&self, path: &Path, is_dir: bool) -> bool {
+    pub fn matches_path(&self, path: &Path, is_dir: bool) -> bool {
         self.0.matched(path, is_dir).is_ignore()
     }
 
@@ -45,7 +45,7 @@ impl Ignores {
     ///
     /// Use this method to skip ignored files when checking file paths received outside of a directory walk.
     #[must_use]
-    pub fn matches_self_or_parent(&self, path: &Path) -> bool {
+    pub fn matches_path_or_parent(&self, path: &Path) -> bool {
         self.0.matched_path_or_any_parents(path, false).is_ignore()
     }
 }
@@ -59,32 +59,32 @@ mod tests {
     #[test]
     fn matches_file() {
         let ignores = Ignores::new(&[S("two.css")], Path::new("./")).unwrap();
-        assert!(ignores.matches_self(Path::new("two.css"), false));
+        assert!(ignores.matches_path(Path::new("two.css"), false));
     }
 
     #[test]
     fn matches_directory() {
         let ignores = Ignores::new(&[S("vendor/")], Path::new("./")).unwrap();
-        assert!(ignores.matches_self(Path::new("vendor"), true));
-        assert!(!ignores.matches_self(Path::new("vendor/lib.css"), true));
-        assert!(ignores.matches_self_or_parent(Path::new("vendor/lib.css")));
+        assert!(ignores.matches_path(Path::new("vendor"), true));
+        assert!(!ignores.matches_path(Path::new("vendor/lib.css"), true));
+        assert!(ignores.matches_path_or_parent(Path::new("vendor/lib.css")));
     }
 
     #[test]
     fn no_match() {
         let ignores = Ignores::new(&[S("two.css")], Path::new("./")).unwrap();
-        assert!(!ignores.matches_self(Path::new("one.css"), false));
+        assert!(!ignores.matches_path(Path::new("one.css"), false));
     }
 
     #[test]
     fn empty() {
         let ignores = Ignores::empty();
-        assert!(!ignores.matches_self(Path::new("one.css"), false));
+        assert!(!ignores.matches_path(Path::new("one.css"), false));
     }
 
     #[test]
     fn no_patterns_matches_nothing() {
         let ignores = Ignores::new(&[], Path::new("./")).unwrap();
-        assert!(!ignores.matches_self(Path::new("one.css"), false));
+        assert!(!ignores.matches_path(Path::new("one.css"), false));
     }
 }
