@@ -48,7 +48,7 @@ impl Files {
         let files: Vec<File> = self
             .0
             .iter()
-            .filter(|file| !ignores.matches_self_or_parent(file.as_ref()))
+            .filter(|file| !ignores.matches_path_or_parent(file.as_ref()))
             .cloned()
             .collect();
         Files(files)
