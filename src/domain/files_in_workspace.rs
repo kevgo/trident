@@ -21,7 +21,6 @@ impl FilesInWorkspace {
         let walk = WalkBuilder::new(dir)
             .hidden(false)
             .filter_entry(move |entry| {
-                // exclude files ignored in the config file
                 !ignores.matches_path(
                     entry.path(),
                     entry.file_type().is_some_and(|ft| ft.is_dir()),
