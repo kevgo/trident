@@ -225,8 +225,7 @@ fn it_prints_nothing_to_stdout(world: &mut TridentWorld) {
 fn it_prints_nothing_to_stderr(world: &mut TridentWorld) {
     world.stderr_verified = true;
     let output = world.output.as_ref().expect("no command run");
-    let stripped = strip_ansi_escapes::strip(&output.stderr);
-    let stderr = str::from_utf8(&stripped).expect("non-UTF-8 output");
+    let stderr = command_stderr(&output.stderr);
     pretty::assert_eq!(stderr, "");
 }
 
@@ -235,8 +234,7 @@ fn it_prints_to_stderr(world: &mut TridentWorld, step: &Step) {
     world.stderr_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
-    let stripped = strip_ansi_escapes::strip(&output.stderr);
-    let stderr = str::from_utf8(&stripped).expect("non-UTF-8 output");
+    let stderr = command_stderr(&output.stderr);
     pretty::assert_eq!(want, stderr.trim());
 }
 
@@ -317,9 +315,8 @@ fn it_prints_the_lines_to_stderr(world: &mut TridentWorld, step: &Step) {
     world.stderr_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
-    let stripped = strip_ansi_escapes::strip(&output.stderr);
-    let stderr = str::from_utf8(&stripped).expect("non-UTF-8 output");
-    let missing = contains_lines(stderr, want);
+    let stderr = command_stderr(&output.stderr);
+    let missing = contains_lines(&stderr, want);
     assert!(
         missing.is_empty(),
         "STDERR is missing lines:\n\nHAVE:\n{stderr}\n\nWANT:\n{want}\n\nMISSING:\n{}",
@@ -399,6 +396,33 @@ async fn there_are_no_unstaged_changes(world: &mut TridentWorld) {
     let want = "";
     let have = unstaged_changes(&world.dir).await;
     assert_eq!(have.trim(), want.trim());
+}
+
+/// Trident's stderr with Git's line-ending warnings removed.
+///
+/// Git for Windows defaults to `core.autocrlf=true`, so `git add` warns that
+/// LF will be replaced by CRLF. Trident inherits that stderr. Linux Git does
+/// not emit the warning, and the rest of the suite relies on autocrlf staying
+/// at the machine default (turning it off makes `git diff --check` fail on
+/// CRLF files). Drop only these lines so stderr assertions match on both.
+fn command_stderr(stderr: &[u8]) -> String {
+    let stripped = strip_ansi_escapes::strip(stderr);
+    let text = str::from_utf8(&stripped).expect("non-UTF-8 output");
+    text.lines()
+        .filter(|line| !is_git_line_ending_warning(line))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn is_git_line_ending_warning(line: &str) -> bool {
+    let Some(rest) = line.strip_prefix("warning: in the working copy of '") else {
+        return false;
+    };
+    let Some((_, message)) = rest.split_once("', ") else {
+        return false;
+    };
+    message == "LF will be replaced by CRLF the next time Git touches it"
+        || message == "CRLF will be replaced by LF the next time Git touches it"
 }
 
 async fn staged_changes(dir: &Path) -> String {

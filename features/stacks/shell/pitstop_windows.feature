@@ -19,7 +19,12 @@ Feature: pitstop Shell on Windows
       foo
       """
     When executing "trident pitstop --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 2 tasks
+      """
+    And it prints
       """
       fix all (delete empty folders)
       fix Shell (shfmt)
@@ -53,7 +58,12 @@ Feature: pitstop Shell on Windows
       cd   /tmp
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Shell
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       """

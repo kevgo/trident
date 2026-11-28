@@ -156,6 +156,7 @@ Feature: pitstop --test runs selected tests
       git rev-parse --is-inside-work-tree
       """
 
+  @unix
   Scenario: test fails
     Given a file "trident.json" with unix newlines
       """
@@ -179,6 +180,42 @@ Feature: pitstop --test runs selected tests
       """
       1 Shell
       running 4 tasks
+      """
+    And it prints the block
+      """
+      test all (failing)
+      custom test failed
+      """
+    And the exit code is 4
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      """
+
+  @windows
+  Scenario: test fails
+    Given a file "trident.json" with unix newlines
+      """
+      {
+        "applications": {
+          "biome": { "enabled": false }
+        },
+        "tests": [
+          { "name": "failing", "command": "tests/fail.sh" }
+        ]
+      }
+      """
+    And an executable file "tests/fail.sh" with content
+      """
+      #!/usr/bin/env bash
+      echo "custom test failed"
+      exit 4
+      """
+    When executing "trident pitstop --test=failing --show=output"
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 3 tasks
       """
     And it prints the block
       """
