@@ -1,4 +1,4 @@
-use super::{DiscoverStacksArgs, discover_stacks};
+use super::{LoadFilesInScopeArgs, load_files_in_scope};
 use crate::apps::git_diff_check;
 use crate::apps::git_diff_check::GitDiffCheck;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
@@ -22,25 +22,19 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
     let stderr_to_stdout = true;
     let repo = git::Repo::load();
 
-    // step 2: discover the stacks
-    let stacks = discover_stacks(DiscoverStacksArgs {
+    // step 2: determine the files to lint
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
         scope_flag: scope,
         default_scope: None,
         repo: repo.as_ref(),
         ignores: &ignores,
     });
-    if show.display_metadata() {
-        print_metadata(&stacks);
-    }
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
 
     // step 3: discover the lints to run
-    let lints = determine_lints(
-        &config,
-        &stacks.with_stacks_of_removed_files(&ignores),
-        repo.as_ref(),
-    )?;
+    let lints = determine_lints(&config, &files_to_lint, repo.as_ref())?;
     if show.display_metadata() {
-        print_metadata(&stacks, lints.tool_calls());
+        print_metadata(files_to_lint.stacks(), lints.tool_calls());
         eprintln!("running {} tasks", lints.len());
     }
 
@@ -64,7 +58,7 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
 /// because a change can break unchanged files of the same stack.
 pub fn determine_lints(
     config: &Config,
-    detected_stacks: &DetectedStacks,
+    files_to_lint: &FilesToLint,
     git_repo: Option<&git::Repo>,
 ) -> Result<Lints> {
     // determine the lints for the stacks

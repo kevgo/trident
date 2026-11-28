@@ -27,7 +27,6 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      1 Markdown
       running 0 tasks
       """
     And the exit code is 0
@@ -39,7 +38,6 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      1 Markdown
       running 0 tasks
       """
     And the exit code is 0
@@ -54,7 +52,7 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching
@@ -75,7 +73,7 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching
@@ -96,7 +94,7 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching
@@ -121,7 +119,6 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      1 Markdown
       running 0 tasks
       """
     And the exit code is 0
@@ -135,7 +132,6 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      1 Markdown
       running 0 tasks
       """
     And the exit code is 0
@@ -149,7 +145,7 @@ Feature: "trident lint" correctly handles deleted files
     When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching

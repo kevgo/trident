@@ -39,7 +39,6 @@ Feature: "trident fix-unsafe" correctly handles deleted files
     When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
-      1 Python
       running 0 tasks
       """
     And it does not print
@@ -60,7 +59,7 @@ Feature: "trident fix-unsafe" correctly handles deleted files
     When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
-      2 Python
+      1 Python
       running 1 tasks
       """
     And it prints the block matching
@@ -91,7 +90,6 @@ Feature: "trident fix-unsafe" correctly handles deleted files
     When executing "trident fix-unsafe --show=output"
     Then it prints to STDERR
       """
-      1 Python
       running 0 tasks
       """
     And it does not print

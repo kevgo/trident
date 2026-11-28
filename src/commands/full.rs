@@ -4,18 +4,26 @@ use crate::cli::input::{RunArgsWithTest, Scope};
 use crate::config::{Config, DefaultTests};
 use crate::domain::Result;
 use crate::git::Repo;
-use crate::stacks;
 use std::process::ExitCode;
 
 pub fn full(RunArgsWithTest { run, test }: RunArgsWithTest) -> Result<ExitCode> {
     let config = Config::load()?;
     let ignores = config.ignores()?;
     let repo = Repo::load();
-    let stacks = stacks::discover_all(&ignores);
+    let files_in_scope = FilesInScope::All(FilesInWorkspace::load(&ignores));
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
     let tests = to_sequences(
         config.tests_for(&test, |commands| commands.full.as_ref(), DefaultTests::All)?,
         Operation::Test,
         None,
     );
-    run_tasks(&run, &config, stacks, &ignores, repo.as_ref(), tests)
+    run_tasks(RunTasksArgs {
+        run: &run,
+        config: &config,
+        files_to_fix: &files_to_fix,
+        files_to_lint: &files_to_lint,
+        repo: repo.as_ref(),
+        tests,
+    })
 }

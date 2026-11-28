@@ -1,8 +1,8 @@
-use super::pitstop::run_tasks;
-use super::{DiscoverStacksArgs, discover_stacks};
+use super::pitstop::{RunTasksArgs, run_tasks};
+use super::{LoadFilesInScopeArgs, load_files_in_scope};
 use crate::cli::input::{CLIScope, RunArgsWithTestAndScope};
 use crate::config::{Config, DefaultTests, to_sequences};
-use crate::domain::{Operation, Result, UserError};
+use crate::domain::{FilesToFix, FilesToLint, Operation, Result, UserError};
 use crate::git::Repo;
 use std::process::ExitCode;
 
@@ -14,7 +14,7 @@ pub fn ci(
 
     let config = Config::load()?;
     let ignores = config.ignores()?;
-    let stacks = discover_stacks(DiscoverStacksArgs {
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
         scope_flag: scope,
         default_scope: Some(CLIScope::All),
         repo: repo.as_ref(),
