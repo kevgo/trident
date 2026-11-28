@@ -1594,9 +1594,9 @@ dependencies = [
 
 [[package]]
 name = "run-that-app"
-version = "0.43.2"
+version = "0.43.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5bebefc6281ec578b5db7823217776c0a5c188fd8a33b9201e3113be403c045d"
+checksum = "4adf19cd84f8659e843ec5599cbdd665c61423c08669191ad422e987edf27e82"
 dependencies = [
  "big_s",
  "colored 2.2.0",

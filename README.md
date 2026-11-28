@@ -139,6 +139,13 @@ This command installs a
 [Git pre-commit hook](https://git-scm.com/book/ms/v2/Customizing-Git-Git-Hooks)
 that runs `trident precommit` before every commit.
 
+### `trident install`
+
+This command installs all third-party tools listed in the `run-that-app` file.
+Use it to pre-install the tools,
+for example while building a Docker image or in a cached CI step,
+so that later Trident runs don't need to download them.
+
 ### `trident update:tools`
 
 This command updates the versions of third-party tools that Trident runs

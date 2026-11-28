@@ -47,6 +47,7 @@ Feature: Displaying help
         fix           Apply safe code quality fixes
         fix-unsafe    Apply advanced fixes that might change behavior
         full          Run all lints, fixes, and tests on all files
+        install       Install all third-party tools without running them
         lint          Find code quality issues \[alias: postgenerate\]
         pitstop       Fix and lint the current work
         postedit      Lint uncommitted changes
@@ -78,6 +79,7 @@ Feature: Displaying help
         fix           Apply safe code quality fixes
         fix-unsafe    Apply advanced fixes that might change behavior
         full          Run all lints, fixes, and tests on all files
+        install       Install all third-party tools without running them
         lint          Find code quality issues \[alias: postgenerate\]
         pitstop       Fix and lint the current work
         postedit      Lint uncommitted changes
@@ -109,6 +111,7 @@ Feature: Displaying help
         fix           Apply safe code quality fixes
         fix-unsafe    Apply advanced fixes that might change behavior
         full          Run all lints, fixes, and tests on all files
+        install       Install all third-party tools without running them
         lint          Find code quality issues \[alias: postgenerate\]
         pitstop       Fix and lint the current work
         postedit      Lint uncommitted changes
