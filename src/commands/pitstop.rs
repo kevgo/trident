@@ -3,7 +3,7 @@ use crate::cli::output::print_metadata;
 use crate::commands::lint::Lints;
 use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope};
 use crate::config::{Config, DefaultTests, to_sequences};
-use crate::domain::{FilesToFix, FilesToLint, Operation, Result, Runnables, StackType};
+use crate::domain::{FilesToFix, FilesToLint, Fixes, Operation, Result, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -83,7 +83,7 @@ pub(crate) fn run_tasks(
         );
         eprintln!("running {} tasks", fixes.len() + lints.len());
     }
-    let Runnables {
+    let Fixes {
         global: global_fixes,
         stack_specific: stack_specific_fixes,
     } = fixes;

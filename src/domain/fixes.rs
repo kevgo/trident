@@ -4,7 +4,7 @@ use ahash::AHashMap;
 use nonempty::NonEmpty;
 
 #[derive(Debug)]
-pub struct Runnables {
+pub struct Fixes {
     /// fixes that affect all files
     pub global: Option<NonEmpty<ToolCall>>,
 
@@ -12,7 +12,7 @@ pub struct Runnables {
     pub stack_specific: AHashMap<StackType, NonEmpty<ToolCall>>,
 }
 
-impl Runnables {
+impl Fixes {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.global.is_none() && self.stack_specific.is_empty()
@@ -51,7 +51,7 @@ mod tests {
     }
 
     mod len {
-        use super::super::Runnables;
+        use super::super::Fixes;
         use super::executable;
         use crate::domain::StackType;
         use ahash::AHashMap;
@@ -59,7 +59,7 @@ mod tests {
 
         #[test]
         fn empty() {
-            let give = Runnables {
+            let give = Fixes {
                 global: None,
                 stack_specific: AHashMap::new(),
             };
@@ -70,7 +70,7 @@ mod tests {
 
         #[test]
         fn single_global() {
-            let give = Runnables {
+            let give = Fixes {
                 global: Some(nonempty![executable()]),
                 stack_specific: AHashMap::new(),
             };
@@ -81,7 +81,7 @@ mod tests {
 
         #[test]
         fn multiple_globals() {
-            let give = Runnables {
+            let give = Fixes {
                 global: Some(nonempty![executable(), executable()]),
                 stack_specific: AHashMap::new(),
             };
@@ -92,7 +92,7 @@ mod tests {
 
         #[test]
         fn stack_specific() {
-            let give = Runnables {
+            let give = Fixes {
                 global: None,
                 stack_specific: AHashMap::from([
                     (StackType::Rust, nonempty![executable()]),
@@ -106,7 +106,7 @@ mod tests {
 
         #[test]
         fn all_fields_set() {
-            let give = Runnables {
+            let give = Fixes {
                 global: Some(nonempty![executable(), executable()]),
                 stack_specific: AHashMap::from([(StackType::Rust, nonempty![executable()])]),
             };
