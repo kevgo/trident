@@ -37,7 +37,7 @@ impl FilesToFix {
 #[cfg(test)]
 mod tests {
     use super::FilesToFix;
-    use crate::domain::{File, FileChanges, FileStatus, Ignores};
+    use crate::domain::{ChangeType, File, FileChanges, Ignores};
     use big_s::S;
     use std::path::Path;
 
@@ -54,8 +54,8 @@ mod tests {
     #[test]
     fn skips_removed_files() {
         let changes: FileChanges = vec![
-            (File::from("changed.md"), FileStatus::Changed),
-            (File::from("removed.md"), FileStatus::Removed),
+            (File::from("changed.md"), ChangeType::Changed),
+            (File::from("removed.md"), ChangeType::Removed),
         ]
         .into_iter()
         .collect();
@@ -65,7 +65,7 @@ mod tests {
 
     #[test]
     fn only_removed_files() {
-        let changes: FileChanges = vec![(File::from("removed.md"), FileStatus::Removed)]
+        let changes: FileChanges = vec![(File::from("removed.md"), ChangeType::Removed)]
             .into_iter()
             .collect();
         let have = FilesToFix::from_changes(&changes, &Ignores::empty());

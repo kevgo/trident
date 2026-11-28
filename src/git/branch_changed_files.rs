@@ -41,7 +41,7 @@ impl Repo {
 
 #[cfg(test)]
 mod tests {
-    use crate::domain::FileStatus::{Changed, Removed};
+    use crate::domain::ChangeType::{Changed, Removed};
     use crate::domain::Result;
     use crate::git::GitCommandExt;
     use crate::git::Repo;
@@ -136,7 +136,7 @@ mod tests {
     }
 
     mod with_git_town {
-        use crate::domain::FileStatus::{Changed, Removed};
+        use crate::domain::ChangeType::{Changed, Removed};
         use crate::domain::Result;
         use crate::git::GitCommandExt;
         use crate::gittown::parent_branch;

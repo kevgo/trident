@@ -106,13 +106,13 @@ mod tests {
         LoadFilesInScopeArgs, all_files, files_in_scope, infer_files, load_files_in_scope,
     };
     use crate::cli::input::{CLIScope, ScopeFlag};
-    use crate::domain::FileStatus::{self, Changed, Removed};
+    use crate::domain::ChangeType::{self, Changed, Removed};
     use crate::domain::{FilesInScope, Ignores, Result};
     use crate::git::{GitCommandExt, Repo};
     use tempfile::TempDir;
 
     /// the changed files in the given scope with their status
-    fn summary(files: &FilesInScope) -> Vec<(&str, FileStatus)> {
+    fn summary(files: &FilesInScope) -> Vec<(&str, ChangeType)> {
         match files {
             FilesInScope::Changes(changes) => changes.summary(),
             FilesInScope::All(_) => panic!("expected changes, got all files"),

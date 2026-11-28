@@ -2,12 +2,9 @@
 
 use crate::domain::File;
 
-/// what a set of changes did to a file, as seen from the workspace
-///
-/// The order matters: when several sources report conflicting statuses for the same file,
-/// the first variant wins.
+/// how a file was changed
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub enum FileStatus {
+pub enum ChangeType {
     /// the file was added or modified and exists in the workspace
     Changed,
 
@@ -19,20 +16,20 @@ pub enum FileStatus {
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 struct FileChange {
     file: File,
-    status: FileStatus,
+    change: ChangeType,
 }
 
 /// a set of files and how they were changed, sorted and without duplicates
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct FileChanges(Vec<FileChange>);
 
-impl FromIterator<(File, FileStatus)> for FileChanges {
+impl FromIterator<(File, ChangeType)> for FileChanges {
     /// If the same file occurs several times, it counts as changed if any occurrence is.
     /// An example is a file that the index deletes and that exists as an untracked file.
-    fn from_iter<I: IntoIterator<Item = (File, FileStatus)>>(iter: I) -> Self {
+    fn from_iter<I: IntoIterator<Item = (File, ChangeType)>>(iter: I) -> Self {
         let mut changes: Vec<FileChange> = iter
             .into_iter()
-            .map(|(file, status)| FileChange { file, status })
+            .map(|(file, change)| FileChange { file, change })
             .collect();
         changes.sort_unstable();
         changes.dedup_by(|later, earlier| later.file == earlier.file);
@@ -62,12 +59,12 @@ impl FileChanges {
 
     /// provides the touched files that exist in the workspace
     pub fn changed(&self) -> impl Iterator<Item = &File> {
-        self.with_status(FileStatus::Changed)
+        self.with_status(ChangeType::Changed)
     }
 
     /// provides the touched files that don't exist in the workspace anymore
     pub fn removed(&self) -> impl Iterator<Item = &File> {
-        self.with_status(FileStatus::Removed)
+        self.with_status(ChangeType::Removed)
     }
 
     #[must_use]
@@ -75,17 +72,17 @@ impl FileChanges {
         self.0.is_empty()
     }
 
-    fn status(&self, file: &File) -> Option<FileStatus> {
+    fn status(&self, file: &File) -> Option<ChangeType> {
         self.0
             .binary_search_by(|change| change.file.cmp(file))
             .ok()
-            .map(|index| self.0[index].status)
+            .map(|index| self.0[index].change)
     }
 
-    fn with_status(&self, status: FileStatus) -> impl Iterator<Item = &File> {
+    fn with_status(&self, status: ChangeType) -> impl Iterator<Item = &File> {
         self.0
             .iter()
-            .filter(move |change| change.status == status)
+            .filter(move |change| change.change == status)
             .map(|change| &change.file)
     }
 }
@@ -97,23 +94,23 @@ impl FileChanges {
     pub fn from_existing(files: Vec<File>) -> FileChanges {
         files
             .into_iter()
-            .map(|file| (file, FileStatus::Changed))
+            .map(|file| (file, ChangeType::Changed))
             .collect()
     }
 
     /// provides the touched files with their status, for comparing in tests
-    pub(crate) fn summary(&self) -> Vec<(&str, FileStatus)> {
+    pub(crate) fn summary(&self) -> Vec<(&str, ChangeType)> {
         self.0
             .iter()
-            .map(|change| (change.file.as_str(), change.status))
+            .map(|change| (change.file.as_str(), change.change))
             .collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::ChangeType::{Changed, Removed};
     use super::FileChanges;
-    use super::FileStatus::{Changed, Removed};
     use crate::domain::File;
 
     #[test]
