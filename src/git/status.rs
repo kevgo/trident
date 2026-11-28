@@ -109,7 +109,7 @@ impl Record<'_> {
         })
     }
 
-    /// provides whether this record has an original file path
+    /// indicates whether this record has an original file path
     fn has_orig_path(&self) -> bool {
         // only rename/copy entries have an original file path
         matches!(self.index, 'R' | 'C') || matches!(self.worktree, 'R' | 'C')
@@ -122,7 +122,7 @@ impl Record<'_> {
         )
     }
 
-    /// provides whether the file that this record describes doesn't exist in the workspace,
+    /// indicates whether the file that this record describes doesn't exist in the workspace,
     /// i.e. it was deleted in the workspace, or its deletion is staged and the workspace has no changes
     ///
     /// A file whose deletion is staged but that exists in the workspace shows up
@@ -131,7 +131,7 @@ impl Record<'_> {
         self.worktree == 'D' || (self.index == 'D' && self.worktree == ' ')
     }
 
-    /// provides whether this record describes a change to the file,
+    /// indicates whether this record describes a change to the file,
     /// as opposed to an ignored file or an unresolved merge conflict
     pub fn is_change(&self) -> bool {
         !matches!(self.index, '!' | 'U') && !matches!(self.worktree, '!' | 'U')
