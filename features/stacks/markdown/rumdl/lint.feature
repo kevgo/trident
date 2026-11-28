@@ -13,7 +13,12 @@ Feature: lint Markdown
       # Hello
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Markdown (rumdl)
       """
@@ -30,7 +35,12 @@ Feature: lint Markdown
       #     Hello
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint Markdown (rumdl)
       main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
@@ -48,7 +58,12 @@ Feature: lint Markdown
       text
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Markdown (rumdl)
       main.md:1:1: [MD041] First line in file should be a level 1 heading
@@ -66,7 +81,12 @@ Feature: lint Markdown
       text
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Markdown (rumdl)
       my file.md:1:1: [MD041] First line in file should be a level 1 heading

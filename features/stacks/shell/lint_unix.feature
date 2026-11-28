@@ -16,7 +16,12 @@ Feature: lint Shell on Unix
       echo "one"
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Shell (ShellCheck)
       """
@@ -37,7 +42,12 @@ Feature: lint Shell on Unix
       foo
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Shell (ShellCheck)
       """
@@ -60,7 +70,12 @@ Feature: lint Shell on Unix
       cd /tmp
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Shell
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Shell (ShellCheck)
       In one.sh line 2:

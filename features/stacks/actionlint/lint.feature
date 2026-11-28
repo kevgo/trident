@@ -47,7 +47,12 @@ Feature: lint GitHub Actions workflow files
       key: "
       """
     When executing "trident lint --show=output"
-    Then it prints only these regexes in any order
+    Then it prints to STDERR
+      """
+      1 YML
+      running 2 tasks
+      """
+    And it prints only these regexes in any order
       """
       lint all \(git diff HEAD --check\)
       lint YML \(Actionlint\)

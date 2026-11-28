@@ -13,7 +13,11 @@ Feature: lint YML
       key: value
       """
     When executing "trident lint --show=output"
-    Then it prints nothing to STDOUT
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.yml" is unchanged
     And it runs the Git commands
@@ -27,7 +31,11 @@ Feature: lint YML
       key:     value
       """
     When executing "trident lint --show=output"
-    Then it prints nothing to STDOUT
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.yml" is unchanged
     And it runs the Git commands
@@ -41,7 +49,11 @@ Feature: lint YML
       key: "
       """
     When executing "trident lint --show=output"
-    Then it prints nothing to STDOUT
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.yml" is unchanged
     And it runs the Git commands

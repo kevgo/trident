@@ -25,7 +25,12 @@ Feature: unsafe-fix Python
 
   Scenario: fix-unsafe
     When executing "trident fix-unsafe --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Python, 1 TOML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       unsafe-fix Python (Ruff)
       Found 1 error (1 fixed, 0 remaining).
@@ -52,7 +57,12 @@ Feature: unsafe-fix Python
 
   Scenario: fix
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Python, 1 TOML
+      running 4 tasks
+      """
+    And it prints the lines
       """
       fix all (delete empty folders)
       fix Python (Ruff)

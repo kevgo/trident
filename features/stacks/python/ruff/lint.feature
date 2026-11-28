@@ -17,7 +17,12 @@ Feature: lint Python
       print("Hello, other!")
       """
     When executing "trident lint --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      2 Python
+      running 1 tasks
+      """
+    And it prints
       """
       lint Python (Ruff)
       All checks passed!
@@ -40,7 +45,17 @@ Feature: lint Python
       print   ("Hello, other!")
       """
     When executing "trident lint --show=output"
-    Then the exit code is 0
+    Then it prints to STDERR
+      """
+      2 Python
+      running 1 tasks
+      """
+    And it prints
+      """
+      lint Python (Ruff)
+      All checks passed!
+      """
+    And the exit code is 0
     And file "main.py" is unchanged
     And file "other.py" is unchanged
     And it runs the Git commands
@@ -58,7 +73,45 @@ Feature: lint Python
       print("
       """
     When executing "trident lint --show=output"
-    Then the exit code is 1
+    Then it prints to STDERR
+      """
+      2 Python
+      running 1 tasks
+      """
+    And it prints
+      """
+      lint Python (Ruff)
+      invalid-syntax: missing closing quote in string literal
+       --> main.py:1:7
+        |
+      1 | print("
+        |       ^
+        |
+
+      invalid-syntax: unexpected EOF while parsing
+       --> main.py:2:1
+        |
+      1 | print("
+        |        ^
+        |
+
+      invalid-syntax: missing closing quote in string literal
+       --> other.py:1:7
+        |
+      1 | print("
+        |       ^
+        |
+
+      invalid-syntax: unexpected EOF while parsing
+       --> other.py:2:1
+        |
+      1 | print("
+        |        ^
+        |
+
+      Found 4 errors.
+      """
+    And the exit code is 1
     And file "main.py" is unchanged
     And file "other.py" is unchanged
     And it runs the Git commands

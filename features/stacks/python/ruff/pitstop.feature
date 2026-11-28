@@ -13,7 +13,12 @@ Feature: pitstop Python
       print   ("Hello, world!")
       """
     When executing "trident pitstop --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      1 Python
+      running 4 tasks
+      """
+    And it prints
       """
       fix all (delete empty folders)
       fix Python (Ruff)
@@ -40,7 +45,12 @@ Feature: pitstop Python
         a   =   1
       """
     When executing "trident pitstop --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      1 Python
+      running 4 tasks
+      """
+    And it prints
       """
       fix all (delete empty folders)
       fix Python (Ruff)

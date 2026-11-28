@@ -44,7 +44,8 @@ Feature: precommit SQL
       """
     And I ran "git add one.sql two.sql"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sql" is unchanged
     And file "two.sql" is unchanged
@@ -65,7 +66,8 @@ Feature: precommit SQL
       """
     And I ran "git add one.sql two.sql"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sql" now has content
       """
@@ -93,7 +95,8 @@ Feature: precommit SQL
       """
     And I ran "git add one.sql two.sql"
     When executing "trident precommit --show=failed"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       2 files had errors while formatting.
       0 files left unchanged.
@@ -122,6 +125,7 @@ Feature: precommit SQL
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "migration.<FILE EXTENSION>" is unchanged
     And it runs the Git commands

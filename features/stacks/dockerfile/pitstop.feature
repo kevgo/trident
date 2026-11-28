@@ -14,7 +14,12 @@ Feature: pitstop Dockerfile with hadolint
       USER 65534
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Dockerfile
+      running 2 tasks
+      """
+    And it prints the lines
       """
       lint Dockerfile (hadolint)
       """
@@ -32,7 +37,12 @@ Feature: pitstop Dockerfile with hadolint
       WORKDIR tmp
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Dockerfile
+      running 2 tasks
+      """
+    And it prints the lines
       """
       lint Dockerfile (hadolint)
       Dockerfile:2 DL3000 error: Use absolute WORKDIR

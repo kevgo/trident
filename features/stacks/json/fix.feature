@@ -13,7 +13,12 @@ Feature: fix JSON
       { "key": "value" }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix JSON (Biome)
       """
@@ -30,7 +35,12 @@ Feature: fix JSON
       {"key":"value"}
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix JSON (Biome)
       """
@@ -50,7 +60,12 @@ Feature: fix JSON
       { "key":
       """
     When executing "trident fix --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       fix JSON \(Biome\)
       Expected an array, an object, or a literal but instead found the end of the file

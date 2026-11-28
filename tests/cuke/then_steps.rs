@@ -125,6 +125,8 @@ fn assert_executable(metadata: &std::fs::Metadata, filename: &str) {
 
 #[then("it does not print")]
 fn it_does_not_print(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
+    world.stderr_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no output");
     let stdout = str::from_utf8(&output.stdout).expect("non-UTF-8 output");
@@ -141,6 +143,7 @@ fn it_does_not_print(world: &mut TridentWorld, step: &Step) {
 
 #[then("it does not print any of these lines")]
 fn it_does_not_print_the_lines(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stdout = str::from_utf8(&output.stdout).expect("non-UTF-8 output");
@@ -151,6 +154,7 @@ fn it_does_not_print_the_lines(world: &mut TridentWorld, step: &Step) {
 
 #[then("it does not print a block matching")]
 fn it_does_not_print_a_block_matching(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
@@ -163,6 +167,7 @@ fn it_does_not_print_a_block_matching(world: &mut TridentWorld, step: &Step) {
 
 #[then("it runs the Git commands")]
 fn it_runs_the_git_commands(world: &mut TridentWorld, step: &Step) {
+    world.git_commands_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let have = world.git_commands().join("\n");
     if snapshots::update_git() {
@@ -188,6 +193,7 @@ fn it_runs_the_git_commands(world: &mut TridentWorld, step: &Step) {
 
 #[then("it runs no Git commands")]
 fn it_runs_no_git_commands(world: &mut TridentWorld) {
+    world.git_commands_verified = true;
     let have = world.git_commands();
     assert!(
         have.is_empty(),
@@ -198,6 +204,7 @@ fn it_runs_no_git_commands(world: &mut TridentWorld) {
 
 #[then("it prints")]
 fn it_prints(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
@@ -207,6 +214,7 @@ fn it_prints(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints nothing to STDOUT")]
 fn it_prints_nothing_to_stdout(world: &mut TridentWorld) {
+    world.stdout_verified = true;
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
     let stdout = str::from_utf8(&stripped).expect("non-UTF-8 output");
@@ -215,23 +223,38 @@ fn it_prints_nothing_to_stdout(world: &mut TridentWorld) {
 
 #[then("it prints nothing to STDERR")]
 fn it_prints_nothing_to_stderr(world: &mut TridentWorld) {
+    world.stderr_verified = true;
     let output = world.output.as_ref().expect("no command run");
-    let stripped = strip_ansi_escapes::strip(&output.stderr);
-    let stderr = str::from_utf8(&stripped).expect("non-UTF-8 output");
+    let stderr = command_stderr(&output.stderr);
     pretty::assert_eq!(stderr, "");
 }
 
 #[then("it prints to STDERR")]
 fn it_prints_to_stderr(world: &mut TridentWorld, step: &Step) {
+    world.stderr_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
-    let stripped = strip_ansi_escapes::strip(&output.stderr);
-    let stderr = str::from_utf8(&stripped).expect("non-UTF-8 output");
+    let stderr = command_stderr(&output.stderr);
     pretty::assert_eq!(want, stderr.trim());
+}
+
+#[then("it prints this regex to STDERR")]
+fn it_prints_this_regex_to_stderr(world: &mut TridentWorld, step: &Step) {
+    world.stderr_verified = true;
+    let want = step.docstring.as_ref().unwrap().trim();
+    let output = world.output.as_ref().expect("no command run");
+    let stderr = command_stderr(&output.stderr);
+    assert!(
+        Regex::new(&format!(r"\A(?:{want})\z"))
+            .unwrap()
+            .is_match(stderr.trim()),
+        "STDERR does not match the regex\n\nHAVE:\n{stderr}\n\nWANT (regex):\n{want}\n\n"
+    );
 }
 
 #[then("it prints the block")]
 fn it_prints_the_block(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
@@ -244,6 +267,7 @@ fn it_prints_the_block(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints the block matching")]
 fn it_prints_the_block_matching(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
@@ -258,6 +282,7 @@ fn it_prints_the_block_matching(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints the lines")]
 fn it_prints_the_lines(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
@@ -286,6 +311,7 @@ fn it_prints_the_lines(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints the lines matching")]
 fn it_prints_the_lines_matching(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);
@@ -300,11 +326,11 @@ fn it_prints_the_lines_matching(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints the lines to STDERR")]
 fn it_prints_the_lines_to_stderr(world: &mut TridentWorld, step: &Step) {
+    world.stderr_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
-    let stripped = strip_ansi_escapes::strip(&output.stderr);
-    let stderr = str::from_utf8(&stripped).expect("non-UTF-8 output");
-    let missing = contains_lines(stderr, want);
+    let stderr = command_stderr(&output.stderr);
+    let missing = contains_lines(&stderr, want);
     assert!(
         missing.is_empty(),
         "STDERR is missing lines:\n\nHAVE:\n{stderr}\n\nWANT:\n{want}\n\nMISSING:\n{}",
@@ -314,6 +340,7 @@ fn it_prints_the_lines_to_stderr(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints only these lines in any order")]
 fn prints_lines_any_order(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let mut want = step.docstring.as_ref().unwrap()[1..]
         .lines()
         .collect::<Vec<&str>>();
@@ -331,6 +358,7 @@ fn prints_lines_any_order(world: &mut TridentWorld, step: &Step) {
 
 #[then("it prints only these regexes in any order")]
 fn prints_regexes_any_order(world: &mut TridentWorld, step: &Step) {
+    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap()[1..]
         .lines()
         .collect::<Vec<&str>>();
@@ -382,6 +410,33 @@ async fn there_are_no_unstaged_changes(world: &mut TridentWorld) {
     let want = "";
     let have = unstaged_changes(&world.dir).await;
     assert_eq!(have.trim(), want.trim());
+}
+
+/// Trident's stderr with Git's line-ending warnings removed.
+///
+/// Git for Windows defaults to `core.autocrlf=true`, so `git add` warns that
+/// LF will be replaced by CRLF. Trident inherits that stderr. Linux Git does
+/// not emit the warning, and the rest of the suite relies on autocrlf staying
+/// at the machine default (turning it off makes `git diff --check` fail on
+/// CRLF files). Drop only these lines so stderr assertions match on both.
+fn command_stderr(stderr: &[u8]) -> String {
+    let stripped = strip_ansi_escapes::strip(stderr);
+    let text = str::from_utf8(&stripped).expect("non-UTF-8 output");
+    text.lines()
+        .filter(|line| !is_git_line_ending_warning(line))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn is_git_line_ending_warning(line: &str) -> bool {
+    let Some(rest) = line.strip_prefix("warning: in the working copy of '") else {
+        return false;
+    };
+    let Some((_, message)) = rest.split_once("', ") else {
+        return false;
+    };
+    message == "LF will be replaced by CRLF the next time Git touches it"
+        || message == "CRLF will be replaced by LF the next time Git touches it"
 }
 
 async fn staged_changes(dir: &Path) -> String {

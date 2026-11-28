@@ -13,7 +13,12 @@ Feature: fix YML
       key: value
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 YML
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix YML (yamlfmt)
       """
@@ -34,7 +39,12 @@ Feature: fix YML
       key:     other
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 YML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix YML (yamlfmt)
       """
@@ -58,7 +68,12 @@ Feature: fix YML
       key: "
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 YML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix YML (yamlfmt)
       main.yml: yaml: line 2: found unexpected end of stream

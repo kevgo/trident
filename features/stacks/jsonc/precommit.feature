@@ -23,7 +23,12 @@ Feature: precommit JSONC
       """
     And I ran "git add main.jsonc"
     When executing "trident precommit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSONC
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix JSONC (Biome)
       """
@@ -46,7 +51,12 @@ Feature: precommit JSONC
       """
     And I ran "git add main.jsonc other.jsonc"
     When executing "trident precommit --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 JSONC
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix JSONC (Biome)
       """
@@ -73,7 +83,12 @@ Feature: precommit JSONC
       """
     And I ran "git add main.jsonc"
     When executing "trident precommit --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSONC
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       fix JSONC \(Biome\)
       Expected an array, an object, or a literal but instead found the end of the file.

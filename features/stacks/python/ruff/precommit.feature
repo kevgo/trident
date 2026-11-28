@@ -19,7 +19,8 @@ Feature: precommit Python
       """
     And I ran "git add main.py other.py"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.py" is unchanged
     And file "other.py" is unchanged
@@ -40,7 +41,8 @@ Feature: precommit Python
       """
     And I ran "git add main.py other.py"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.py" now has content
       """
@@ -68,7 +70,8 @@ Feature: precommit Python
       """
     And I ran "git add main.py other.py"
     When executing "trident precommit --show=failed"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       invalid-syntax: missing closing quote in string literal
        --> main.py:1:7

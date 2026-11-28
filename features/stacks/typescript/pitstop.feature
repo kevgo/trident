@@ -17,7 +17,12 @@ Feature: pitstop TypeScript
       console.log(  "other"  );
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TypeScript
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix TypeScript (Biome)
       lint TypeScript (Biome)
@@ -44,7 +49,12 @@ Feature: pitstop TypeScript
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix TypeScript (Biome)
       lint TypeScript (Biome)

@@ -29,7 +29,13 @@ Feature: "trident precommit" formats and stages files with partially staged chan
       line   2 new
       """
     When executing "trident precommit"
-    Then the staged changes are
+    Then it prints nothing to STDERR
+    And it prints only these lines in any order
+      """
+      fix all (delete empty folders)
+      fix Markdown (rumdl)
+      """
+    And the staged changes are
       """
       diff --git a/file.md b/file.md
       index 9c82e17..5103d60 100644

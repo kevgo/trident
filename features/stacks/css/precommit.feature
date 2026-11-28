@@ -17,7 +17,8 @@ Feature: precommit CSS
       """
     And I ran "git add main.css"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.css" is unchanged
     And it runs the Git commands
@@ -41,7 +42,8 @@ Feature: precommit CSS
       """
     And I ran "git add main.css other.css"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.css" now has content
       """
@@ -71,7 +73,8 @@ Feature: precommit CSS
       """
     And I ran "git add main.css"
     When executing "trident precommit"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       Found 2 errors.
       """

@@ -22,7 +22,12 @@ Feature: lint Go
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Go
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Go (golangci-lint)
       """
@@ -43,7 +48,12 @@ Feature: lint Go
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Go
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint Go (golangci-lint)
       """

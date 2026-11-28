@@ -15,7 +15,12 @@ Feature: pitstop CSS
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix CSS (Biome)
       lint CSS (Biome)
@@ -40,7 +45,12 @@ Feature: pitstop CSS
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix CSS (Biome)
       lint CSS (Biome)

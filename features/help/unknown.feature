@@ -2,7 +2,8 @@ Feature: wrong CLI command
 
   Scenario: calling a non-existing subcommand
     When executing "trident zonk"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       error: unrecognized subcommand 'zonk'
 

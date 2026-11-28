@@ -27,6 +27,24 @@ Feature: display statistics about the codebase during pitstop
       1 CSS, 1 Python, 1 TypeScript
       running 8 tasks
       """
+    And it prints only these regexes in any order
+      """
+      fix all \(delete empty folders\)
+      fix Python \(Ruff\)
+      All checks passed!
+      fix TypeScript \(Biome\)
+      Formatted 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      fix CSS \(Biome\)
+      Formatted 1 file in \d+(µs|ms|s)\. Fixed 1 file\.
+      format Python \(Ruff\)
+      1 file left unchanged
+      lint Python \(Ruff\)
+      All checks passed!
+      lint TypeScript \(Biome\)
+      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      lint CSS \(Biome\)
+      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      """
     And it runs the Git commands
       """
       git rev-parse --is-inside-work-tree

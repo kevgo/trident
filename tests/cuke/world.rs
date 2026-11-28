@@ -4,6 +4,10 @@ use std::path::PathBuf;
 use std::process::Output;
 use tokio::fs;
 
+/// feature files whose scenarios don't need to verify what Trident prints to STDOUT and STDERR,
+/// for example because the output depends on the machine the tests run on
+const OUTPUT_UNVERIFIED_FEATURES: &[&str] = &["features/commands/install/install.feature"];
+
 #[derive(Debug, World)]
 #[world(init = Self::new)]
 pub struct TridentWorld {
@@ -29,6 +33,15 @@ pub struct TridentWorld {
 
     /// the Git commands that the last Trident run executed
     pub git_commands: Option<Vec<String>>,
+
+    /// whether a step verified what Trident printed to STDOUT
+    pub stdout_verified: bool,
+
+    /// whether a step verified what Trident printed to STDERR
+    pub stderr_verified: bool,
+
+    /// whether a step verified the Git commands that Trident executed
+    pub git_commands_verified: bool,
 }
 
 impl TridentWorld {
@@ -49,6 +62,9 @@ impl TridentWorld {
             feature_path: None,
             git_log,
             git_commands: None,
+            stdout_verified: false,
+            stderr_verified: false,
+            git_commands_verified: false,
         }
     }
 
@@ -63,6 +79,31 @@ impl TridentWorld {
     /// provides the Git commands that the last Trident run executed
     pub fn git_commands(&self) -> &[String] {
         self.git_commands.as_deref().expect("Trident hasn't run")
+    }
+
+    /// describes the aspects of the Trident run that the scenario did not verify
+    pub fn unverified_aspects(&self) -> Vec<&'static str> {
+        let mut result = Vec::new();
+        let verify_output = !self.should_output_unverified_feature();
+        if verify_output && !self.stdout_verified {
+            result.push("STDOUT");
+        }
+        if verify_output && !self.stderr_verified {
+            result.push("STDERR");
+        }
+        if !self.git_commands_verified {
+            result.push("the executed Git commands");
+        }
+        result
+    }
+
+    /// indicates whether the current scenario is in a feature file that is exempt from verifying STDOUT and STDERR
+    fn should_output_unverified_feature(&self) -> bool {
+        self.feature_path.as_ref().is_some_and(|path| {
+            OUTPUT_UNVERIFIED_FEATURES
+                .iter()
+                .any(|excluded| path.ends_with(excluded))
+        })
     }
 
     /// provides the content that the file with the given filename had before the tested logic ran

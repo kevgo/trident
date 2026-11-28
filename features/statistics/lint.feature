@@ -26,6 +26,15 @@ Feature: display statistics about the codebase
       1 CSS, 1 Python, 1 TypeScript
       running 3 tasks
       """
+    And it prints only these regexes in any order
+      """
+      lint Python \(Ruff\)
+      All checks passed!
+      lint TypeScript \(Biome\)
+      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      lint CSS \(Biome\)
+      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      """
     And it runs the Git commands
       """
       git rev-parse --is-inside-work-tree
