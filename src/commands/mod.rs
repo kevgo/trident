@@ -59,7 +59,7 @@ pub(crate) fn load_files_in_scope(
         return all_files(ignores);
     };
     let files = match scope_flag.scope.or(default_scope) {
-        Some(scope) => files_in_scope(scope, repo, ignores),
+        Some(merged_scope) => files_in_scope(merged_scope, repo, ignores),
         None => infer_files(repo, ignores),
     };
     files.unwrap_or_else(|err| {
