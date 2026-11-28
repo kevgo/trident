@@ -6,8 +6,9 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
       delete-empty-folders 0.0.2
       ruff 0.15.16
+      taplo 0.10.0
       """
-    And a committed file ".ruff.toml" with content
+    And a committed file "ruff.toml" with content
       """
       [lint]
       extend-select = ["B006"]
@@ -105,8 +106,8 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
     When executing "trident fix-unsafe --scope=all --show=output"
     Then it prints to STDERR
       """
-      3 Python
-      running 1 tasks
+      3 Python, 1 TOML
+      running 2 tasks
       """
     And it prints the lines
       """
