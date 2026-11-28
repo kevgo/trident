@@ -30,10 +30,9 @@ impl FilesInWorkspace {
         for entry in walk {
             let Ok(entry) = entry else { continue };
             let path = entry.path();
-            if !path.is_file() {
-                continue;
+            if path.is_file() {
+                files.push(File::from(path));
             }
-            files.push(File::from(path));
         }
         // sort for deterministic tool arguments and output
         files.sort_unstable();
