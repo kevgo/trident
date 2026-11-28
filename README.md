@@ -211,13 +211,8 @@ and `pitstop` commands choose a scope matching the current situation:
   process all files on the current branch
 - otherwise process all files
 
-Deleting or renaming a file can break other files,
-for example ones that still import it.
-When the selected scope deletes or renames a file,
-lints therefore check all files of that file's stack.
-Fixes process only the changed files that still exist.
-This also applies to `trident postedit`,
-which always uses the `uncommitted` scope.
+Trident lints all files of stacks that have deleted files.
+This ensures that the deleted file isn't imported by other files in that stack.
 
 ### `--sequential`
 
