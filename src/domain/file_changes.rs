@@ -88,18 +88,6 @@ impl FileChanges {
 }
 
 #[cfg(test)]
-impl FileChanges {
-    /// provides the given files, which all exist in the workspace, as changed files
-    #[must_use]
-    pub fn from_existing(files: Vec<File>) -> FileChanges {
-        files
-            .into_iter()
-            .map(|file| (file, ChangeType::Changed))
-            .collect()
-    }
-}
-
-#[cfg(test)]
 mod tests {
     use super::ChangeType::{Changed, Removed};
     use super::{FileChange, FileChanges};
@@ -130,7 +118,16 @@ mod tests {
 
     #[test]
     fn contains() {
-        let changes = FileChanges::from_existing(vec![File::from("b.md"), File::from("a.md")]);
+        let changes = FileChanges(vec![
+            FileChange {
+                file: "a.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "b.md".into(),
+                change: Changed,
+            },
+        ]);
         assert!(changes.contains(&File::from("a.md")));
         assert!(changes.contains(&File::from("b.md")));
         assert!(!changes.contains(&File::from("c.md")));
@@ -141,7 +138,16 @@ mod tests {
         let own: FileChanges = vec![(File::from("b.md"), Removed), (File::from("c.md"), Changed)]
             .into_iter()
             .collect();
-        let other = FileChanges::from_existing(vec![File::from("a.md"), File::from("b.md")]);
+        let other = FileChanges(vec![
+            FileChange {
+                file: "a.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "b.md".into(),
+                change: Changed,
+            },
+        ]);
         let have = own.merge(other);
         let want = FileChanges(vec![
             FileChange {
@@ -162,6 +168,6 @@ mod tests {
 
     #[test]
     fn empty() {
-        assert!(FileChanges::from_existing(vec![]).is_empty());
+        assert!(FileChanges(vec![]).is_empty());
     }
 }
