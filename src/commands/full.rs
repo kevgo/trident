@@ -1,4 +1,4 @@
-use super::pitstop::{RunTasksArgs, run_tasks};
+use super::pitstop::{self, RunTasksArgs};
 use crate::cli::input::RunArgsWithTest;
 use crate::config::{Config, DefaultTests, to_sequences};
 use crate::domain::{FilesInScope, FilesInWorkspace, FilesToFix, FilesToLint, Operation, Result};
@@ -17,7 +17,7 @@ pub fn full(RunArgsWithTest { run, test }: RunArgsWithTest) -> Result<ExitCode> 
         Operation::Test,
         None,
     );
-    run_tasks(RunTasksArgs {
+    pitstop::run_tasks(RunTasksArgs {
         run: &run,
         config: &config,
         files_to_fix: &files_to_fix,
