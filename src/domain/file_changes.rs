@@ -14,14 +14,14 @@ pub enum ChangeType {
 
 /// a file and how it was changed
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
-struct FileChange {
-    file: File,
-    change: ChangeType,
+pub struct FileChange {
+    pub(crate) file: File,
+    pub(crate) change: ChangeType,
 }
 
 /// a set of files and how they were changed, sorted and without duplicates
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub struct FileChanges(Vec<FileChange>);
+pub struct FileChanges(pub(crate) Vec<FileChange>);
 
 impl FromIterator<(File, ChangeType)> for FileChanges {
     /// If the same file occurs several times, it counts as changed if any occurrence is.
@@ -97,20 +97,12 @@ impl FileChanges {
             .map(|file| (file, ChangeType::Changed))
             .collect()
     }
-
-    /// provides the touched files with their status, for comparing in tests
-    pub(crate) fn summary(&self) -> Vec<(&str, ChangeType)> {
-        self.0
-            .iter()
-            .map(|change| (change.file.as_str(), change.change))
-            .collect()
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::ChangeType::{Changed, Removed};
-    use super::FileChanges;
+    use super::{FileChange, FileChanges};
     use crate::domain::File;
 
     #[test]
@@ -123,7 +115,17 @@ mod tests {
         ]
         .into_iter()
         .collect();
-        pretty::assert_eq!(have.summary(), vec![("a.md", Removed), ("b.md", Changed)]);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "a.md".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "b.md".into(),
+                change: Changed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -141,10 +143,21 @@ mod tests {
             .collect();
         let other = FileChanges::from_existing(vec![File::from("a.md"), File::from("b.md")]);
         let have = own.merge(other);
-        pretty::assert_eq!(
-            have.summary(),
-            vec![("a.md", Changed), ("b.md", Removed), ("c.md", Changed)]
-        );
+        let want = FileChanges(vec![
+            FileChange {
+                file: "a.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "b.md".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "c.md".into(),
+                change: Changed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]

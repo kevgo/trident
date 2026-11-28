@@ -42,7 +42,7 @@ impl Repo {
 #[cfg(test)]
 mod tests {
     use crate::domain::ChangeType::{Changed, Removed};
-    use crate::domain::Result;
+    use crate::domain::{FileChange, FileChanges, Result};
     use crate::git::GitCommandExt;
     use crate::git::Repo;
     use std::fs;
@@ -67,8 +67,17 @@ mod tests {
         repo.create_and_commit_file("on-branch.rs")?;
         repo.create_unstaged_file("uncommitted.rs");
         let have = repo.branch_changes()?;
-        let want = vec![("on-branch.rs", Changed), ("uncommitted.rs", Changed)];
-        pretty::assert_eq!(have.summary(), want);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "on-branch.rs".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "uncommitted.rs".into(),
+                change: Changed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -92,13 +101,25 @@ mod tests {
             .run()?;
         fs::remove_file(repo.file_path("deleted-uncommitted.md")).unwrap();
         let have = repo.branch_changes()?;
-        let want = vec![
-            ("deleted-in-commit.md", Removed),
-            ("deleted-uncommitted.md", Removed),
-            ("new-name.md", Changed),
-            ("renamed-in-commit.md", Removed),
-        ];
-        pretty::assert_eq!(have.summary(), want);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "deleted-in-commit.md".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "deleted-uncommitted.md".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "new-name.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "renamed-in-commit.md".into(),
+                change: Removed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -116,7 +137,11 @@ mod tests {
             .run()?;
         repo.create_unstaged_file("file.md");
         let have = repo.branch_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("file.md", Changed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file.md".into(),
+            change: Changed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -128,16 +153,24 @@ mod tests {
         repo.create_and_commit_file("file.md")?;
         fs::remove_file(repo.file_path("file.md")).unwrap();
         let have = repo.branch_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("file.md", Removed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file.md".into(),
+            change: Removed,
+        }]);
+        pretty::assert_eq!(have, want);
         // the committed changes describe HEAD, which still contains the file
         let have = repo.branch_committed_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("file.md", Changed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file.md".into(),
+            change: Changed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
     mod with_git_town {
         use crate::domain::ChangeType::{Changed, Removed};
-        use crate::domain::Result;
+        use crate::domain::{FileChange, FileChanges, Result};
         use crate::git::GitCommandExt;
         use crate::gittown::parent_branch;
         use crate::gittown::tests::{append_branch, git_town_installed, gittown_repo};
@@ -160,8 +193,17 @@ mod tests {
             // Git Town still knows the deleted branch as the parent
             pretty::assert_eq!(parent_branch(&repo), Some("parent".to_string()));
             let have = repo.branch_committed_changes()?;
-            let want = vec![("child.txt", Changed), ("parent.txt", Changed)];
-            pretty::assert_eq!(have.summary(), want);
+            let want = FileChanges(vec![
+                FileChange {
+                    file: "child.txt".into(),
+                    change: Changed,
+                },
+                FileChange {
+                    file: "parent.txt".into(),
+                    change: Changed,
+                },
+            ]);
+            pretty::assert_eq!(have, want);
             Ok(())
         }
 
@@ -177,7 +219,11 @@ mod tests {
             append_branch(&repo, "child")?;
             repo.create_and_commit_file("child.txt")?;
             let have = repo.branch_committed_changes()?;
-            pretty::assert_eq!(have.summary(), vec![("child.txt", Changed)]);
+            let want = FileChanges(vec![FileChange {
+                file: "child.txt".into(),
+                change: Changed,
+            }]);
+            pretty::assert_eq!(have, want);
             Ok(())
         }
 
@@ -192,7 +238,11 @@ mod tests {
             repo.create_and_commit_file("committed.txt")?;
             repo.create_unstaged_file("uncommitted.txt");
             let have = repo.branch_committed_changes()?;
-            pretty::assert_eq!(have.summary(), vec![("committed.txt", Changed)]);
+            let want = FileChanges(vec![FileChange {
+                file: "committed.txt".into(),
+                change: Changed,
+            }]);
+            pretty::assert_eq!(have, want);
             Ok(())
         }
 
@@ -231,13 +281,25 @@ mod tests {
                 .args(["commit", "--quiet", "--message=Remove"])
                 .run()?;
             let have = repo.branch_committed_changes()?;
-            let want = vec![
-                ("changed.txt", Changed),
-                ("deleted.txt", Removed),
-                ("new.txt", Changed),
-                ("old.txt", Removed),
-            ];
-            pretty::assert_eq!(have.summary(), want);
+            let want = FileChanges(vec![
+                FileChange {
+                    file: "changed.txt".into(),
+                    change: Changed,
+                },
+                FileChange {
+                    file: "deleted.txt".into(),
+                    change: Removed,
+                },
+                FileChange {
+                    file: "new.txt".into(),
+                    change: Changed,
+                },
+                FileChange {
+                    file: "old.txt".into(),
+                    change: Removed,
+                },
+            ]);
+            pretty::assert_eq!(have, want);
             Ok(())
         }
 
@@ -251,7 +313,11 @@ mod tests {
             append_branch(&repo, "feature")?;
             repo.create_and_commit_file("my file.txt")?;
             let have = repo.branch_committed_changes()?;
-            pretty::assert_eq!(have.summary(), vec![("my file.txt", Changed)]);
+            let want = FileChanges(vec![FileChange {
+                file: "my file.txt".into(),
+                change: Changed,
+            }]);
+            pretty::assert_eq!(have, want);
             Ok(())
         }
     }

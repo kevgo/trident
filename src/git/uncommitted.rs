@@ -26,7 +26,7 @@ impl Repo {
 #[cfg(test)]
 mod tests {
     use crate::domain::ChangeType::{Changed, Removed};
-    use crate::domain::Result;
+    use crate::domain::{FileChange, FileChanges, Result};
     use crate::git::GitCommandExt;
     use crate::git::Repo;
     use std::fs;
@@ -41,8 +41,17 @@ mod tests {
         fs::write(sub.join("one.txt"), "one").unwrap();
         fs::write(sub.join("two.txt"), "two").unwrap();
         let have = repo.uncommitted_changes()?;
-        let want = vec![("sub/one.txt", Changed), ("sub/two.txt", Changed)];
-        pretty::assert_eq!(have.summary(), want);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "sub/one.txt".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "sub/two.txt".into(),
+                change: Changed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -52,7 +61,11 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         fs::write(repo.file_path("my file.txt"), "content").unwrap();
         let have = repo.uncommitted_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("my file.txt", Changed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "my file.txt".into(),
+            change: Changed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -63,7 +76,11 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         fs::write(repo.file_path("file\"quote.txt"), "hello").unwrap();
         let have = repo.uncommitted_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("file\"quote.txt", Changed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file\"quote.txt".into(),
+            change: Changed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -76,8 +93,17 @@ mod tests {
             .args(["mv", "old file.txt", "new file.txt"])
             .run()?;
         let have = repo.uncommitted_changes()?;
-        let want = vec![("new file.txt", Changed), ("old file.txt", Removed)];
-        pretty::assert_eq!(have.summary(), want);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "new file.txt".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "old file.txt".into(),
+                change: Removed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -88,7 +114,11 @@ mod tests {
         repo.create_and_commit_file("deleted.txt")?;
         fs::remove_file(repo.file_path("deleted.txt")).unwrap();
         let have = repo.uncommitted_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("deleted.txt", Removed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "deleted.txt".into(),
+            change: Removed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -101,7 +131,11 @@ mod tests {
             .args(["rm", "--quiet", "deleted.txt"])
             .run()?;
         let have = repo.uncommitted_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("deleted.txt", Removed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "deleted.txt".into(),
+            change: Removed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -114,7 +148,11 @@ mod tests {
         repo.git_command().args(["add", "file.txt"]).run()?;
         fs::remove_file(repo.file_path("file.txt")).unwrap();
         let have = repo.uncommitted_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("file.txt", Removed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file.txt".into(),
+            change: Removed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -127,7 +165,11 @@ mod tests {
             .args(["rm", "--quiet", "--cached", "file.txt"])
             .run()?;
         let have = repo.uncommitted_changes()?;
-        pretty::assert_eq!(have.summary(), vec![("file.txt", Changed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file.txt".into(),
+            change: Changed,
+        }]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -140,8 +182,17 @@ mod tests {
         fs::create_dir(repo.file_path("name")).unwrap();
         fs::write(repo.file_path("name/file.txt"), "content").unwrap();
         let have = repo.uncommitted_changes()?;
-        let want = vec![("name", Removed), ("name/file.txt", Changed)];
-        pretty::assert_eq!(have.summary(), want);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "name".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "name/file.txt".into(),
+                change: Changed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 

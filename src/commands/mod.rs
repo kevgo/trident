@@ -106,18 +106,10 @@ mod tests {
         LoadFilesInScopeArgs, all_files, files_in_scope, infer_files, load_files_in_scope,
     };
     use crate::cli::input::{CLIScope, ScopeFlag};
-    use crate::domain::ChangeType::{self, Changed, Removed};
-    use crate::domain::{FilesInScope, Ignores, Result};
+    use crate::domain::ChangeType::{Changed, Removed};
+    use crate::domain::{FileChange, FileChanges, FilesInScope, Ignores, Result};
     use crate::git::{GitCommandExt, Repo};
     use tempfile::TempDir;
-
-    /// the changed files in the given scope with their status
-    fn summary(files: &FilesInScope) -> Vec<(&str, ChangeType)> {
-        match files {
-            FilesInScope::Changes(changes) => changes.summary(),
-            FilesInScope::All(_) => panic!("expected changes, got all files"),
-        }
-    }
 
     /// resolves the scope for the given flag and default scope
     fn determine_files(
@@ -145,8 +137,12 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_and_commit_file("committed.md")?;
         repo.create_unstaged_file("untracked.md");
-        let files = files_in_scope(CLIScope::Uncommitted, &repo, &Ignores::empty())?;
-        pretty::assert_eq!(summary(&files), vec![("untracked.md", Changed)]);
+        let have = files_in_scope(CLIScope::Uncommitted, &repo, &Ignores::empty())?;
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "untracked.md".into(),
+            change: Changed,
+        }]));
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -158,9 +154,18 @@ mod tests {
         repo.create_and_switch_to_branch("feature")?;
         repo.create_and_commit_file("on-branch.md")?;
         repo.create_unstaged_file("untracked.md");
-        let files = files_in_scope(CLIScope::Branch, &repo, &Ignores::empty())?;
-        let want = vec![("on-branch.md", Changed), ("untracked.md", Changed)];
-        pretty::assert_eq!(summary(&files), want);
+        let have = files_in_scope(CLIScope::Branch, &repo, &Ignores::empty())?;
+        let want = FilesInScope::Changes(FileChanges(vec![
+            FileChange {
+                file: "on-branch.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "untracked.md".into(),
+                change: Changed,
+            },
+        ]));
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -197,7 +202,11 @@ mod tests {
         repo.create_unstaged_file("untracked.md");
         let no_flag = ScopeFlag { scope: None };
         let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
-        pretty::assert_eq!(summary(&have), vec![("untracked.md", Changed)]);
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "untracked.md".into(),
+            change: Changed,
+        }]));
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -209,7 +218,11 @@ mod tests {
         repo.create_and_commit_file("on-branch.md").unwrap();
         let no_flag = ScopeFlag { scope: None };
         let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
-        pretty::assert_eq!(summary(&have), vec![("on-branch.md", Changed)]);
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "on-branch.md".into(),
+            change: Changed,
+        }]));
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -220,7 +233,11 @@ mod tests {
         std::fs::remove_file(repo.file_path("on-main.md")).unwrap();
         let no_flag = ScopeFlag { scope: None };
         let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
-        pretty::assert_eq!(summary(&have), vec![("on-main.md", Removed)]);
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "on-main.md".into(),
+            change: Removed,
+        }]));
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -239,7 +256,11 @@ mod tests {
             .unwrap();
         let no_flag = ScopeFlag { scope: None };
         let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
-        pretty::assert_eq!(summary(&have), vec![("on-main.md", Removed)]);
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "on-main.md".into(),
+            change: Removed,
+        }]));
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -283,7 +304,11 @@ mod tests {
         repo.create_unstaged_file("untracked.md");
         let omitted = ScopeFlag { scope: None };
         let have = determine_files(&omitted, None, Some(&repo), &Ignores::empty());
-        pretty::assert_eq!(summary(&have), vec![("untracked.md", Changed)]);
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "untracked.md".into(),
+            change: Changed,
+        }]));
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 
@@ -317,7 +342,11 @@ mod tests {
             Some(&repo),
             &Ignores::empty(),
         );
-        pretty::assert_eq!(summary(&have), vec![("untracked.md", Changed)]);
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "untracked.md".into(),
+            change: Changed,
+        }]));
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 

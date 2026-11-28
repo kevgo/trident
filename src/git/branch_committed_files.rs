@@ -52,6 +52,7 @@ fn log_unexpected_output(text: &str) {
 mod tests {
     use super::parse_name_status;
     use crate::domain::ChangeType::{Changed, Removed};
+    use crate::domain::{FileChange, FileChanges};
     use crate::git::ZeroString;
 
     #[test]
@@ -59,13 +60,25 @@ mod tests {
         let give =
             ZeroString::from("M\0changed.rs\0A\0my file.rs\0D\0deleted.rs\0T\0typechange.rs\0");
         let have = parse_name_status(&give);
-        let want = vec![
-            ("changed.rs", Changed),
-            ("deleted.rs", Removed),
-            ("my file.rs", Changed),
-            ("typechange.rs", Changed),
-        ];
-        pretty::assert_eq!(have.summary(), want);
+        let want = FileChanges(vec![
+            FileChange {
+                file: "changed.rs".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "deleted.rs".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "my file.rs".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "typechange.rs".into(),
+                change: Changed,
+            },
+        ]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -76,6 +89,10 @@ mod tests {
     #[test]
     fn ignores_trailing_status_without_path() {
         let have = parse_name_status(&ZeroString::from("M\0file.rs\0D"));
-        pretty::assert_eq!(have.summary(), vec![("file.rs", Changed)]);
+        let want = FileChanges(vec![FileChange {
+            file: "file.rs".into(),
+            change: Changed,
+        }]);
+        pretty::assert_eq!(have, want);
     }
 }
