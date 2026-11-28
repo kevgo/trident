@@ -1,8 +1,8 @@
-use super::{DiscoverStacksArgs, discover_stacks};
+use super::{LoadFilesInScopeArgs, load_files_in_scope};
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::Config;
-use crate::domain::{DetectedStacks, Operation, Result, StackType};
+use crate::domain::{FilesToFix, Operation, Result, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -18,22 +18,20 @@ pub fn fix_unsafe(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<E
     let stderr_to_stdout = true;
     let show = run.show.unwrap_or(conc::Show::Names);
 
-    // step 2: discover the stacks
+    // step 2: determine the files to fix
     let repo = Repo::load();
-    let stacks = discover_stacks(DiscoverStacksArgs {
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
         scope_flag: scope,
         default_scope: None,
         repo: repo.as_ref(),
         ignores: &ignores,
     });
-    if show.display_metadata() {
-        print_metadata(&stacks);
-    }
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
 
     // step 3: discover the unsafe fixes to run
-    let unsafe_fixes = determine_unsafe_fixes(&stacks, &config)?;
+    let unsafe_fixes = determine_unsafe_fixes(&files_to_fix, &config)?;
     if show.display_metadata() {
-        print_metadata(&stacks, unsafe_fixes.iter().flatten());
+        print_metadata(files_to_fix.stacks(), unsafe_fixes.iter().flatten());
         eprintln!("running {} tasks", unsafe_fixes.len());
     }
 
@@ -49,11 +47,12 @@ pub fn fix_unsafe(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<E
 }
 
 pub fn determine_unsafe_fixes(
-    stacks: &DetectedStacks,
+    files_to_fix: &FilesToFix,
     config: &Config,
 ) -> Result<Vec<NonEmpty<ToolCall>>> {
+    let stacks = files_to_fix.stacks();
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for stack in stacks.with_changed_files() {
+    for stack in stacks {
         let stack_executables = stacks_executables
             .entry(stack.stack.stack_type())
             .or_default();

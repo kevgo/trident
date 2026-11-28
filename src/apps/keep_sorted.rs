@@ -1,6 +1,6 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command, ripgrep};
-use crate::domain::{DetectedStacks, Result, StackType};
 use crate::domain::{File, Operation};
+use crate::domain::{FilesToFix, Result, StackType};
 use crate::subshell::ToolCall;
 use ahash::AHashMap;
 use big_s::S;
@@ -8,11 +8,11 @@ use big_s::S;
 const MARKER: &str = "keep-sorted end";
 
 /// provides one `Executable` per `StackType`
-/// that sorts detected files of that stack
+/// that sorts the files to fix of that stack
 /// that contain a "keep-sorted end" marker.
 pub fn fix_commands(
     FixCommandsArgs {
-        detected_stacks,
+        files_to_fix,
         global_ignores,
         keep_sorted_ignores,
     }: FixCommandsArgs,
@@ -28,10 +28,10 @@ pub fn fix_commands(
         return Ok(vec![]);
     }
 
-    // step 3: keep only marker-bearing files that are in the detected stacks
+    // step 3: keep only marker-bearing files that are in the files to fix
     let mut grouped: AHashMap<StackType, Vec<File>> = AHashMap::new();
     for found in matches {
-        if let Some(stack_type) = detected_stacks.stack_type_for_file(&found) {
+        if let Some(stack_type) = files_to_fix.stacks().stack_type_for_file(&found) {
             grouped.entry(stack_type).or_default().push(found);
         }
     }
@@ -59,7 +59,7 @@ pub fn fix_commands(
 }
 
 pub struct FixCommandsArgs<'a> {
-    pub detected_stacks: &'a DetectedStacks,
+    pub files_to_fix: &'a FilesToFix,
     pub global_ignores: Option<&'a Vec<String>>,
     pub keep_sorted_ignores: &'a [String],
 }

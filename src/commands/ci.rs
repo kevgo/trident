@@ -1,8 +1,8 @@
-use super::pitstop::run_tasks;
-use super::{DiscoverStacksArgs, discover_stacks};
+use super::pitstop::{RunTasksArgs, run_tasks};
+use super::{LoadFilesInScopeArgs, load_files_in_scope};
 use crate::cli::input::{CLIScope, RunArgsWithTestAndScope};
 use crate::config::{Config, DefaultTests, to_sequences};
-use crate::domain::{Operation, Result, UserError};
+use crate::domain::{FilesToFix, FilesToLint, Operation, Result, UserError};
 use crate::git::Repo;
 use std::process::ExitCode;
 
@@ -14,23 +14,25 @@ pub fn ci(
 
     let config = Config::load()?;
     let ignores = config.ignores()?;
-    let stacks = discover_stacks(DiscoverStacksArgs {
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
         scope_flag: scope,
         default_scope: Some(CLIScope::All),
         repo: repo.as_ref(),
         ignores: &ignores,
     });
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
     let args_show = run.with_default_show(conc::Show::Output);
     let tests = config.tests_for(&test, |commands| commands.ci.as_ref(), DefaultTests::All)?;
     let test_sequences = to_sequences(tests, Operation::Test, None);
-    let exit_code = run_tasks(
-        &args_show,
-        &config,
-        stacks,
-        &ignores,
-        repo.as_ref(),
-        test_sequences,
-    )?;
+    let exit_code = run_tasks(RunTasksArgs {
+        run: &args_show,
+        config: &config,
+        files_to_fix: &files_to_fix,
+        files_to_lint: &files_to_lint,
+        repo: repo.as_ref(),
+        tests: test_sequences,
+    })?;
     if exit_code != ExitCode::SUCCESS {
         return Ok(exit_code);
     }

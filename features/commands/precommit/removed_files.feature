@@ -33,10 +33,7 @@ Feature: "trident precommit" correctly handles deleted files
     Given I delete file "removed.md"
     And I ran "git add -A"
     When executing "trident precommit --show=verbose"
-    Then it prints to STDERR
-      """
-      1 Markdown
-      """
+    Then it prints nothing to STDERR
     And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
@@ -51,7 +48,7 @@ Feature: "trident precommit" correctly handles deleted files
     When executing "trident precommit --show=verbose"
     Then it prints the lines to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching
@@ -80,7 +77,7 @@ Feature: "trident precommit" correctly handles deleted files
     When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching
@@ -113,7 +110,7 @@ Feature: "trident precommit" correctly handles deleted files
     When executing "trident precommit --show=verbose"
     Then it prints the lines to STDERR
       """
-      2 Markdown
+      1 Markdown
       running 1 tasks
       """
     And it prints the block matching
@@ -135,10 +132,7 @@ Feature: "trident precommit" correctly handles deleted files
   Scenario: staged deletion of a file that is kept in the workspace
     Given I ran "git rm --cached --quiet removed.md"
     When executing "trident precommit --show=verbose"
-    Then it prints to STDERR
-      """
-      1 Markdown
-      """
+    Then it prints nothing to STDERR
     And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged

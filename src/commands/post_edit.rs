@@ -1,8 +1,8 @@
-use super::{DiscoverStacksArgs, discover_stacks, lint};
+use super::{LoadFilesInScopeArgs, lint, load_files_in_scope};
 use crate::cli::input::{CLIScope, RunArgs, ScopeFlag, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::Config;
-use crate::domain::Result;
+use crate::domain::{FilesToLint, Result};
 use crate::{git, subshell};
 use std::process::ExitCode;
 
@@ -15,22 +15,19 @@ pub fn post_edit(RunArgs { sequential, show }: RunArgs) -> Result<ExitCode> {
     let error_on_output = false;
     let stderr_to_stdout = true;
 
-    // step 2: discover the files and their stacks
-    let stacks = discover_stacks(DiscoverStacksArgs {
+    // step 2: determine the files to lint
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
         scope_flag: ScopeFlag { scope: None },
         default_scope: Some(CLIScope::Uncommitted),
         repo: git_repo.as_ref(),
         ignores: &ignores,
     });
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
 
     // step 3: discover the lints to run
-    let lints = lint::determine_lints(
-        &config,
-        &stacks.with_stacks_of_removed_files(&ignores),
-        git_repo.as_ref(),
-    )?;
+    let lints = lint::determine_lints(&config, &files_to_lint, git_repo.as_ref())?;
     if show.display_metadata() {
-        print_metadata(&stacks, lints.tool_calls());
+        print_metadata(files_to_lint.stacks(), lints.tool_calls());
         eprintln!("running {} tasks", lints.len());
     }
 

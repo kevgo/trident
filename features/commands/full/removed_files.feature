@@ -26,7 +26,6 @@ Feature: "trident full" correctly handles deleted files
     When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
-      1 JSON, 1 other
       running 0 tasks
       """
     And the exit code is 0
@@ -48,7 +47,7 @@ Feature: "trident full" correctly handles deleted files
     When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
-      1 JSON, 1 Markdown, 1 other
+      1 Markdown
       running 2 tasks
       """
     And it prints the block matching
@@ -81,7 +80,6 @@ Feature: "trident full" correctly handles deleted files
     When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
-      1 JSON, 1 other
       running 0 tasks
       """
     And the exit code is 0
@@ -100,7 +98,7 @@ Feature: "trident full" correctly handles deleted files
     When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
-      1 JSON, 1 Markdown, 1 other
+      1 Markdown
       running 2 tasks
       """
     And it prints the block matching
