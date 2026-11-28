@@ -59,6 +59,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: on main branch, has uncommitted files
     Given a file "uncommitted.rs" with content
@@ -84,6 +94,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted files of multiple stacks
     Given a file "uncommitted.md" with content
@@ -114,6 +129,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted files of a stack without tests
     Given a file "uncommitted.py" with content
@@ -127,6 +147,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
     And it prints nothing to STDOUT
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: on feature branch, branch has no commits, no uncommitted files
     Given I ran "git checkout -b feature"
@@ -135,7 +160,32 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       running 3 tasks
       """
+    And it prints the block
+      """
+      test Markdown (text-runner)
+      running Markdown tests
+      """
+    And it prints the block
+      """
+      test Rust (backend)
+      running Rust tests
+      """
+    And it prints the block
+      """
+      test TypeScript (frontend)
+      running TypeScript tests
+      """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: on feature branch, branch has commits, no uncommitted files
     Given I ran "git checkout -b feature"
@@ -162,6 +212,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: on feature branch, branch has commits, has uncommitted files
     Given I ran "git checkout -b feature"
@@ -192,6 +252,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: --scope=all overrides the inferred scope
     Given a file "uncommitted.rs" with content
@@ -203,7 +268,32 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       running 3 tasks
       """
+    And it prints the block
+      """
+      test Markdown (text-runner)
+      running Markdown tests
+      """
+    And it prints the block
+      """
+      test Rust (backend)
+      running Rust tests
+      """
+    And it prints the block
+      """
+      test TypeScript (frontend)
+      running TypeScript tests
+      """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=branch includes committed and uncommitted changes
     Given I ran "git checkout -b feature"
@@ -235,6 +325,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=uncommitted without uncommitted changes
     When executing "trident test --scope=uncommitted --show=output"
@@ -244,6 +344,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
     And it prints nothing to STDOUT
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   @unix
   Scenario: unstaged deletion
@@ -259,6 +364,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: staged deletion
     Given I ran "git rm main.rs"
@@ -273,6 +383,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted deletion together with an uncommitted change in another stack
     Given I ran "git rm main.rs"
@@ -296,6 +411,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted deletion takes priority over the changes on the branch
     Given I ran "git checkout -b feature"
@@ -315,6 +435,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: branch only deletes a file
     Given I ran "git checkout -b feature"
@@ -331,6 +456,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: branch deletes a file and changes another stack
     Given I ran "git checkout -b feature"
@@ -356,6 +491,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: file added and deleted on the same branch
     Given I ran "git checkout -b feature"
@@ -380,6 +525,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: staged rename into another stack
     Given I ran "git mv main.rs renamed.md"
@@ -399,6 +554,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: committed rename into another stack
     Given I ran "git checkout -b feature"
@@ -420,6 +580,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=uncommitted ignores deletions committed on the branch
     Given I ran "git checkout -b feature"
@@ -432,6 +602,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
     And it prints nothing to STDOUT
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: --scope=branch includes uncommitted deletions
     Given I ran "git checkout -b feature"
@@ -447,6 +622,16 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=all runs the tests of a stack whose last file was deleted
     Given I ran "git rm main.rs"
@@ -461,3 +646,13 @@ Feature: "trident test" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """

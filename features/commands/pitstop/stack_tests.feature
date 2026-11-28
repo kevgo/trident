@@ -47,7 +47,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
 
   Scenario: on main branch, no uncommitted files
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown, 1 Rust, 1 TypeScript
+      running 5 tasks
+      """
+    And it prints the block
       """
       test Markdown (text-runner)
       running Markdown tests
@@ -63,6 +68,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      git diff HEAD --check
+      """
 
   Scenario: on main branch, has uncommitted files
     Given a file "uncommitted.rs" with content
@@ -84,6 +100,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: on feature branch, branch has commits, no uncommitted files
     Given I ran "git checkout -b feature"
@@ -106,6 +128,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      git diff HEAD --check
+      """
 
   Scenario: uncommitted deletion runs the global tools and the tests of the stack of the deleted file
     Given I ran "git rm main.rs"
@@ -133,6 +166,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: branch only deletes a file
     Given I ran "git checkout -b feature"
@@ -158,6 +197,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Markdown tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      git diff HEAD --check
+      """
 
   Scenario: deletion-only changes run the tests of that stack and all global tools
     Given I change file "trident.json" to
@@ -252,6 +302,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Markdown fix
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: deletion together with another change runs fixes and lints
     Given I ran "git rm main.rs"
@@ -279,11 +335,22 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Markdown tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: --scope=all runs fixes and lints despite deletion-only changes
     Given I ran "git rm main.rs"
     When executing "trident pitstop --scope=all --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown, 1 TypeScript
+      running 5 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -297,11 +364,26 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       fix all (delete empty folders)
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      git diff HEAD --check
+      """
 
   Scenario: --scope=uncommitted with deletion-only changes
     Given I ran "git rm main.rs"
     When executing "trident pitstop --scope=uncommitted --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 3 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -312,6 +394,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       lint all (git diff HEAD --check)
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: branch deletes a file
     Given I ran "git checkout -b feature"
@@ -337,6 +425,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Markdown tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      git diff HEAD --check
+      """
 
   Scenario: --scope=all runs the tests of all stacks
     Given a file "uncommitted.rs" with content
@@ -344,7 +443,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // Rust code
       """
     When executing "trident pitstop --scope=all --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown, 2 Rust, 1 TypeScript
+      running 5 tasks
+      """
+    And it prints the block
       """
       running Markdown tests
       """
@@ -357,6 +461,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running TypeScript tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      git diff HEAD --check
+      """
 
   Scenario: --test selects only the named global tests
     Given a file "uncommitted.rs" with content
@@ -392,6 +507,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: failing stack test
     Given a file "uncommitted.rs" with content
@@ -414,12 +535,23 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Rust
+      running 3 tasks
+      """
+    And it prints the block
       """
       test Rust (failing)
       stack test failed
       """
     And the exit code is 4
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
 
   Scenario: stack tests do not run when a lint fails
     Given a file "uncommitted.rs" with content
@@ -452,6 +584,11 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       running Rust tests
       """
     And the exit code is 3
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   @unix
   Scenario: stack tests run after the fixes of all stacks
@@ -487,9 +624,20 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Rust, 1 TOML
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       written-by-fix
       """
     And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """
