@@ -13,7 +13,12 @@ Feature: lint TOML
       key = "value"
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint TOML (Taplo)
       """
@@ -30,7 +35,12 @@ Feature: lint TOML
       key =     "value"
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint TOML (Taplo)
       """
@@ -51,7 +61,12 @@ Feature: lint TOML
       other = "
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TOML
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint TOML (Taplo)
       error: invalid TOML

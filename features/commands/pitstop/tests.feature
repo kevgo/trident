@@ -175,7 +175,12 @@ Feature: pitstop --test runs selected tests
       exit 4
       """
     When executing "trident pitstop --test=failing --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 4 tasks
+      """
+    And it prints the block
       """
       test all (failing)
       custom test failed
@@ -201,7 +206,8 @@ Feature: pitstop --test runs selected tests
       }
       """
     When executing "trident pitstop"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       unknown test: missing
       available tests: unit
@@ -223,7 +229,8 @@ Feature: pitstop --test runs selected tests
       }
       """
     When executing "trident pitstop --test=unit+missing"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       unknown test: missing
       available tests: unit, cuke

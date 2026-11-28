@@ -15,7 +15,12 @@ Feature: lint CSS
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint CSS (Biome)
       """
@@ -34,7 +39,12 @@ Feature: lint CSS
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint CSS (Biome)
       """
@@ -53,7 +63,12 @@ Feature: lint CSS
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint CSS (Biome)
       Found 2 errors.

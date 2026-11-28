@@ -14,7 +14,12 @@ Feature: lint Dockerfile
       USER 65534
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Dockerfile
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Dockerfile (hadolint)
       """
@@ -38,7 +43,12 @@ Feature: lint Dockerfile
       WORKDIR other
       """
     When executing "trident lint --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      2 Dockerfile
+      running 1 tasks
+      """
+    And it prints the lines matching
       """
       lint Dockerfile \(hadolint\)
       Dockerfile:2 DL3000 error: Use absolute WORKDIR

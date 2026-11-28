@@ -27,6 +27,18 @@ Feature: display statistics about the codebase when fixing
       1 CSS, 1 Python, 1 TypeScript
       running 5 tasks
       """
+    And it prints only these regexes in any order
+      """
+      fix all \(delete empty folders\)
+      fix Python \(Ruff\)
+      All checks passed!
+      fix TypeScript \(Biome\)
+      Formatted 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      fix CSS \(Biome\)
+      Formatted 1 file in \d+(µs|ms|s)\. Fixed 1 file\.
+      format Python \(Ruff\)
+      1 file left unchanged
+      """
     And it runs the Git commands
       """
       git rev-parse --is-inside-work-tree

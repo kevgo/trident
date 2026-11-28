@@ -13,7 +13,11 @@ Feature: run tests sequentially
 
   Scenario: without --sequential
     When executing "trident test --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      running 2 tasks
+      """
+    And it prints
       """
       test all (fast)
       fast done
@@ -25,7 +29,11 @@ Feature: run tests sequentially
 
   Scenario: with --sequential
     When executing "trident test --sequential --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      running 2 tasks
+      """
+    And it prints
       """
       test all (slow)
       slow done

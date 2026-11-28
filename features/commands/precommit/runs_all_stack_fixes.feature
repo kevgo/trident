@@ -33,7 +33,12 @@ Feature: "trident precommit" runs all fixes for the changed files
       """
     And I ran "git add one.md"
     When executing "trident precommit --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (tikibase)
       fix Markdown (rumdl)

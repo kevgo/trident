@@ -16,7 +16,12 @@ Feature: fix Cucumber
           Given a step
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Cucumber
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Cucumber (Ghokin)
       "main.feature" formatted
@@ -44,7 +49,12 @@ Feature: fix Cucumber
           Given   another step
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Cucumber
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Cucumber (Ghokin)
       "main.feature" formatted
@@ -76,7 +86,12 @@ Feature: fix Cucumber
       Feat
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Cucumber
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Cucumber (Ghokin)
       Parser errors:

@@ -19,7 +19,8 @@ Feature: ignore files in .gitignore
       delete-empty-folders 0.0.2
       """
     When executing "trident lint --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And it runs the Git commands
       """

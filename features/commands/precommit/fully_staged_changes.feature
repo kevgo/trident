@@ -19,7 +19,8 @@ Feature: "trident precommit" formats and stages files with fully staged changes
       """
     And I ran "git add file.md"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the staged changes are
       """
       diff --git a/file.md b/file.md
@@ -57,7 +58,8 @@ Feature: "trident precommit" formats and stages files with fully staged changes
       """
     And I ran "git add -A"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the staged changes are
       """
       diff --git a/my file.md b/my file.md

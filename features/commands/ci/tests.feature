@@ -67,7 +67,12 @@ Feature: CI runs all fixes, formatters, lints, and tests
       exit 4
       """
     When executing "trident ci --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Shell
+      running 6 tasks
+      """
+    And it prints the block
       """
       test all (failing test)
       custom test failed
@@ -162,7 +167,8 @@ Feature: CI runs all fixes, formatters, lints, and tests
       }
       """
     When executing "trident ci --test=unit+missing"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       unknown test: missing
       available tests: unit, cuke

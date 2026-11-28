@@ -26,8 +26,14 @@ Feature: "trident precommit" correctly handles deleted files
     Given I delete file "removed.md"
     When executing "trident precommit --show=verbose"
     Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
+      """
 
   Scenario: staged deletion
     Given I delete file "removed.md"
@@ -37,6 +43,11 @@ Feature: "trident precommit" correctly handles deleted files
     And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
+      """
 
   Scenario: staged deletion next to a staged change
     Given a file "added.md" with content
@@ -62,6 +73,12 @@ Feature: "trident precommit" correctly handles deleted files
       """
       # Added
       """
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
+      git add -- added.md
+      """
 
   Scenario: unstaged rename
     Given I rename file "removed.md" to "renamed.md"
@@ -70,6 +87,11 @@ Feature: "trident precommit" correctly handles deleted files
     And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
+      """
 
   Scenario: staged rename
     Given I rename file "removed.md" to "renamed.md"
@@ -94,6 +116,12 @@ Feature: "trident precommit" correctly handles deleted files
     And file "renamed.md" now has content
       """
       # Removed
+      """
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
+      git add -- renamed.md
       """
 
   Scenario: staged change to a file that was then deleted
@@ -128,6 +156,12 @@ Feature: "trident precommit" correctly handles deleted files
       """
       # Added
       """
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
+      git add -- added.md
+      """
 
   Scenario: staged deletion of a file that is kept in the workspace
     Given I ran "git rm --cached --quiet removed.md"
@@ -145,4 +179,9 @@ Feature: "trident precommit" correctly handles deleted files
       +++ /dev/null
       @@ -1 +0,0 @@
       -#     Removed
+      """
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames
       """

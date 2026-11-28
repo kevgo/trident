@@ -92,7 +92,8 @@ Feature: lint multiple stacks
 
   Scenario: --show=failed
     When executing "trident lint --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And all files are unchanged
     And it runs the Git commands
       """

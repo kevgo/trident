@@ -47,6 +47,11 @@ Feature: "trident fix-unsafe" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted deletion next to a changed file
     Given a file "untracked.py" with content
@@ -81,6 +86,11 @@ Feature: "trident fix-unsafe" correctly handles deleted files
           return items
       """
     And file "unrelated.py" is unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: deletion committed on the feature branch
     Given I ran "git checkout -b feature"
@@ -98,3 +108,13 @@ Feature: "trident fix-unsafe" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """

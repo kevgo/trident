@@ -150,7 +150,8 @@ Feature: fix multiple stacks
 
   Scenario: --show=failed
     When executing "trident fix --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And file "main.css" now has content
       """
       p {

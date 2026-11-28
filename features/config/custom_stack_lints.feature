@@ -28,7 +28,12 @@ Feature: stack-specific lints
       # some Python code
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Python
+      running 3 tasks
+      """
+    And it prints the block
       """
       lint Python (Ruff)
       """
@@ -63,7 +68,12 @@ Feature: stack-specific lints
       # some Python code
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Python
+      running 2 tasks
+      """
+    And it prints the block
       """
       lint Python (my lint)
       MY LINT RAN
@@ -96,7 +106,12 @@ Feature: stack-specific lints
       # some Python code
       """
     When executing "trident lint --show=output"
-    Then it does not print any of these lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 1 tasks
+      """
+    And it does not print any of these lines
       """
       lint Python (Ruff)
       """
@@ -122,7 +137,12 @@ Feature: stack-specific lints
       }
       """
     When executing "trident lint --show=output"
-    Then it does not print any of these lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 1 tasks
+      """
+    And it does not print any of these lines
       """
       my lint
       MY LINT RAN

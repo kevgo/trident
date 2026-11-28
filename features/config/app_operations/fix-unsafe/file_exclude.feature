@@ -58,7 +58,12 @@ Feature: exclude a file from being unsafe-fixed by a specific app only
 
   Scenario: lint still lints the file
     When executing "trident lint --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       lint TOML \(Taplo\)
       taplo(.exe)? lint Cargo.toml other.toml
@@ -71,7 +76,12 @@ Feature: exclude a file from being unsafe-fixed by a specific app only
 
   Scenario: fix still formats the file
     When executing "trident fix --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 3 tasks
+      """
+    And it prints the lines matching
       """
       fix TOML \(Taplo\)
       taplo(.exe)? format Cargo.toml other.toml

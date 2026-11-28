@@ -45,7 +45,12 @@ Feature: stack-scoped custom fixes
       """
     And I ran "git add main.py"
     When executing "trident precommit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Python
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix Python (my python fix)
       PYTHON FIX RAN
