@@ -8,7 +8,7 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       ruff 0.15.16
       taplo 0.10.0
       """
-    And a committed file ".ruff.toml" with content
+    And a committed file "ruff.toml" with content
       """
       [lint]
       extend-select = ["B006"]
