@@ -92,7 +92,7 @@ Feature: "trident pitstop --scope" selects which files to process
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       git diff HEAD --check
       """
 
@@ -100,7 +100,7 @@ Feature: "trident pitstop --scope" selects which files to process
     When executing "trident pitstop --scope=all --show=output"
     Then it prints to STDERR
       """
-      3 Markdown, 1 other
+      3 Markdown
       running 4 tasks
       """
     And it prints the block

@@ -11,8 +11,8 @@ mod test;
 mod update_tools;
 
 use crate::cli::input::{CLIScope, ScopeFlag};
-use crate::domain::{DetectedStacks, Ignores, Result};
-use crate::git::{FileChanges, Repo};
+use crate::domain::{DetectedStacks, FileChanges, Ignores, Result};
+use crate::git::Repo;
 use crate::stacks;
 pub use ci::ci;
 pub use fix::fix;
@@ -26,8 +26,32 @@ pub use precommit::precommit;
 pub use test::test;
 pub use update_tools::update_tools;
 
+// How does an architecture that reflects reality look like?
+//
+// There are dedicatde types for each distinct piece of information:
+//
+// - FilesInWorkspace: contains all files in the workspace
+// - FileChanges: files that are changed in the Git repository (path + change type)
+// - FilesToLint: list of file paths that will be linted by a specific command. Derived from FileChanges and/or FilesInWorkspace depending on scope. Stacks with removed files process as all files.
+// - FilesToFix: list of file paths that will be fixed by a specific command. Derived from FileChanges and/or FilesInWorkspace depending on scope. Only changed files, without the removed ones.
+//
+// Each command (lint, fix, pitstop) requests just the information types it needs.
+//
+// - commands get a list of file paths to process (FilesToProcess type), not a list of FileChanges (file path + change type)
+// - if scope == all files: load FilesInWorkspace type, convert to FilesToProcess (remove ignores from config)
+// - if explicit scope given:
+//   - load FileChanges from Git
+//   - convert to FilesToProcess. This is different per command:
+//     - lint: if a stack has removed files --> process all files in that stack
+//     - fix: process only the changed files in that stack (remove deleted files)
+// - if scope inferred:
+//   - load FileChanges from Git
+//   - derive the list of files to process from it
+//
+// When printing metadata to STDERR, don't print the counts of all files. Print the count of files that will get processed.
+
 /// arguments for [`scoped_stacks`]
-pub(crate) struct ScopedStacksArgs<'a> {
+pub(crate) struct DiscoverStacksArgs<'a> {
     /// value of the CLI `--scope` flag
     pub(crate) scope_flag: ScopeFlag,
 
@@ -38,197 +62,114 @@ pub(crate) struct ScopedStacksArgs<'a> {
     pub(crate) repo: Option<&'a Repo>,
 
     /// the files to ignore
-    pub(crate) ignores: Ignores,
+    pub(crate) ignores: &'a Ignores,
 }
 
-/// provides the stacks and files that a command should process
-pub(crate) fn scoped_stacks(
-    ScopedStacksArgs {
+/// provides the stacks of all files that the scope changes, including the ones it deletes or renames away
+///
+/// This is what the user sees as the files in scope.
+/// Fixes process the files in it that still exist in the workspace.
+/// Lints process [`DetectedStacks::with_stacks_of_removed_files`] of it.
+pub(crate) fn discover_stacks(
+    DiscoverStacksArgs {
         scope_flag,
         default_scope,
         repo,
         ignores,
-    }: ScopedStacksArgs,
-) -> ScopedStacks {
-    // TODO: implement this more straightforward and step by step
-    //
-    // The current implementation is weird:
-    //
-    // - determine only the files using Git, but not using the filesystem if Git isn't available
-    //   - this gets stored in the FileScope enum
-    //   - if no files changed: return a placeholder to use all files instead of loading the files
-    // - so now we sometimes have files, and sometimes not
-    // - now group these changed files into stacks
-    //   - if we have the files: group them directly
-    //   - if we don't have files: load them from the workspace and group them
-    //
-    // This can be streamlined.
-    //
-    // step 1: determine the files to process
-    //   - based on the given scope, using either Git or the filesystem
-    //   - Git error: print warning and use filesystem
-    // step 2: group these file changes into stacks
-    let files = match determine_files(&scope_flag, default_scope, repo) {
-        Ok(files) => files,
-        Err(err) => {
-            err.print();
-            println!("processing all files instead");
-            FileScope::All
-        }
-    };
-    discover_stacks(&files, &ignores)
+    }: DiscoverStacksArgs,
+) -> DetectedStacks {
+    let files = determine_files(&scope_flag, default_scope, repo, ignores);
+    stacks::from_changes(&files, ignores)
 }
 
-/// the files that a command should process
-#[derive(Debug, Eq, PartialEq)]
-enum FileScope {
-    /// process all files in the workspace
-    All,
-
-    /// process only these changed files
-    Changes(FileChanges),
-}
-
-/// provides the files in the scope given via `--scope`,
-/// otherwise in the default scope, otherwise in the inferred scope
+/// Determines the files that are changed according to the given scope.
+/// Falls back to all files in the workspace if Git doesn't work.
 fn determine_files(
     scope_flag: &ScopeFlag,
     default_scope: Option<CLIScope>,
     repo: Option<&Repo>,
-) -> Result<FileScope> {
+    ignores: &Ignores,
+) -> FileChanges {
     let Some(repo) = repo else {
-        return Ok(FileScope::All);
+        return all_files(ignores);
     };
-    match scope_flag.scope.or(default_scope) {
-        Some(scope) => files_in_scope(scope, repo),
-        None => infer_files(repo),
-    }
+    let files = match scope_flag.scope.or(default_scope) {
+        Some(scope) => files_in_scope(scope, repo, ignores),
+        None => infer_files(repo, ignores),
+    };
+    files.unwrap_or_else(|err| {
+        err.print();
+        println!("processing all files instead");
+        all_files(ignores)
+    })
 }
 
-/// provides the files in the given scope
-fn files_in_scope(scope: CLIScope, repo: &Repo) -> Result<FileScope> {
-    Ok(match scope {
-        CLIScope::All => FileScope::All,
-        CLIScope::Uncommitted => FileScope::Changes(repo.uncommitted_changes()?),
-        CLIScope::Branch => FileScope::Changes(repo.branch_changes()?),
-    })
+/// provides all changed files according the given scope
+fn files_in_scope(scope: CLIScope, repo: &Repo, ignores: &Ignores) -> Result<FileChanges> {
+    match scope {
+        CLIScope::All => Ok(all_files(ignores)),
+        CLIScope::Uncommitted => repo.uncommitted_changes(),
+        CLIScope::Branch => repo.branch_changes(),
+    }
 }
 
 /// provides the uncommitted files if there are any,
 /// otherwise the files changed on the current branch if there are any,
 /// otherwise all files
-fn infer_files(repo: &Repo) -> Result<FileScope> {
+fn infer_files(repo: &Repo, ignores: &Ignores) -> Result<FileChanges> {
+    // try uncommitted changes
     let uncommitted = repo.uncommitted_changes()?;
     if !uncommitted.is_empty() {
-        return Ok(FileScope::Changes(uncommitted));
+        return Ok(uncommitted);
     }
-    // here there are no uncommitted changes --> the branch changes are the committed ones
+    // here there are no uncommitted changes --> try the branch changes
     let branch = repo.branch_committed_changes()?;
-    if branch.is_empty() {
-        return Ok(FileScope::All);
+    if !branch.is_empty() {
+        return Ok(branch);
     }
-    Ok(FileScope::Changes(branch))
+    // here the branch is empty --> check all files
+    Ok(all_files(ignores))
 }
 
-/// the stacks and files that a command operates on
-pub(crate) struct ScopedStacks {
-    /// the files in scope that exist in the workspace
-    existing: DetectedStacks,
-
-    /// the stacks that differ from `existing` because the scope removes files
-    removed: Option<RemovedStacks>,
-}
-
-/// files that have been removed from the workspace
-struct RemovedStacks {
-    /// see [`ScopedStacks::changed`]
-    changed: DetectedStacks,
-
-    /// see [`ScopedStacks::lint`]
-    lint: DetectedStacks,
-}
-
-impl ScopedStacks {
-    /// all files in the workspace
-    pub(crate) fn all(ignores: &Ignores) -> ScopedStacks {
-        ScopedStacks {
-            existing: stacks::discover_all(ignores),
-            removed: None,
-        }
-    }
-
-    /// all files that the scope changes, including the ones it deletes or renames away
-    ///
-    /// This is what the user sees as the files in scope.
-    pub(crate) fn changed(&self) -> &DetectedStacks {
-        match &self.removed {
-            Some(removed) => &removed.changed,
-            None => &self.existing,
-        }
-    }
-
-    /// the files to fix: the changed files that still exist in the workspace
-    pub(crate) fn fix(&self) -> &DetectedStacks {
-        &self.existing
-    }
-
-    /// the files to lint: the files to fix,
-    /// plus all files in the stacks of the files that the scope deletes or renames away
-    /// because those files might still refer to the removed file
-    pub(crate) fn lint(&self) -> &DetectedStacks {
-        match &self.removed {
-            Some(removed) => &removed.lint,
-            None => &self.existing,
-        }
-    }
-}
-
-/// provides the stacks for the given files
-fn discover_stacks(files: &FileScope, ignores: &Ignores) -> ScopedStacks {
-    let changes = match files {
-        FileScope::All => return ScopedStacks::all(ignores),
-        FileScope::Changes(changes) => changes,
-    };
-    let existing = stacks::from_files(changes.changed(), ignores);
-    if changes.removed().next().is_none() {
-        return ScopedStacks {
-            existing,
-            removed: None,
-        };
-    }
-    let changed = stacks::from_files(changes.all(), ignores);
-    let lint = stacks::include_stacks_of_removed_files(&existing, changes.removed(), ignores);
-    ScopedStacks {
-        existing,
-        removed: Some(RemovedStacks { changed, lint }),
-    }
+/// provides all files in the workspace
+fn all_files(ignores: &Ignores) -> FileChanges {
+    FileChanges::from_existing(stacks::workspace_files(ignores))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{FileScope, determine_files, discover_stacks, files_in_scope};
+    use super::{all_files, determine_files, files_in_scope, infer_files};
     use crate::cli::input::{CLIScope, ScopeFlag};
-    use crate::domain::{DetectedStacks, File, Ignores, Result};
-    use crate::git::FileStatus::{self, Changed, Removed};
+    use crate::domain::FileStatus::{Changed, Removed};
+    use crate::domain::{DetectedStacks, File, FileChanges, Ignores, Result};
     use crate::git::{GitCommandExt, Repo};
+    use crate::stacks;
     use std::fs;
     use tempfile::TempDir;
 
+    /// all files in the given stacks, including the removed ones
     fn filenames(stacks: &DetectedStacks) -> Vec<File> {
         let mut files: Vec<File> = stacks
             .into_iter()
-            .flat_map(|stack| stack.files.into_iter().cloned())
+            .flat_map(|stack| stack.files.all().cloned())
             .collect();
         files.sort();
         files
     }
 
-    /// provides the files in the given scope with their status, None for all files
-    fn summary(files: &FileScope) -> Option<Vec<(&str, FileStatus)>> {
-        match files {
-            FileScope::All => None,
-            FileScope::Changes(changes) => Some(changes.summary()),
-        }
+    /// the files in the given stacks that exist in the workspace
+    fn changed_filenames(stacks: &DetectedStacks) -> Vec<File> {
+        let mut files: Vec<File> = stacks
+            .into_iter()
+            .flat_map(|stack| stack.files.changed().cloned())
+            .collect();
+        files.sort();
+        files
+    }
+
+    /// all files in the workspace
+    fn all() -> FileChanges {
+        all_files(&Ignores::empty())
     }
 
     #[test]
@@ -237,8 +178,8 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_and_commit_file("committed.md")?;
         repo.create_unstaged_file("untracked.md");
-        let files = files_in_scope(CLIScope::Uncommitted, &repo)?;
-        pretty::assert_eq!(summary(&files), Some(vec![("untracked.md", Changed)]));
+        let files = files_in_scope(CLIScope::Uncommitted, &repo, &Ignores::empty())?;
+        pretty::assert_eq!(files.summary(), vec![("untracked.md", Changed)]);
         Ok(())
     }
 
@@ -250,24 +191,24 @@ mod tests {
         repo.create_and_switch_to_branch("feature")?;
         repo.create_and_commit_file("on-branch.md")?;
         repo.create_unstaged_file("untracked.md");
-        let files = files_in_scope(CLIScope::Branch, &repo)?;
+        let files = files_in_scope(CLIScope::Branch, &repo, &Ignores::empty())?;
         let want = vec![("on-branch.md", Changed), ("untracked.md", Changed)];
-        pretty::assert_eq!(summary(&files), Some(want));
+        pretty::assert_eq!(files.summary(), want);
         Ok(())
     }
 
     #[test]
-    fn every_scope_is_all_without_git_repo() -> Result<()> {
+    fn every_scope_is_all_without_git_repo() {
+        let want = all();
         for scope in [CLIScope::All, CLIScope::Uncommitted, CLIScope::Branch] {
             let flag = ScopeFlag { scope: Some(scope) };
-            pretty::assert_eq!(determine_files(&flag, None, None)?, FileScope::All);
+            pretty::assert_eq!(determine_files(&flag, None, None, &Ignores::empty()), want);
             let no_flag = ScopeFlag { scope: None };
             pretty::assert_eq!(
-                determine_files(&no_flag, Some(scope), None)?,
-                FileScope::All
+                determine_files(&no_flag, Some(scope), None, &Ignores::empty()),
+                want
             );
         }
-        Ok(())
     }
 
     #[test]
@@ -278,11 +219,11 @@ mod tests {
         repo.create_and_commit_file("untouched.md")?;
         repo.create_unstaged_file("untracked.md");
         std::fs::remove_file(repo.file_path("deleted.md")).unwrap();
-        let files = files_in_scope(CLIScope::Uncommitted, &repo)?;
-        let stacks = discover_stacks(&files, &Ignores::empty());
-        pretty::assert_eq!(filenames(stacks.fix()), vec![File::from("untracked.md")]);
+        let files = files_in_scope(CLIScope::Uncommitted, &repo, &Ignores::empty())?;
+        let stacks = stacks::from_changes(&files, &Ignores::empty());
+        pretty::assert_eq!(changed_filenames(&stacks), vec![File::from("untracked.md")]);
         pretty::assert_eq!(
-            filenames(stacks.changed()),
+            filenames(&stacks),
             vec![File::from("deleted.md"), File::from("untracked.md")]
         );
         Ok(())
@@ -294,12 +235,14 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_and_commit_file("untouched.md")?;
         repo.create_unstaged_file("untracked.md");
-        let files = files_in_scope(CLIScope::Uncommitted, &repo)?;
-        let stacks = discover_stacks(&files, &Ignores::empty());
+        let files = files_in_scope(CLIScope::Uncommitted, &repo, &Ignores::empty())?;
+        let stacks = stacks::from_changes(&files, &Ignores::empty());
         let want = vec![File::from("untracked.md")];
-        pretty::assert_eq!(filenames(stacks.fix()), want);
-        pretty::assert_eq!(filenames(stacks.changed()), want);
-        pretty::assert_eq!(filenames(stacks.lint()), want);
+        pretty::assert_eq!(filenames(&stacks), want);
+        pretty::assert_eq!(
+            filenames(&stacks.with_stacks_of_removed_files(&Ignores::empty())),
+            want
+        );
         Ok(())
     }
 
@@ -307,8 +250,8 @@ mod tests {
     fn infer_all_without_git_repo() {
         let no_flag = ScopeFlag { scope: None };
         pretty::assert_eq!(
-            determine_files(&no_flag, None, None).unwrap(),
-            FileScope::All
+            determine_files(&no_flag, None, None, &Ignores::empty()),
+            all()
         );
     }
 
@@ -321,8 +264,8 @@ mod tests {
         repo.create_and_commit_file("on-branch.md").unwrap();
         repo.create_unstaged_file("untracked.md");
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo)).unwrap();
-        pretty::assert_eq!(summary(&have), Some(vec![("untracked.md", Changed)]));
+        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have.summary(), vec![("untracked.md", Changed)]);
     }
 
     #[test]
@@ -333,8 +276,8 @@ mod tests {
         repo.create_and_switch_to_branch("feature").unwrap();
         repo.create_and_commit_file("on-branch.md").unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo)).unwrap();
-        pretty::assert_eq!(summary(&have), Some(vec![("on-branch.md", Changed)]));
+        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have.summary(), vec![("on-branch.md", Changed)]);
     }
 
     #[test]
@@ -344,8 +287,8 @@ mod tests {
         repo.create_and_commit_file("on-main.md").unwrap();
         std::fs::remove_file(repo.file_path("on-main.md")).unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo)).unwrap();
-        pretty::assert_eq!(summary(&have), Some(vec![("on-main.md", Removed)]));
+        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have.summary(), vec![("on-main.md", Removed)]);
     }
 
     #[test]
@@ -363,8 +306,8 @@ mod tests {
             .run()
             .unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo)).unwrap();
-        pretty::assert_eq!(summary(&have), Some(vec![("on-main.md", Removed)]));
+        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have.summary(), vec![("on-main.md", Removed)]);
     }
 
     #[test]
@@ -373,8 +316,8 @@ mod tests {
         let repo = Repo::init(dir.path()).unwrap();
         repo.create_and_commit_file("on-main.md").unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo)).unwrap();
-        pretty::assert_eq!(have, FileScope::All);
+        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have, all());
     }
 
     #[test]
@@ -384,8 +327,8 @@ mod tests {
         repo.create_and_commit_file("on-main.md").unwrap();
         repo.create_and_switch_to_branch("feature").unwrap();
         let no_flag = ScopeFlag { scope: None };
-        let have = determine_files(&no_flag, None, Some(&repo)).unwrap();
-        pretty::assert_eq!(have, FileScope::All);
+        let have = determine_files(&no_flag, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have, all());
     }
 
     /// a repo with committed Rust and Markdown files on a feature branch without changes
@@ -476,8 +419,8 @@ mod tests {
         let explicit = ScopeFlag {
             scope: Some(CLIScope::All),
         };
-        let have = determine_files(&explicit, None, Some(&repo))?;
-        pretty::assert_eq!(have, FileScope::All);
+        let have = determine_files(&explicit, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have, all());
         Ok(())
     }
 
@@ -487,8 +430,8 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_unstaged_file("untracked.md");
         let omitted = ScopeFlag { scope: None };
-        let have = determine_files(&omitted, None, Some(&repo))?;
-        pretty::assert_eq!(summary(&have), Some(vec![("untracked.md", Changed)]));
+        let have = determine_files(&omitted, None, Some(&repo), &Ignores::empty());
+        pretty::assert_eq!(have.summary(), vec![("untracked.md", Changed)]);
         Ok(())
     }
 
@@ -498,8 +441,13 @@ mod tests {
         let repo = Repo::init(dir.path())?;
         repo.create_unstaged_file("untracked.md");
         let omitted = ScopeFlag { scope: None };
-        let have = determine_files(&omitted, Some(CLIScope::All), Some(&repo))?;
-        pretty::assert_eq!(have, FileScope::All);
+        let have = determine_files(
+            &omitted,
+            Some(CLIScope::All),
+            Some(&repo),
+            &Ignores::empty(),
+        );
+        pretty::assert_eq!(have, all());
         Ok(())
     }
 
@@ -511,8 +459,13 @@ mod tests {
         let explicit = ScopeFlag {
             scope: Some(CLIScope::Uncommitted),
         };
-        let have = determine_files(&explicit, Some(CLIScope::All), Some(&repo))?;
-        pretty::assert_eq!(summary(&have), Some(vec![("untracked.md", Changed)]));
+        let have = determine_files(
+            &explicit,
+            Some(CLIScope::All),
+            Some(&repo),
+            &Ignores::empty(),
+        );
+        pretty::assert_eq!(have.summary(), vec![("untracked.md", Changed)]);
         Ok(())
     }
 
@@ -521,9 +474,23 @@ mod tests {
         let dir = TempDir::new().unwrap();
         let repo = Repo::init(dir.path())?;
         std::fs::remove_dir_all(dir.path().join(".git")).unwrap();
+        let ignores = Ignores::empty();
+        assert!(files_in_scope(CLIScope::Uncommitted, &repo, &ignores).is_err());
+        assert!(files_in_scope(CLIScope::Branch, &repo, &ignores).is_err());
+        assert!(infer_files(&repo, &ignores).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn git_failure_uses_all_files() -> Result<()> {
+        let dir = TempDir::new().unwrap();
+        let repo = Repo::init(dir.path())?;
+        std::fs::remove_dir_all(dir.path().join(".git")).unwrap();
+        let want = all();
         for scope in [Some(CLIScope::Uncommitted), Some(CLIScope::Branch), None] {
             let flag = ScopeFlag { scope };
-            assert!(determine_files(&flag, None, Some(&repo)).is_err());
+            let have = determine_files(&flag, None, Some(&repo), &Ignores::empty());
+            pretty::assert_eq!(have, want);
         }
         Ok(())
     }

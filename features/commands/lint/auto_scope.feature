@@ -16,7 +16,7 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
     When executing "trident lint --show=output"
     Then it prints to STDERR
       """
-      1 Markdown, 1 other
+      1 Markdown
       running 2 tasks
       """
     And it prints the block
@@ -33,7 +33,7 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       git diff HEAD --check
       """
 
@@ -70,7 +70,7 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
     When executing "trident lint --show=output"
     Then it prints to STDERR
       """
-      1 Markdown, 1 other
+      1 Markdown
       running 2 tasks
       """
     And it prints the block
@@ -87,7 +87,7 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       git diff HEAD --check
       """
 
@@ -121,7 +121,7 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       git diff HEAD --check
       """
 

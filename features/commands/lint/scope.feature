@@ -79,7 +79,7 @@ Feature: "trident lint --scope" selects which stacks to lint
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       git diff HEAD --check
       """
 
@@ -87,7 +87,7 @@ Feature: "trident lint --scope" selects which stacks to lint
     When executing "trident lint --scope=all --show=output"
     Then it prints to STDERR
       """
-      3 Markdown, 1 other
+      3 Markdown
       running 2 tasks
       """
     And it prints the block

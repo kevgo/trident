@@ -41,13 +41,10 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
         &staged_deleted,
         &ignores,
     );
-    if show.display_metadata() {
-        let staged_and_removed = staged.all().into_iter().chain(&staged.removed);
-        print_metadata(&stacks::from_files(staged_and_removed, &ignores));
-    }
     if staged.is_empty() {
         return Ok(());
     }
+    let stacks = stacks::from_staged(&staged, &ignores);
 
     // step 3: fingerprint the staged files before running the fixes
     let staged_files = staged.all();
@@ -56,6 +53,7 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
     // step 4: discover the fixes to run
     let fixes = determine_precommit_fixes(&config, &stacks)?;
     if show.display_metadata() {
+        print_metadata(&stacks, fixes.tool_calls());
         eprintln!("running {} tasks", fixes.len());
     }
     let Runnables {
@@ -106,7 +104,7 @@ pub fn determine_precommit_fixes(
 
     // stack-specific fixes
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for staged_stack in staged_stacks {
+    for staged_stack in staged_stacks.with_changed_files() {
         let stack_type = staged_stack.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stacks_executables.entry(stack_type).or_default();

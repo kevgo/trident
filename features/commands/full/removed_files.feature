@@ -31,6 +31,10 @@ Feature: "trident full" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      """
 
   Scenario: uncommitted rename
     Given I change file "removed.md" to
@@ -50,13 +54,13 @@ Feature: "trident full" correctly handles deleted files
     And it prints the block matching
       """
       fix Markdown \(rumdl\)
-      .*rumdl fmt renamed.md$
+      .*rumdl(.exe)? fmt renamed.md$
       renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it prints the block matching
       """
       lint Markdown \(rumdl\)
-      .*rumdl check renamed.md$
+      .*rumdl(.exe)? check renamed.md$
       """
     And the exit code is 0
     And file "renamed.md" now has content
@@ -64,6 +68,10 @@ Feature: "trident full" correctly handles deleted files
       # Removed
       """
     And file "removed.md" does not exist
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      """
 
   Scenario: committed deletion
     Given I ran "git checkout -b feature"
@@ -78,6 +86,10 @@ Feature: "trident full" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      """
 
   Scenario: uncommitted deletion next to a changed file
     Given a file "untracked.md" with content
@@ -94,13 +106,13 @@ Feature: "trident full" correctly handles deleted files
     And it prints the block matching
       """
       fix Markdown \(rumdl\)
-      .*rumdl fmt untracked.md$
+      .*rumdl(.exe)? fmt untracked.md$
       untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it prints the block matching
       """
       lint Markdown \(rumdl\)
-      .*rumdl check untracked.md$
+      .*rumdl(.exe)? check untracked.md$
       """
     And the exit code is 0
     And file "untracked.md" now has content

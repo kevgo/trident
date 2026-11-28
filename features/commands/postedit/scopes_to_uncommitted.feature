@@ -57,32 +57,17 @@ Feature: "trident postedit" lints the stacks that have uncommitted files
       2 Markdown
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the block
       """
-      lint all (git diff HEAD --check)
-      lint Markdown (rumdl)
       modified.md:1:1: [MD041] First line in file should be a level 1 heading
+      """
+    And it prints the block
+      """
       untracked.md:1:1: [MD041] First line in file should be a level 1 heading
-
-      Issues: Found 2 issues in 2 files (2ms)
       """
-    And it prints the lines
+    And it prints the block
       """
-      lint all (git diff HEAD --check)
       lint Markdown (rumdl)
-      modified.md:1:1: [MD041] First line in file should be a level 1 heading
-      untracked.md:1:1: [MD041] First line in file should be a level 1 heading
-
-      Issues: Found 2 issues in 2 files (2ms)
-      """
-    And it prints the lines
-      """
-      lint all (git diff HEAD --check)
-      lint Markdown (rumdl)
-      modified.md:1:1: [MD041] First line in file should be a level 1 heading
-      untracked.md:1:1: [MD041] First line in file should be a level 1 heading
-
-      Issues: Found 2 issues in 2 files (2ms)
       """
     And it prints the lines
       """
@@ -109,11 +94,8 @@ Feature: "trident postedit" lints the stacks that have uncommitted files
       """
     And it prints the lines
       """
-      lint all (git diff HEAD --check)
       lint Markdown (rumdl)
       my file.md:1:1: [MD041] First line in file should be a level 1 heading
-
-      Issues: Found 1 issues in 1 file (2ms)
       """
     And the exit code is 1
     And it runs the Git commands

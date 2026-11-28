@@ -16,7 +16,7 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
     When executing "trident fix --show=output"
     Then it prints to STDERR
       """
-      1 Markdown, 1 other
+      1 Markdown
       running 2 tasks
       """
     And it prints the block
@@ -36,7 +36,7 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       """
 
   Scenario: on main branch, has uncommitted files
@@ -71,7 +71,7 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
     When executing "trident fix --show=output"
     Then it prints to STDERR
       """
-      1 Markdown, 1 other
+      1 Markdown
       running 2 tasks
       """
     And it prints the block
@@ -91,7 +91,7 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       """
 
   Scenario: on feature branch, branch has commits, no uncommitted files,
@@ -128,7 +128,7 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       """
 
   Scenario: on feature branch, branch has commits, has uncommitted files

@@ -1,4 +1,4 @@
-use super::{ScopedStacksArgs, scoped_stacks};
+use super::{DiscoverStacksArgs, discover_stacks};
 use crate::apps::git_diff_check;
 use crate::apps::git_diff_check::GitDiffCheck;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
@@ -23,19 +23,24 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
     let repo = git::Repo::load();
 
     // step 2: discover the stacks
-    let stacks = scoped_stacks(ScopedStacksArgs {
+    let stacks = discover_stacks(DiscoverStacksArgs {
         scope_flag: scope,
         default_scope: None,
         repo: repo.as_ref(),
-        ignores,
+        ignores: &ignores,
     });
     if show.display_metadata() {
-        print_metadata(stacks.changed());
+        print_metadata(&stacks);
     }
 
     // step 3: discover the lints to run
-    let lints = determine_lints(&config, stacks.lint(), repo.as_ref())?;
+    let lints = determine_lints(
+        &config,
+        &stacks.with_stacks_of_removed_files(&ignores),
+        repo.as_ref(),
+    )?;
     if show.display_metadata() {
+        print_metadata(&stacks, lints.tool_calls());
         eprintln!("running {} tasks", lints.len());
     }
 
@@ -139,6 +144,14 @@ impl Lints {
             .values()
             .fold(0, |acc, executables| acc + executables.len());
         global_len + stack_specific_len
+    }
+
+    /// provides all tool calls in these lints
+    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCall> {
+        self.global
+            .iter()
+            .flatten()
+            .chain(self.stack_specific.values().flatten())
     }
 
     pub fn is_empty(&self) -> bool {

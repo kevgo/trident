@@ -103,14 +103,14 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       git symbolic-ref --short refs/remotes/origin/HEAD
       git rev-parse --verify --quiet refs/heads/main
       git merge-base HEAD main
-      git diff -z --name-only --no-renames {SHA}...HEAD
+      git diff -z --name-status --no-renames {SHA}...HEAD
       """
 
   Scenario: --scope=all fixes all files
     When executing "trident fix-unsafe --scope=all --show=output"
     Then it prints to STDERR
       """
-      3 Python, 1 other
+      3 Python
       running 1 tasks
       """
     And it prints the lines

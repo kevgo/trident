@@ -1,5 +1,5 @@
 use super::pitstop::run_tasks;
-use super::{ScopedStacksArgs, scoped_stacks};
+use super::{DiscoverStacksArgs, discover_stacks};
 use crate::cli::input::{CLIScope, RunArgsWithTestAndScope};
 use crate::config::{Config, DefaultTests, to_sequences};
 use crate::domain::{Operation, Result, UserError};
@@ -14,11 +14,11 @@ pub fn ci(
 
     let config = Config::load()?;
     let ignores = config.ignores()?;
-    let stacks = scoped_stacks(ScopedStacksArgs {
+    let stacks = discover_stacks(DiscoverStacksArgs {
         scope_flag: scope,
         default_scope: Some(CLIScope::All),
         repo: repo.as_ref(),
-        ignores,
+        ignores: &ignores,
     });
     let args_show = args.run.with_default_show(conc::Show::Output);
     let tests = config.test_sequences(

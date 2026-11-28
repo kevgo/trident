@@ -1,4 +1,4 @@
-use super::{ScopedStacksArgs, scoped_stacks};
+use super::{DiscoverStacksArgs, discover_stacks};
 use crate::apps::delete_empty_folders;
 use crate::apps::delete_empty_folders::DeleteEmptyFolders;
 use crate::apps::keep_sorted;
@@ -23,19 +23,20 @@ pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode
 
     // step 2: discover the stacks
     let repo = Repo::load();
-    let stacks = scoped_stacks(ScopedStacksArgs {
+    let stacks = discover_stacks(DiscoverStacksArgs {
         scope_flag: scope,
         default_scope: None,
         repo: repo.as_ref(),
-        ignores,
+        ignores: &ignores,
     });
     if show.display_metadata() {
-        print_metadata(stacks.changed());
+        print_metadata(&stacks);
     }
 
     // step 3: discover the fixes to run
-    let fixes = determine_fixes(&config, stacks.fix())?;
+    let fixes = determine_fixes(&config, &stacks)?;
     if show.display_metadata() {
+        print_metadata(&stacks, fixes.tool_calls());
         eprintln!("running {} tasks", fixes.len());
     }
     let Runnables {
@@ -79,7 +80,7 @@ pub fn determine_fixes(config: &Config, detected_stacks: &DetectedStacks) -> Res
 
     // stack-specific fixes
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for detected_stack in detected_stacks {
+    for detected_stack in detected_stacks.with_changed_files() {
         let stack_type = detected_stack.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stacks_executables.entry(stack_type).or_default();
