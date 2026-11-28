@@ -79,7 +79,7 @@ pub fn from_files<'a>(
         })
         .collect();
     for file in files {
-        if ignores.matches_self_or_parent(file.as_ref()) {
+        if ignores.matches_path_or_parent(file.as_ref()) {
             continue;
         }
         for detected_stack in &mut detected_stacks {
@@ -123,7 +123,7 @@ pub fn discover_all_in(dir: &Path, ignores: &Ignores) -> DetectedStacks {
         .filter_entry(move |entry| {
             let entry_path = entry.path();
             // exclude files ignored in the config file
-            !ignores2.matches_self(entry_path, entry.file_type().is_some_and(|ft| ft.is_dir()))
+            !ignores2.matches_path(entry_path, entry.file_type().is_some_and(|ft| ft.is_dir()))
         })
         .build();
     for entry in walk {
