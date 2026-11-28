@@ -27,7 +27,12 @@ Feature: custom fixes
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 4 tasks
+      """
+    And it prints the lines
       """
       fix all (my global fix 1)
       global fix 1 running
@@ -63,7 +68,12 @@ Feature: custom fixes
       exit 4
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints this regex to STDERR
+      """
+      1 JSON(, 1 Shell)?
+      running [23] tasks
+      """
+    And it prints the block
       """
       lint all (lints/fail.sh)
       custom lint failed

@@ -44,7 +44,12 @@ Feature: fix SQL
       select id, name from two
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 SQL
+      running 1 tasks
+      """
+    And it prints the lines
       """
       fix SQL (sqlfmt)
       2 files left unchanged.
@@ -67,7 +72,12 @@ Feature: fix SQL
       SELECT            id, name FROM two
       """
     When executing "trident fix --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      2 SQL
+      running 1 tasks
+      """
+    And it prints the lines matching
       """
       fix SQL \(sqlfmt\)
       2 files formatted.
@@ -99,7 +109,12 @@ Feature: fix SQL
       SELECT FROM "
       """
     When executing "trident fix --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      2 SQL
+      running 1 tasks
+      """
+    And it prints the lines matching
       """
       fix SQL \(sqlfmt\)
       2 files had errors while formatting.
@@ -127,6 +142,7 @@ Feature: fix SQL
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "migration.<FILE EXTENSION>" is unchanged
     And it runs the Git commands

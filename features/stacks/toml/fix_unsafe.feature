@@ -15,7 +15,12 @@ Feature: unsafe-fix TOML
 
   Scenario: fix-unsafe
     When executing "trident fix-unsafe --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 1 tasks
+      """
+    And it prints the lines
       """
       unsafe-fix TOML (Taplo)
       error: invalid TOML
@@ -34,7 +39,12 @@ Feature: unsafe-fix TOML
 
   Scenario: fix
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       error: invalid TOML

@@ -15,7 +15,12 @@ Feature: fix CSS
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix CSS (Biome)
       """
@@ -40,7 +45,12 @@ Feature: fix CSS
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 CSS
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix CSS (Biome)
       """
@@ -70,7 +80,12 @@ Feature: fix CSS
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix CSS (Biome)
       Found 2 errors.

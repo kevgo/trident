@@ -13,7 +13,12 @@ Feature: fix TOML
       key = "value"
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix TOML (Taplo)
       """
@@ -34,7 +39,12 @@ Feature: fix TOML
       key =     "other"
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TOML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       """
@@ -58,7 +68,12 @@ Feature: fix TOML
       key = "
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       error: invalid TOML

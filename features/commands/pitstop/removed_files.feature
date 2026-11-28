@@ -28,8 +28,14 @@ Feature: "trident pitstop" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted rename
     Given I change file "removed.md" to
@@ -63,6 +69,11 @@ Feature: "trident pitstop" correctly handles deleted files
       # Removed
       """
     And file "removed.md" does not exist
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: committed deletion
     Given I ran "git checkout -b feature"
@@ -74,8 +85,19 @@ Feature: "trident pitstop" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: uncommitted deletion next to a changed file
     Given a file "untracked.md" with content
@@ -104,4 +126,9 @@ Feature: "trident pitstop" correctly handles deleted files
     And file "untracked.md" now has content
       """
       # Untracked
+      """
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
       """

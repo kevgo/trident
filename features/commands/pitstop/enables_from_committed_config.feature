@@ -39,7 +39,12 @@ Feature: "trident pitstop" enables fixes whose config is already committed
       also check out [Two](two.md)
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 6 tasks
+      """
+    And it prints the block
       """
       fix Markdown (tikibase)
       """
@@ -69,7 +74,12 @@ Feature: "trident pitstop" enables fixes whose config is already committed
       also check out [Two](two.md)
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 6 tasks
+      """
+    And it prints the block
       """
       fix Markdown (tikibase)
       """

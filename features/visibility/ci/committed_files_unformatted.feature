@@ -185,7 +185,8 @@ Feature: CI if committed files are unformatted
 
   Scenario: --show=names
     When executing "trident ci --show=names"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       delete empty folders
       """
@@ -258,7 +259,8 @@ Feature: CI if committed files are unformatted
 
   Scenario: --show=failed
     When executing "trident ci --show=failed"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       code is not formatted
       """

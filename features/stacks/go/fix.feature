@@ -25,7 +25,12 @@ Feature: fix Go
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Go
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Go (gofumpt)
       """
@@ -54,7 +59,12 @@ Feature: fix Go
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Go
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Go (gofumpt)
       """
@@ -94,7 +104,12 @@ Feature: fix Go
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Go
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix Go (gofumpt)
       main.go:4:14: string literal not terminated

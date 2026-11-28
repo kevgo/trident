@@ -15,7 +15,12 @@ Feature: pitstop YML
       key:     other
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 YML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix YML (yamlfmt)
       """
@@ -45,7 +50,12 @@ Feature: pitstop YML
       key:     other
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 YML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix YML (yamlfmt)
       """

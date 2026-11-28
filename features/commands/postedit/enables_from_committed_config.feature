@@ -36,7 +36,12 @@ Feature: "trident postedit" enables linters whose config is already committed
       also check out [Two](two.md)
       """
     When executing "trident postedit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 3 tasks
+      """
+    And it prints the block
       """
       lint Markdown (tikibase)
       """

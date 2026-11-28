@@ -95,7 +95,8 @@ Feature: pitstop multiple good stacks
 
   Scenario: --show=names
     When executing "trident pitstop --show=names"
-    Then it prints only these lines in any order
+    Then it prints nothing to STDERR
+    And it prints only these lines in any order
       """
       fix all (delete empty folders)
       fix Python (Ruff)
@@ -114,7 +115,8 @@ Feature: pitstop multiple good stacks
 
   Scenario: --show=failed
     When executing "trident pitstop --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And all files are unchanged
     And it runs the Git commands
       """

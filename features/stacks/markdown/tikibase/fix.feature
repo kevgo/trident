@@ -32,7 +32,12 @@ Feature: fix Markdown with Tikibase
       also check out [One](one.md)
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON, 2 Markdown
+      running 4 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (tikibase)
       fix Markdown (rumdl)
@@ -57,7 +62,12 @@ Feature: fix Markdown with Tikibase
       # Two
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON, 2 Markdown
+      running 4 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (tikibase)
       two.md:3  added one.md to occurrences section
@@ -86,7 +96,12 @@ Feature: fix Markdown with Tikibase
       [e]()
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Markdown
+      running 4 tasks
+      """
+    And it prints the block
       """
       fix Markdown (tikibase)
       """

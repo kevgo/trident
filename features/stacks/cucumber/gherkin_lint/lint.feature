@@ -61,7 +61,12 @@ Feature: lint Cucumber
           Given a step
       """
     When executing "trident lint --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      1 Cucumber
+      running 1 tasks
+      """
+    And it prints
       """
       lint Cucumber (gherkin-lint)
       """
@@ -81,7 +86,12 @@ Feature: lint Cucumber
                   Given a step
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Cucumber
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Cucumber (gherkin-lint)
         4    Wrong indentation for "given", expected indentation level of 4, but got 12    indentation
@@ -99,7 +109,12 @@ Feature: lint Cucumber
       Feat
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Cucumber
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint Cucumber (gherkin-lint)
         1    (1:1): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'    unexpected-error

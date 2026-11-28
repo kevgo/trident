@@ -17,7 +17,12 @@ Feature: fix Python
       print("Hello, other!")
       """
     When executing "trident fix --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      2 Python
+      running 3 tasks
+      """
+    And it prints
       """
       fix all (delete empty folders)
       fix Python (Ruff)
@@ -43,7 +48,12 @@ Feature: fix Python
       print   ("Hello, other!")
       """
     When executing "trident fix --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      2 Python
+      running 3 tasks
+      """
+    And it prints
       """
       fix all (delete empty folders)
       fix Python (Ruff)
@@ -75,7 +85,12 @@ Feature: fix Python
       print("
       """
     When executing "trident fix --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      2 Python
+      running 3 tasks
+      """
+    And it prints
       """
       fix all (delete empty folders)
       fix Python (Ruff)

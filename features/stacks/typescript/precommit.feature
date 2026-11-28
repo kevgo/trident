@@ -15,7 +15,12 @@ Feature: precommit TypeScript
       """
     And I ran "git add main.ts"
     When executing "trident precommit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix TypeScript (Biome)
       """
@@ -38,7 +43,12 @@ Feature: precommit TypeScript
       """
     And I ran "git add main.ts other.ts"
     When executing "trident precommit --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TypeScript
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TypeScript (Biome)
       """
@@ -65,7 +75,12 @@ Feature: precommit TypeScript
       """
     And I ran "git add main.ts"
     When executing "trident precommit --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TypeScript (Biome)
       Found 2 errors.

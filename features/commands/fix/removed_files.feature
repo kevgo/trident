@@ -38,6 +38,11 @@ Feature: "trident fix" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: uncommitted deletion next to a changed file
     Given a file "untracked.md" with content
@@ -71,6 +76,11 @@ Feature: "trident fix" correctly handles deleted files
       # Untracked
       """
     And file "unrelated.md" is unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: staged rename
     Given I change file "removed.md" to
@@ -103,6 +113,11 @@ Feature: "trident fix" correctly handles deleted files
       """
     And file "unrelated.md" is unchanged
     And file "removed.md" does not exist
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: staged change to a file that was then deleted
     Given I change file "removed.md" to
@@ -122,6 +137,11 @@ Feature: "trident fix" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: deletion committed on the feature branch
     Given I ran "git checkout -b feature"
@@ -139,6 +159,16 @@ Feature: "trident fix" correctly handles deleted files
       """
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=branch with a committed deletion next to a committed change
     Given I ran "git checkout -b feature"
@@ -170,6 +200,16 @@ Feature: "trident fix" correctly handles deleted files
       # Branch
       """
     And file "unrelated.md" is unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=branch with a committed deletion of a file that was then recreated
     Given I ran "git checkout -b feature"
@@ -197,3 +237,13 @@ Feature: "trident fix" correctly handles deleted files
       # Recreated
       """
     And file "unrelated.md" is unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """

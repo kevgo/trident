@@ -30,7 +30,8 @@ Feature: "trident lint" runs "git diff --check"
        \tindented
       """
     When executing "trident lint"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       main.txt:2: space before tab in indent.
       """
@@ -53,7 +54,8 @@ Feature: "trident lint" runs "git diff --check"
       >>>>>>> 77976da35a11db4580b80ae27e8d65caf5208086:main.txt
       """
     When executing "trident lint"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       main.txt:2: leftover conflict marker
       main.txt:4: leftover conflict marker

@@ -13,7 +13,12 @@ Feature: fix Markdown
       # Hello
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       """
@@ -30,7 +35,12 @@ Feature: fix Markdown
       #     Hello
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
@@ -53,7 +63,12 @@ Feature: fix Markdown
       [e]()
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       main.md:3:1: [MD042] Empty link found: [e]()
@@ -71,7 +86,12 @@ Feature: fix Markdown
       #     Hello
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       my file.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]

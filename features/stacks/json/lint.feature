@@ -13,7 +13,12 @@ Feature: lint JSON
       { "key": "value" }
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint JSON (Biome)
       """
@@ -30,7 +35,12 @@ Feature: lint JSON
       {"key":"value"}
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint JSON (Biome)
       """
@@ -47,7 +57,12 @@ Feature: lint JSON
       { "key":
       """
     When executing "trident lint --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 1 tasks
+      """
+    And it prints the lines matching
       """
       Expected an array, an object, or a literal but instead found the end of the file.
       """

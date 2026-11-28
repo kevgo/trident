@@ -69,7 +69,12 @@ Feature: pitstop Cucumber
           Given   another step
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Cucumber
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Cucumber (Ghokin)
       lint Cucumber (gherkin-lint)
@@ -102,7 +107,12 @@ Feature: pitstop Cucumber
           Given a step
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Cucumber
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Cucumber (Ghokin)
       lint Cucumber (gherkin-lint)

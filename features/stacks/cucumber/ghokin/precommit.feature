@@ -19,7 +19,8 @@ Feature: precommit Cucumber
           Given a step
       """
     When executing "trident precommit"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.feature" is unchanged
     And it runs the Git commands
@@ -45,7 +46,8 @@ Feature: precommit Cucumber
       """
     And I ran "git add -A"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.feature" now has content
       """
@@ -75,7 +77,8 @@ Feature: precommit Cucumber
       """
     And I ran "git add -A"
     When executing "trident precommit --show=failed"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       Parser errors:
       (1:1): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'

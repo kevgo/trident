@@ -19,7 +19,11 @@ Feature: custom tests
       echo "custom test is running"
       """
     When executing "trident test --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 2 tasks
+      """
+    And it prints the block
       """
       test all (tests/one.sh)
       custom test is running
@@ -48,7 +52,11 @@ Feature: custom tests
       exit 4
       """
     When executing "trident test --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints the block
       """
       test all (tests/fail.sh)
       custom test failed
@@ -66,7 +74,11 @@ Feature: custom tests
       }
       """
     When executing "trident test --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints the block
       """
       test all (echo unnamed)
       unnamed
@@ -160,7 +172,8 @@ Feature: custom tests
       }
       """
     When executing "trident test --test=unit+missing"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       unknown test: missing
       available tests: unit, cuke

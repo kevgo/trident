@@ -27,7 +27,8 @@ Feature: precommit Go
       """
     And I ran "git add main.go"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.go" is unchanged
     And it runs the Git commands
@@ -55,7 +56,8 @@ Feature: precommit Go
       """
     And I ran "git add main.go other.go"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.go" now has content
       """
@@ -95,7 +97,8 @@ Feature: precommit Go
       """
     And I ran "git add main.go"
     When executing "trident precommit"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       main.go:4:14: string literal not terminated
       """

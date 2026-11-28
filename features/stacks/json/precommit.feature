@@ -15,7 +15,8 @@ Feature: precommit JSON
       """
     And I ran "git add main.json"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.json" is unchanged
     And it runs the Git commands
@@ -31,7 +32,8 @@ Feature: precommit JSON
       """
     And I ran "git add main.json"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "main.json" now has content
       """
@@ -51,7 +53,8 @@ Feature: precommit JSON
       """
     And I ran "git add main.json"
     When executing "trident precommit"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Expected an array, an object, or a literal but instead found the end of the file.
       """
