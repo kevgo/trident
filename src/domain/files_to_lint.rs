@@ -20,7 +20,6 @@ impl FilesToLint {
     }
 
     /// provides the files to lint for the given scope, looking for the files of stacks with removed files under `dir`
-    // TODO: consume the FilesInScope here to avoid cloning
     #[must_use]
     pub fn from_files_in(scope: &FilesInScope, dir: &Path, ignores: &Ignores) -> FilesToLint {
         match scope {
@@ -31,7 +30,6 @@ impl FilesToLint {
 
     /// provides the changed files that aren't ignored,
     /// plus all files under `dir` of the stacks that the changes remove files from
-    // TODO: consume the FilesInScope here to avoid cloning
     fn from_changes_in(changes: &FileChanges, dir: &Path, ignores: &Ignores) -> FilesToLint {
         let not_ignored = |file: &&File| !ignores.matches_self_or_parent(file.as_ref());
         let mut files: Vec<File> = changes.changed().filter(not_ignored).cloned().collect();

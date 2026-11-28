@@ -9,7 +9,6 @@ pub struct FilesToFix(DetectedStacks);
 
 impl FilesToFix {
     /// provides the files to fix for the given scope
-    // TODO: consume the FilesInScope here to avoid cloning
     #[must_use]
     pub fn from_files(scope: &FilesInScope, ignores: &Ignores) -> FilesToFix {
         match scope {
