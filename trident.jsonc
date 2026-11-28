@@ -27,8 +27,8 @@
             "command": "cargo test --test=run-that-app-content-sorted"
           },
           {
-            "name": "install all tools in install.feature",
-            "command": "cargo test --test=install-feature-tools"
+            "name": "update scenario that installs all RTA tools",
+            "command": "cargo test --test=update-tool-install-scenario"
           }
         ]
       }
