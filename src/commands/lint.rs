@@ -58,8 +58,8 @@ pub fn determine_lints(
 ) -> Result<Lints> {
     // determine the lints for the stacks
     let mut stack_specific: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for detected_stack in files_to_lint.stacks() {
-        let stack_type = detected_stack.stack.stack_type();
+    for stack_to_lint in files_to_lint.stacks() {
+        let stack_type = stack_to_lint.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stack_specific.entry(stack_type).or_default();
         // schedule either the override lints or the default lints
@@ -71,10 +71,10 @@ pub fn determine_lints(
                     .map(|tool| tool.to_call(Operation::Lint, Some(stack_type))),
             );
         } else {
-            for default_lint in detected_stack.stack.lints() {
+            for default_lint in stack_to_lint.stack.lints() {
                 if config.operation_enabled(default_lint.as_ref(), Operation::Lint)
                     && default_lint.enabled_when().enabled_on_disk()
-                    && let executables = default_lint.lint_commands(detected_stack, config)?
+                    && let executables = default_lint.lint_commands(stack_to_lint, config)?
                 {
                     stack_executables.extend(executables);
                 }
