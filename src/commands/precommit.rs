@@ -4,9 +4,7 @@ use crate::cli::input::{RunArgs, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::commands::fix::add_custom_fixes;
 use crate::config::{Application, Config};
-use crate::domain::{
-    DetectedStacks, Operation, Result, Runnables, StackType, UserError, fingerprint,
-};
+use crate::domain::{DetectedStacks, Fixes, Operation, Result, StackType, UserError, fingerprint};
 use crate::stacks;
 use crate::subshell::ToolCall;
 use crate::{git, subshell};
@@ -47,7 +45,7 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
         print_metadata(&stacks, fixes.tool_calls());
         eprintln!("running {} tasks", fixes.len());
     }
-    let Runnables {
+    let Fixes {
         global,
         stack_specific,
     } = fixes;
@@ -81,10 +79,7 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
 
 /// determines the fixes to run in the precommit command
 /// based on the given staged stacks
-pub fn determine_precommit_fixes(
-    config: &Config,
-    staged_stacks: &DetectedStacks,
-) -> Result<Runnables> {
+pub fn determine_precommit_fixes(config: &Config, staged_stacks: &DetectedStacks) -> Result<Fixes> {
     // global fixes
     let mut global = Vec::new();
     if config.operation_enabled(&DeleteEmptyFolders {}, Operation::Fix)
@@ -169,7 +164,7 @@ pub fn determine_precommit_fixes(
         }
     }
     let global = NonEmpty::from_vec(global);
-    Ok(Runnables {
+    Ok(Fixes {
         global,
         stack_specific,
     })
