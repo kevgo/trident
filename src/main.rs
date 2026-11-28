@@ -23,6 +23,7 @@ fn inner() -> trident::domain::Result<ExitCode> {
         Command::InitClaude(args) => trident::embed::agents::claude(&args),
         Command::InitConfig(args) => trident::commands::init_config(&args),
         Command::InitGithook(args) => trident::embed::git::pre_commit(&args),
+        Command::Install => trident::commands::install(),
         Command::Lint(args) => trident::commands::lint(args),
         Command::Pitstop(args) => trident::commands::pitstop(args),
         Command::Postedit(args) => trident::commands::post_edit(args),
