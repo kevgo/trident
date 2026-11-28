@@ -52,15 +52,15 @@ pub fn determine_unsafe_fixes(
 ) -> Result<Vec<NonEmpty<ToolCall>>> {
     let stacks_to_fix = files_to_fix.stacks();
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for stack in stacks_to_fix {
+    for stack_to_fix in stacks_to_fix {
         let stack_executables = stacks_executables
-            .entry(stack.stack.stack_type())
+            .entry(stack_to_fix.stack.stack_type())
             .or_default();
-        for fix in stack.stack.fixes() {
+        for fix in stack_to_fix.stack.fixes() {
             if config.operation_enabled(fix.as_ref(), Operation::FixUnsafe)
                 && stacks_to_fix.stack_enabled(&fix.enabled_when())
             {
-                stack_executables.extend(fix.unsafe_fix_commands(stack, config)?);
+                stack_executables.extend(fix.unsafe_fix_commands(stack_to_fix, config)?);
             }
         }
     }
