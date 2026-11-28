@@ -15,4 +15,5 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@nextest
       - run: make setup-ci
+      - run: make cuke-install-tools
       - run: make ci

@@ -32,6 +32,9 @@ cuke: build-release build-git-double  # runs all end-to-end tests
 cuke-slow: build-release build-git-double  # runs the end-to-end tests one by one
 	cargo test --test=cuke -- --tags "not @online" --concurrency 1
 
+cuke-install-tools: build-release build-git-double  # installs all tools that the end-to-end tests use
+	cargo test --test=cuke -- --name "all tools that the end-to-end tests use"
+
 cuke-online: build-release build-git-double  # runs the end-to-end tests online
 	cargo test --test=cuke -- --tags @online --concurrency 1
 
