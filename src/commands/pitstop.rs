@@ -27,22 +27,38 @@ pub fn pitstop(
         Operation::Test,
         None,
     );
-    run_tasks(&run, &config, &stacks, repo.as_ref(), tests)
+    run_tasks(RunTasksArgs {
+        run: &run,
+        config: &config,
+        stacks: &stacks,
+        repo: repo.as_ref(),
+        tests,
+    })
+}
+
+pub(crate) struct RunTasksArgs<'a> {
+    pub run: &'a RunArgs,
+    pub config: &'a Config,
+    pub stacks: &'a DetectedStacks,
+    pub repo: Option<&'a Repo>,
+    pub tests: Vec<NonEmpty<ToolCall>>,
 }
 
 /// runs global fixes, then stack-specific fixes, then lints on the given stacks
 ///
 /// `tests` run together with the global lints.
 pub(crate) fn run_tasks(
-    args: &RunArgs,
-    config: &Config,
-    stacks: &DetectedStacks,
-    repo: Option<&Repo>,
-    tests: Vec<NonEmpty<ToolCall>>,
+    RunTasksArgs {
+        run,
+        config,
+        stacks,
+        repo,
+        tests,
+    }: RunTasksArgs,
 ) -> Result<ExitCode> {
-    let show = args.show.unwrap_or(conc::Show::Names);
+    let show = run.show.unwrap_or(conc::Show::Names);
     let error_on_output = false;
-    let sequential = args.sequential;
+    let sequential = run.sequential;
     let stderr_to_stdout = true;
 
     // step 1: discover the runnables
