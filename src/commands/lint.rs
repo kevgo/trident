@@ -28,9 +28,6 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
         repo: repo.as_ref(),
         ignores: &ignores,
     });
-    if show.display_metadata() {
-        print_metadata(&stacks);
-    }
 
     // step 3: discover the lints to run
     let lints = determine_lints(
