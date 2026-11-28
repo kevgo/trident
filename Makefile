@@ -27,16 +27,16 @@ contest: ${RTA}
 	$(CONTEST)
 
 cuke: build-release build-git-double  # runs all end-to-end tests
-	cargo test --test=cuke -- -t "not @online"
+	cargo test --test=cuke -- --tags "not @online"
 
 cuke-slow: build-release build-git-double  # runs the end-to-end tests one by one
-	cargo test --test=cuke -- -t "not @online" --concurrency 1
+	cargo test --test=cuke -- --tags "not @online" --concurrency 1
 
 cuke-install-tools: build-release build-git-double  # installs all tools that the end-to-end tests use
 	cargo test --test=cuke -- --name "all tools that the end-to-end tests use"
 
 cuke-online: build-release build-git-double  # runs the end-to-end tests online
-	cargo test --test=cuke -- -t @online --concurrency 1
+	cargo test --test=cuke -- --tags @online --concurrency 1
 
 cuke-update-git: build-release build-git-double  # updates the "it runs the Git commands" blocks in the end-to-end tests
 	TRIDENT_UPDATE_GIT=1 cargo test --test=cuke -- --concurrency 1
@@ -48,7 +48,7 @@ cuke-all: build-release build-git-double  # runs all end-to-end tests including 
 	cargo test --test=cuke -- --concurrency 1
 
 cukethis: build-release build-git-double  # runs only end-to-end tests tagged with @this
-	cargo test --test=cuke -- -t @this
+	cargo test --test=cuke -- --tags @this
 
 .PHONY: demo
 demo:  # runs Trident in the "demo" folder

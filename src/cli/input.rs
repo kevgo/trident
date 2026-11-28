@@ -7,6 +7,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 #[command(name = env!("CARGO_PKG_NAME"))]
 #[command(about = env!("CARGO_PKG_DESCRIPTION"))]
 #[command(version = env!("CARGO_PKG_VERSION"))]
+#[command(arg_required_else_help = true)]
 #[command(subcommand_required = true)]
 struct Cli {
     #[command(subcommand)]
