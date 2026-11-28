@@ -49,8 +49,6 @@ pub use update_tools::update_tools;
 // - if scope inferred:
 //   - load FileChanges from Git
 //   - derive the list of files to process from it
-//
-// When printing metadata to STDERR, don't print the counts of all files. Print the count of files that will get processed.
 
 /// arguments for [`scoped_stacks`]
 pub(crate) struct DiscoverStacksArgs<'a> {
