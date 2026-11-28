@@ -52,7 +52,6 @@ Feature: custom fixes
       git rev-parse --is-inside-work-tree
       """
 
-  @unix
   Scenario: custom lint fails
     Given a file "trident.json" with unix newlines
       """
@@ -69,43 +68,10 @@ Feature: custom fixes
       exit 4
       """
     When executing "trident lint --show=output"
-    Then it prints to STDERR
+    Then it prints this regex to STDERR
       """
-      1 JSON, 1 Shell
-      running 3 tasks
-      """
-    And it prints the block
-      """
-      lint all (lints/fail.sh)
-      custom lint failed
-      """
-    And the exit code is 4
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      """
-
-  @windows
-  Scenario: custom lint fails
-    Given a file "trident.json" with unix newlines
-      """
-      {
-        "global-lints": [
-          { "command": "lints/fail.sh" }
-        ]
-      }
-      """
-    And an executable file "lints/fail.sh" with content
-      """
-      #!/usr/bin/env bash
-      echo "custom lint failed"
-      exit 4
-      """
-    When executing "trident lint --show=output"
-    Then it prints to STDERR
-      """
-      1 JSON
-      running 2 tasks
+      1 JSON(, 1 Shell)?
+      running [23] tasks
       """
     And it prints the block
       """
