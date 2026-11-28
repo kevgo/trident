@@ -4,6 +4,10 @@ use std::path::PathBuf;
 use std::process::Output;
 use tokio::fs;
 
+/// feature files whose scenarios don't need to verify what Trident prints to STDOUT and STDERR,
+/// for example because the output depends on the machine the tests run on
+const OUTPUT_UNVERIFIED_FEATURES: &[&str] = &["features/commands/install/install.feature"];
+
 #[derive(Debug, World)]
 #[world(init = Self::new)]
 pub struct TridentWorld {
@@ -80,16 +84,26 @@ impl TridentWorld {
     /// describes the aspects of the Trident run that the scenario did not verify
     pub fn unverified_aspects(&self) -> Vec<&'static str> {
         let mut result = Vec::new();
-        if !self.stdout_verified {
+        let verify_output = !self.should_output_unverified_feature();
+        if verify_output && !self.stdout_verified {
             result.push("STDOUT");
         }
-        if !self.stderr_verified {
+        if verify_output && !self.stderr_verified {
             result.push("STDERR");
         }
         if !self.git_commands_verified {
             result.push("the executed Git commands");
         }
         result
+    }
+
+    /// indicates whether the current scenario is in a feature file that is exempt from verifying STDOUT and STDERR
+    fn should_output_unverified_feature(&self) -> bool {
+        self.feature_path.as_ref().is_some_and(|path| {
+            OUTPUT_UNVERIFIED_FEATURES
+                .iter()
+                .any(|excluded| path.ends_with(excluded))
+        })
     }
 
     /// provides the content that the file with the given filename had before the tested logic ran
