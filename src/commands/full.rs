@@ -1,4 +1,4 @@
-use super::pitstop::run_tasks;
+use super::pitstop::{RunTasksArgs, run_tasks};
 use crate::cli::input::RunArgsWithTest;
 use crate::config::{Config, DefaultTests, to_sequences};
 use crate::domain::{Operation, Result};
@@ -16,5 +16,11 @@ pub fn full(RunArgsWithTest { run, test }: RunArgsWithTest) -> Result<ExitCode> 
         Operation::Test,
         None,
     );
-    run_tasks(&run, &config, &stacks, repo.as_ref(), tests)
+    run_tasks(RunTasksArgs {
+        run: &run,
+        config: &config,
+        stacks: &stacks,
+        repo: repo.as_ref(),
+        tests,
+    })
 }
