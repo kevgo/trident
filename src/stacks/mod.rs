@@ -102,11 +102,6 @@ mod tests {
         use std::path::Path;
         use tempfile::TempDir;
 
-        /// the stacks of all files under `dir`
-        fn discover_all_in(dir: &Path, ignores: &Ignores) -> DetectedStacks {
-            group(FilesInWorkspace::load_in(dir, ignores))
-        }
-
         fn make_files(dir: &TempDir, paths: &[&str]) {
             for path in paths {
                 let full = dir.path().join(path);
@@ -120,7 +115,7 @@ mod tests {
         #[test]
         fn empty_directory() {
             let dir = TempDir::new().unwrap();
-            let stacks = discover_all_in(dir.path(), &Ignores::empty());
+            let stacks = group(FilesInWorkspace::load_in(dir.path(), &Ignores::empty()));
             assert!(stacks.is_empty());
         }
 
@@ -137,7 +132,7 @@ mod tests {
                     "trident.jsonc",
                 ],
             );
-            let have = discover_all_in(dir.path(), &Ignores::empty());
+            let have = group(FilesInWorkspace::load_in(dir.path(), &Ignores::empty()));
             let root = dir.path();
             let want = DetectedStacks::new(vec![
                 DetectedStack {
@@ -173,7 +168,7 @@ mod tests {
 
             let dir = TempDir::new().unwrap();
             make_files(&dir, &[nested]);
-            let have = discover_all_in(dir.path(), &Ignores::empty());
+            let have = group(FilesInWorkspace::load_in(dir.path(), &Ignores::empty()));
             let root = dir.path();
             let want = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Go {}),
@@ -187,7 +182,7 @@ mod tests {
             let dir = TempDir::new().unwrap();
             make_files(&dir, &["main.go", "ignored.go"]);
             let ignores = Ignores::new(&["ignored.go".to_string()], Path::new("./")).unwrap();
-            let have = discover_all_in(dir.path(), &ignores);
+            let have = group(FilesInWorkspace::load_in(dir.path(), &ignores));
             let root = dir.path();
             let want = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Go {}),
@@ -201,7 +196,7 @@ mod tests {
             let dir = TempDir::new().unwrap();
             make_files(&dir, &["main.go", "vendor/lib.go"]);
             let ignores = Ignores::new(&["vendor/".to_string()], Path::new("./")).unwrap();
-            let have = discover_all_in(dir.path(), &ignores);
+            let have = group(FilesInWorkspace::load_in(dir.path(), &ignores));
             let root = dir.path();
             let want = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Go {}),
