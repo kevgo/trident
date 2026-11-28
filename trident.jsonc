@@ -20,6 +20,14 @@
   },
   "stacks": {
     "cucumber": {
+      "lint": {
+        "add": [
+          {
+            "name": "scenarios execute the command of their folder",
+            "command": "cargo test --test=scenario-commands-match-folder --locked --quiet"
+          }
+        ]
+      },
       "fix": {
         "before": [
           {
