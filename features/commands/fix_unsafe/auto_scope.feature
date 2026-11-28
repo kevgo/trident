@@ -6,8 +6,9 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       delete-empty-folders 0.0.2
       ruff 0.15.16
+      taplo 0.10.0
       """
-    And a committed file ".ruff.toml" with content
+    And a committed file "ruff.toml" with content
       """
       [lint]
       extend-select = ["B006"]
@@ -23,8 +24,8 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
     When executing "trident fix-unsafe --show=output"
     Then it prints to STDERR
       """
-      1 Python
-      running 1 tasks
+      1 Python, 1 TOML
+      running 2 tasks
       """
     And it prints the lines
       """
@@ -91,8 +92,8 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
     When executing "trident fix-unsafe --show=output"
     Then it prints to STDERR
       """
-      1 Python
-      running 1 tasks
+      1 Python, 1 TOML
+      running 2 tasks
       """
     And it prints the lines
       """
