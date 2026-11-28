@@ -23,7 +23,7 @@ Feature: "trident ci --scope" selects which files to process
 
   Scenario: --scope=uncommitted processes only uncommitted files
     When executing "trident ci --scope=uncommitted --show=output"
-    Then it prints to STDERR
+    Then it prints the lines to STDERR
       """
       1 Markdown
       running 4 tasks
