@@ -39,6 +39,7 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
         repo.as_ref(),
     )?;
     if show.display_metadata() {
+        print_metadata(&stacks, lints.tool_calls());
         eprintln!("running {} tasks", lints.len());
     }
 
@@ -137,6 +138,14 @@ impl Lints {
             .values()
             .fold(0, |acc, executables| acc + executables.len());
         global_len + stack_specific_len
+    }
+
+    /// provides all tool calls in these lints
+    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCall> {
+        self.global
+            .iter()
+            .flatten()
+            .chain(self.stack_specific.values().flatten())
     }
 
     pub fn is_empty(&self) -> bool {

@@ -22,9 +22,6 @@ pub fn post_edit(RunArgs { sequential, show }: RunArgs) -> Result<ExitCode> {
         repo: git_repo.as_ref(),
         ignores: &ignores,
     });
-    if show.display_metadata() {
-        print_metadata(&stacks);
-    }
 
     // step 3: discover the lints to run
     let lints = lint::determine_lints(
@@ -33,6 +30,7 @@ pub fn post_edit(RunArgs { sequential, show }: RunArgs) -> Result<ExitCode> {
         git_repo.as_ref(),
     )?;
     if show.display_metadata() {
+        print_metadata(&stacks, lints.tool_calls());
         eprintln!("running {} tasks", lints.len());
     }
 

@@ -36,6 +36,7 @@ pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode
     // step 3: discover the fixes to run
     let fixes = determine_fixes(&config, &stacks)?;
     if show.display_metadata() {
+        print_metadata(&stacks, fixes.tool_calls());
         eprintln!("running {} tasks", fixes.len());
     }
     let Runnables {
