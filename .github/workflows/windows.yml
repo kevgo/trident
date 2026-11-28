@@ -22,4 +22,5 @@ jobs:
       # We therefore run the tests individually.
       - run: make lint
       - run: make unit
+      - run: make cuke-install-tools
       - run: make cuke-slow
