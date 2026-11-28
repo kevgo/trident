@@ -45,6 +45,15 @@ impl FilesInWorkspace {
     }
 }
 
+#[cfg(test)]
+impl From<Vec<&str>> for FilesInWorkspace {
+    fn from(paths: Vec<&str>) -> Self {
+        let mut files: Vec<File> = paths.into_iter().map(File::from).collect();
+        files.sort_unstable();
+        FilesInWorkspace(files)
+    }
+}
+
 impl IntoIterator for FilesInWorkspace {
     type Item = File;
     type IntoIter = std::vec::IntoIter<File>;
@@ -60,5 +69,50 @@ impl<'a> IntoIterator for &'a FilesInWorkspace {
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.iter()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+
+    mod load_in {
+        use crate::domain::{File, FilesInWorkspace, Ignores};
+        use std::fs;
+        use std::path::Path;
+        use tempfile::TempDir;
+
+        fn make_files(dir: &TempDir, paths: &[&str]) {
+            for path in paths {
+                let full = dir.path().join(path);
+                if let Some(parent) = full.parent() {
+                    fs::create_dir_all(parent).unwrap();
+                }
+                fs::write(&full, "").unwrap();
+            }
+        }
+
+        #[test]
+        fn ignores_file() {
+            let dir = TempDir::new().unwrap();
+            make_files(&dir, &["main.go", "ignored.go"]);
+            let ignores = Ignores::new(&["ignored.go".to_string()], Path::new("./")).unwrap();
+            let have: Vec<File> = FilesInWorkspace::load_in(dir.path(), &ignores)
+                .into_iter()
+                .collect();
+            let want = vec![File::from(dir.path().join("main.go"))];
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn ignores_directory() {
+            let dir = TempDir::new().unwrap();
+            make_files(&dir, &["main.go", "vendor/lib.go"]);
+            let ignores = Ignores::new(&["vendor/".to_string()], Path::new("./")).unwrap();
+            let have: Vec<File> = FilesInWorkspace::load_in(dir.path(), &ignores)
+                .into_iter()
+                .collect();
+            let want = vec![File::from(dir.path().join("main.go"))];
+            pretty::assert_eq!(have, want);
+        }
     }
 }
