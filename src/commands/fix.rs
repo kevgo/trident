@@ -5,7 +5,7 @@ use crate::apps::keep_sorted;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::{Application, Config, ToolDefinition};
-use crate::domain::{FilesToFix, Operation, Result, Runnables, StackType};
+use crate::domain::{FilesToFix, Fixes, Operation, Result, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -67,7 +67,7 @@ pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode
     Ok(exit_code)
 }
 
-pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Runnables> {
+pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fixes> {
     // global fixes
     let mut global = Vec::new();
     if config.operation_enabled(&DeleteEmptyFolders {}, Operation::Fix)

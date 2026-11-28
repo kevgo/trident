@@ -4,7 +4,7 @@ use crate::cli::input::{RunArgs, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::commands::fix::add_custom_fixes;
 use crate::config::{Application, Config};
-use crate::domain::{FilesToFix, Operation, Result, Runnables, StackType, UserError, fingerprint};
+use crate::domain::{FilesToFix, Fixes, Operation, Result, StackType, UserError, fingerprint};
 use crate::subshell::ToolCall;
 use crate::{git, subshell};
 use ahash::AHashMap;
@@ -78,10 +78,7 @@ fn run(RunArgs { sequential, show }: RunArgs) -> Result<()> {
 
 /// determines the fixes to run in the precommit command
 /// for the given staged files
-pub fn determine_precommit_fixes(
-    config: &Config,
-    staged_changes: &FilesToFix,
-) -> Result<Runnables> {
+pub fn determine_precommit_fixes(config: &Config, staged_changes: &FilesToFix) -> Result<Fixes> {
     // global fixes
     let mut global = Vec::new();
     if config.operation_enabled(&DeleteEmptyFolders {}, Operation::Fix)
