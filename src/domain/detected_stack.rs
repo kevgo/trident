@@ -1,7 +1,7 @@
 use crate::domain::{EnabledWhen, File, Files, Stack, StackType};
 
-/// A stack that was detected in the workspace,
-/// and the workspace files belonging to it.
+/// a stack and its files that a command processes
+// TODO: rename to StackWithFiles
 #[must_use]
 pub struct DetectedStack {
     pub stack: Box<dyn Stack>,
@@ -34,7 +34,7 @@ impl PartialEq for DetectedStack {
 
 impl Eq for DetectedStack {}
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct DetectedStacks(Vec<DetectedStack>);
 
 impl DetectedStacks {
@@ -58,12 +58,7 @@ impl DetectedStacks {
         let Some(stack) = self.get_stack(stack_type) else {
             return false;
         };
-        for file in &stack.files {
-            if file.starts_with(name) {
-                return true;
-            }
-        }
-        false
+        stack.files.iter().any(|file| file.starts_with(name))
     }
 
     #[must_use]
@@ -96,15 +91,13 @@ impl DetectedStacks {
         }
     }
 
-    /// the stack type whose detected files include this path
+    /// the type of the stack whose files include the given file
     #[must_use]
     pub fn stack_type_for_file(&self, file: &File) -> Option<StackType> {
-        for detected_stack in &self.0 {
-            if detected_stack.files.contains_file(file) {
-                return Some(detected_stack.stack.stack_type());
-            }
-        }
-        None
+        self.0
+            .iter()
+            .find(|detected_stack| detected_stack.files.contains_file(file))
+            .map(|detected_stack| detected_stack.stack.stack_type())
     }
 }
 
@@ -131,13 +124,12 @@ mod tests {
     mod stack_type_for_file {
         use crate::domain::{DetectedStack, DetectedStacks, File, Files, StackType};
         use crate::stacks::Toml;
-        use std::path::PathBuf;
 
         #[test]
         fn returns_type_for_file_in_the_detected_list() {
             let stacks = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Toml {}),
-                files: Files::from(vec![PathBuf::from("changed.toml")]),
+                files: Files::from_iter([File::from("changed.toml")]),
             }]);
             pretty::assert_eq!(
                 stacks.stack_type_for_file(&File::from("changed.toml")),
@@ -149,7 +141,7 @@ mod tests {
         fn ignores_same_type_file_not_in_the_detected_list() {
             let stacks = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Toml {}),
-                files: Files::from(vec![PathBuf::from("changed.toml")]),
+                files: Files::from_iter([File::from("changed.toml")]),
             }]);
             pretty::assert_eq!(
                 stacks.stack_type_for_file(&File::from("untouched.toml")),

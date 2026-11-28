@@ -211,6 +211,9 @@ and `pitstop` commands choose a scope matching the current situation:
   process all files on the current branch
 - otherwise process all files
 
+Trident lints all files of stacks that have deleted files.
+This ensures that the deleted file isn't imported by other files in that stack.
+
 ### `--sequential`
 
 By default, Trident runs as many tools as possible concurrently.

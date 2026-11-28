@@ -1,5 +1,10 @@
 # Trident changelog
 
+## unreleased
+
+- deleting or renaming a file now lints all files of its stack, to catch for example imports of the old file name. Fixes still process only the changed files that still exist.
+
+
 ## 0.1.0
 
 New name: renamed the app from Tricorder to Trident to avoid a protected trademark.

@@ -17,8 +17,8 @@ impl Repo {
 #[cfg(test)]
 mod tests {
     mod commit_empty {
-        use crate::domain::File;
-        use crate::domain::Result;
+        use crate::domain::ChangeType::Changed;
+        use crate::domain::{FileChange, FileChanges, Result};
         use crate::git::Repo;
         use big_s::S;
         use std::fs;
@@ -62,7 +62,12 @@ mod tests {
             fs::write(repo.file_path("untracked.txt"), "content").unwrap();
             repo.commit_empty("empty")?;
             pretty::assert_eq!(repo.committed_files()?, Vec::<String>::new());
-            pretty::assert_eq!(repo.uncommitted()?, vec![File::from("untracked.txt")]);
+            let have = repo.uncommitted_changes()?;
+            let want = FileChanges(vec![FileChange {
+                file: "untracked.txt".into(),
+                change: Changed,
+            }]);
+            pretty::assert_eq!(have, want);
             assert_eq!(repo.last_commit_message()?, "empty");
             Ok(())
         }

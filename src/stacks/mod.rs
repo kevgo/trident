@@ -14,13 +14,11 @@ mod typescript;
 mod unknown;
 mod yml;
 
-use crate::domain::{DetectedStack, DetectedStacks, File, Files, Ignores, Stack};
-use crate::git::StagedFiles;
+use crate::domain::{DetectedStack, DetectedStacks, File, Stack, StackType};
 pub use css::Css;
 pub use cucumber::Cucumber;
 pub use dockerfile::Dockerfile;
 pub use go::Go;
-use ignore::WalkBuilder;
 pub use json::Json;
 pub use jsonc::JsonC;
 pub use markdown::Markdown;
@@ -28,7 +26,6 @@ pub use python::Python;
 pub use rust::Rust;
 pub use shell::Shell;
 pub use sql::Sql;
-use std::path::Path;
 pub use toml::Toml;
 pub use typescript::Typescript;
 pub use unknown::Unknown;
@@ -58,93 +55,35 @@ pub fn all() -> Vec<Box<dyn Stack>> {
     ]
 }
 
-/// provides the stacks for the given staged files
+/// provides the type of the stack that the given file belongs to
 #[must_use]
-pub fn from_staged(staged: &StagedFiles, ignores: &Ignores) -> DetectedStacks {
-    from_files(staged.all(), ignores)
+pub fn stack_type_of(file: &File) -> Option<StackType> {
+    all()
+        .into_iter()
+        .find(|stack| stack.matches(file.as_ref()))
+        .map(|stack| stack.stack_type())
 }
 
-/// provides the stacks for the given files
+/// groups the given files into the stacks they belong to
 #[must_use]
-pub fn from_files<'a>(
-    files: impl IntoIterator<Item = &'a File>,
-    ignores: &Ignores,
-) -> DetectedStacks {
+pub fn group(files: impl IntoIterator<Item = File>) -> DetectedStacks {
     let all_stacks = all();
-    let mut detected_stacks: Vec<DetectedStack> = all_stacks
-        .into_iter()
-        .map(|stack| DetectedStack {
-            stack,
-            files: Files::empty(),
-        })
-        .collect();
+    let mut stack_files: Vec<Vec<File>> = vec![Vec::new(); all_stacks.len()];
     for file in files {
-        if ignores.matches_path_or_parent(file.as_ref()) {
-            continue;
-        }
-        for detected_stack in &mut detected_stacks {
-            if detected_stack.stack.matches(file.as_ref()) {
-                detected_stack.files.push(file.clone());
-                break;
-            }
+        if let Some(index) = all_stacks
+            .iter()
+            .position(|stack| stack.matches(file.as_ref()))
+        {
+            stack_files[index].push(file);
         }
     }
-    let result = detected_stacks
+    let result = all_stacks
         .into_iter()
-        .filter(|stack| !stack.files.is_empty())
-        .map(|mut stack| {
-            stack.files.sort_unstable();
-            stack
-        })
-        .collect();
-    DetectedStacks::new(result)
-}
-
-/// provides all stacks and their files that exist in the workspace
-#[must_use]
-pub fn discover_all(ignores: &Ignores) -> DetectedStacks {
-    discover_all_in(Path::new("./"), ignores)
-}
-
-/// provides all stacks and their files found under `dir`
-#[must_use]
-pub fn discover_all_in(dir: &Path, ignores: &Ignores) -> DetectedStacks {
-    let all_stacks = all();
-    let mut detected_stacks: Vec<DetectedStack> = all_stacks
-        .into_iter()
-        .map(|stack| DetectedStack {
+        .zip(stack_files)
+        .filter(|(_, files)| !files.is_empty())
+        .map(|(stack, files)| DetectedStack {
             stack,
-            files: Files::empty(),
-        })
-        .collect();
-    let ignores2 = ignores.clone();
-    let walk = WalkBuilder::new(dir)
-        .hidden(false)
-        .filter_entry(move |entry| {
-            let entry_path = entry.path();
-            // exclude files ignored in the config file
-            !ignores2.matches_path(entry_path, entry.file_type().is_some_and(|ft| ft.is_dir()))
-        })
-        .build();
-    for entry in walk {
-        let Ok(entry) = entry else { continue };
-        let path = entry.path();
-        if !path.is_file() {
-            continue;
-        }
-        for detected_stack in &mut detected_stacks {
-            if detected_stack.stack.matches(path) {
-                detected_stack.files.push(path.into());
-                break;
-            }
-        }
-    }
-    let result = detected_stacks
-        .into_iter()
-        .filter(|stack| !stack.files.is_empty())
-        .map(|mut stack| {
-            stack.files.sort_unstable();
-            stack
+            files: files.into_iter().collect(),
         })
         .collect();
     DetectedStacks::new(result)
@@ -153,66 +92,47 @@ pub fn discover_all_in(dir: &Path, ignores: &Ignores) -> DetectedStacks {
 #[cfg(test)]
 mod tests {
 
-    mod discover {
-        use crate::domain::{DetectedStack, DetectedStacks, Files, Ignores};
-        use crate::stacks::discover_all_in;
+    mod group {
+        use crate::domain::{DetectedStack, DetectedStacks, Files, FilesInWorkspace};
+        use crate::stacks::group;
         use crate::stacks::{Go, Json, JsonC, Markdown, Unknown};
-        use std::fs;
-        use std::path::Path;
-        use tempfile::TempDir;
-
-        fn make_files(dir: &TempDir, paths: &[&str]) {
-            for path in paths {
-                let full = dir.path().join(path);
-                if let Some(parent) = full.parent() {
-                    fs::create_dir_all(parent).unwrap();
-                }
-                fs::write(&full, "").unwrap();
-            }
-        }
 
         #[test]
-        fn empty_directory() {
-            let dir = TempDir::new().unwrap();
-            let stacks = discover_all_in(dir.path(), &Ignores::empty());
+        fn no_files() {
+            let stacks = group(FilesInWorkspace::default());
             assert!(stacks.is_empty());
         }
 
         #[test]
         fn detects_multiple_stacks() {
-            let dir = TempDir::new().unwrap();
-            make_files(
-                &dir,
-                &[
-                    "main.go",
-                    "config.json",
-                    "README.md",
-                    "archive.tar",
-                    "trident.jsonc",
-                ],
-            );
-            let have = discover_all_in(dir.path(), &Ignores::empty());
-            let root = dir.path();
+            let files = FilesInWorkspace::from(vec![
+                "main.go",
+                "config.json",
+                "README.md",
+                "archive.tar",
+                "trident.jsonc",
+            ]);
+            let have = group(files);
             let want = DetectedStacks::new(vec![
                 DetectedStack {
                     stack: Box::new(Go {}),
-                    files: Files::from(vec![root.join("main.go")]),
+                    files: Files::from(vec!["main.go"]),
                 },
                 DetectedStack {
                     stack: Box::new(Json {}),
-                    files: Files::from(vec![root.join("config.json")]),
+                    files: Files::from(vec!["config.json"]),
                 },
                 DetectedStack {
                     stack: Box::new(JsonC {}),
-                    files: Files::from(vec![root.join("trident.jsonc")]),
+                    files: Files::from(vec!["trident.jsonc"]),
                 },
                 DetectedStack {
                     stack: Box::new(Markdown {}),
-                    files: Files::from(vec![root.join("README.md")]),
+                    files: Files::from(vec!["README.md"]),
                 },
                 DetectedStack {
                     stack: Box::new(Unknown {}),
-                    files: Files::from(vec![root.join("archive.tar")]),
+                    files: Files::from(vec!["archive.tar"]),
                 },
             ]);
             pretty::assert_eq!(have, want);
@@ -220,46 +140,10 @@ mod tests {
 
         #[test]
         fn nested_directories() {
-            #[cfg(not(windows))]
-            let nested = "src/nested/deep/main.go";
-            #[cfg(windows)]
-            let nested = "src\\nested\\deep\\main.go";
-
-            let dir = TempDir::new().unwrap();
-            make_files(&dir, &[nested]);
-            let have = discover_all_in(dir.path(), &Ignores::empty());
-            let root = dir.path();
+            let have = group(FilesInWorkspace::from(vec!["src/nested/deep/main.go"]));
             let want = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Go {}),
-                files: Files::from(vec![root.join(nested)]),
-            }]);
-            pretty::assert_eq!(have, want);
-        }
-
-        #[test]
-        fn ignores_file() {
-            let dir = TempDir::new().unwrap();
-            make_files(&dir, &["main.go", "ignored.go"]);
-            let ignores = Ignores::new(&["ignored.go".to_string()], Path::new("./")).unwrap();
-            let have = discover_all_in(dir.path(), &ignores);
-            let root = dir.path();
-            let want = DetectedStacks::new(vec![DetectedStack {
-                stack: Box::new(Go {}),
-                files: Files::from(vec![root.join("main.go")]),
-            }]);
-            pretty::assert_eq!(have, want);
-        }
-
-        #[test]
-        fn ignores_directory() {
-            let dir = TempDir::new().unwrap();
-            make_files(&dir, &["main.go", "vendor/lib.go"]);
-            let ignores = Ignores::new(&["vendor/".to_string()], Path::new("./")).unwrap();
-            let have = discover_all_in(dir.path(), &ignores);
-            let root = dir.path();
-            let want = DetectedStacks::new(vec![DetectedStack {
-                stack: Box::new(Go {}),
-                files: Files::from(vec![root.join("main.go")]),
+                files: Files::from(vec!["src/nested/deep/main.go"]),
             }]);
             pretty::assert_eq!(have, want);
         }

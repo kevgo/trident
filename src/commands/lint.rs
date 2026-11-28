@@ -1,10 +1,10 @@
-use super::{determine_scope, discover_stacks};
+use super::{LoadFilesInScopeArgs, load_files_in_scope};
 use crate::apps::git_diff_check;
 use crate::apps::git_diff_check::GitDiffCheck;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::{Config, ToolDefinition};
-use crate::domain::{DetectedStacks, Operation, Result, StackType};
+use crate::domain::{FilesToLint, Operation, Result, StackType};
 use crate::subshell::ToolCall;
 use crate::{git, subshell};
 use ahash::AHashMap;
@@ -21,14 +21,19 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
     let stderr_to_stdout = true;
     let repo = git::Repo::load();
 
-    // step 2: discover the stacks
-    let scope = determine_scope(&scope, repo.as_ref());
-    let stacks = discover_stacks(scope, repo.as_ref(), &ignores)?;
+    // step 2: determine the files to lint
+    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
+        scope_flag: scope,
+        default_scope: None,
+        repo: repo.as_ref(),
+        ignores: &ignores,
+    });
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
 
     // step 3: discover the lints to run
-    let lints = determine_lints(&config, &stacks, repo.as_ref())?;
+    let lints = determine_lints(&config, &files_to_lint, repo.as_ref())?;
     if show.display_metadata() {
-        print_metadata(&stacks, lints.tool_calls());
+        print_metadata(files_to_lint.stacks(), lints.tool_calls());
         eprintln!("running {} tasks", lints.len());
     }
 
@@ -48,13 +53,13 @@ pub fn lint(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCod
 
 pub fn determine_lints(
     config: &Config,
-    detected_stacks: &DetectedStacks,
+    files_to_lint: &FilesToLint,
     git_repo: Option<&git::Repo>,
 ) -> Result<Lints> {
     // determine the lints for the stacks
     let mut stack_specific: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for detected_stack in detected_stacks {
-        let stack_type = detected_stack.stack.stack_type();
+    for stack_to_lint in files_to_lint.stacks() {
+        let stack_type = stack_to_lint.stack.stack_type();
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stack_specific.entry(stack_type).or_default();
         // schedule either the override lints or the default lints
@@ -66,10 +71,10 @@ pub fn determine_lints(
                     .map(|tool| tool.to_call(Operation::Lint, Some(stack_type))),
             );
         } else {
-            for default_lint in detected_stack.stack.lints() {
+            for default_lint in stack_to_lint.stack.lints() {
                 if config.operation_enabled(default_lint.as_ref(), Operation::Lint)
                     && default_lint.enabled_when().enabled_on_disk()
-                    && let executables = default_lint.lint_commands(detected_stack, config)?
+                    && let executables = default_lint.lint_commands(stack_to_lint, config)?
                 {
                     stack_executables.extend(executables);
                 }
