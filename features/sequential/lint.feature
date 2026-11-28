@@ -14,7 +14,11 @@ Feature: run lints sequentially
       }
       """
     When executing "trident lint --sequential --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      running 2 tasks
+      """
+    And it prints
       """
       lint all (slow)
       slow done

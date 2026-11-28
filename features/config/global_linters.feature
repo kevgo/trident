@@ -31,7 +31,11 @@ Feature: custom lints
       echo "custom lint is running"
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints this regex to STDERR
+      """
+      (1 Shell\n)?running [23] tasks
+      """
+    And it prints the block
       """
       lint all (lints/one.sh)
       custom lint is running
@@ -66,7 +70,11 @@ Feature: custom lints
       exit 4
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints this regex to STDERR
+      """
+      (1 Shell\n)?running [12] tasks
+      """
+    And it prints the block
       """
       lint all (lints/fail.sh)
       custom lint failed

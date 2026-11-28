@@ -32,7 +32,12 @@ Feature: lint a Tikibase
       also check out [One](one.md)
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 2 Markdown
+      running 3 tasks
+      """
+    And it prints the block
       """
       lint Markdown (tikibase)
       """
@@ -59,7 +64,12 @@ Feature: lint a Tikibase
       # Two
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 2 Markdown
+      running 3 tasks
+      """
+    And it prints the block
       """
       lint Markdown (tikibase)
       two.md:1  document is not connected to any other documents
@@ -78,7 +88,12 @@ Feature: lint a Tikibase
       text
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Markdown
+      running 3 tasks
+      """
+    And it prints the block
       """
       lint Markdown (tikibase)
       main.md:1  no title section

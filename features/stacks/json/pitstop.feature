@@ -13,7 +13,12 @@ Feature: pitstop JSON
       {"key":"value"}
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix JSON (Biome)
       lint JSON (Biome)
@@ -37,7 +42,12 @@ Feature: pitstop JSON
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 3 tasks
+      """
+    And it prints the block
       """
       fix JSON (Biome)
       """

@@ -17,7 +17,12 @@ Feature: fix TOML
       key =     "other"
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TOML
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       lint TOML (Taplo)
@@ -43,7 +48,12 @@ Feature: fix TOML
       key = 2
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       lint TOML (Taplo)

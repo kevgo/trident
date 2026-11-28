@@ -41,7 +41,11 @@ Feature: lint SQL
       select id, name from two
       """
     When executing "trident lint --show=output"
-    Then it prints nothing to STDOUT
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sql" is unchanged
     And file "two.sql" is unchanged
@@ -56,7 +60,11 @@ Feature: lint SQL
       SELECT            id, name FROM one
       """
     When executing "trident lint --show=output"
-    Then it prints nothing to STDOUT
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sql" is unchanged
     And it runs the Git commands
@@ -74,7 +82,11 @@ Feature: lint SQL
       SELECT FROM "
       """
     When executing "trident lint --show=output"
-    Then it prints nothing to STDOUT
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sql" is unchanged
     And file "two.sql" is unchanged
@@ -93,6 +105,7 @@ Feature: lint SQL
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "migration.<FILE EXTENSION>" is unchanged
     And it runs the Git commands

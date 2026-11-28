@@ -8,7 +8,8 @@ Feature: "trident precommit" always exits 0
       }
       """
     When executing "trident precommit"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       config file (trident.json): unknown field `unknown-key`
       """
@@ -17,7 +18,8 @@ Feature: "trident precommit" always exits 0
 
   Scenario: not a Git repository
     When executing "trident precommit"
-    Then it prints the block
+    Then it prints nothing to STDERR
+    And it prints the block
       """
       not a git repository (no .git directory)
       """

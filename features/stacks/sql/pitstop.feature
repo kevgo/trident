@@ -43,7 +43,12 @@ Feature: pitstop SQL
       SELECT            id, name FROM two
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      2 SQL
+      running 1 tasks
+      """
+    And it prints the lines matching
       """
       fix SQL \(sqlfmt\)
       2 files formatted.
@@ -71,7 +76,12 @@ Feature: pitstop SQL
       SELECT INTO
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 SQL
+      running 1 tasks
+      """
+    And it prints the lines
       """
       fix SQL (sqlfmt)
       1 file left unchanged.

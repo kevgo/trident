@@ -21,7 +21,8 @@ Feature: precommit Shell
       """
     And I ran "git add one.sh"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sh" is unchanged
     And it runs the Git commands
@@ -49,7 +50,8 @@ Feature: precommit Shell
       """
     And I ran "git add one.sh two.sh"
     When executing "trident precommit --show=failed"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And the exit code is 0
     And file "one.sh" now has content
       """
@@ -82,7 +84,8 @@ Feature: precommit Shell
       """
     And I ran "git add one.sh"
     When executing "trident precommit --show=failed"
-    Then it prints the lines
+    Then it prints nothing to STDERR
+    And it prints the lines
       """
       one.sh:2:1: `if <cond>` must be followed by `then`
       """

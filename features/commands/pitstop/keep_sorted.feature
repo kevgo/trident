@@ -37,7 +37,12 @@ Feature: "trident pitstop" keep-sorted only rewrites files changed on the curren
       # keep-sorted end
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 5 tasks
+      """
+    And it prints the block
       """
       fix TOML (keep-sorted)
       """
@@ -73,7 +78,12 @@ Feature: "trident pitstop" keep-sorted only rewrites files changed on the curren
       # keep-sorted end
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 5 tasks
+      """
+    And it prints the block
       """
       fix TOML (keep-sorted)
       """

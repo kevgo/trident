@@ -28,7 +28,12 @@ Feature: stack-specific fixes
       # some Python code
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Python
+      running 5 tasks
+      """
+    And it prints the block
       """
       fix Python (Ruff)
       """
@@ -63,7 +68,12 @@ Feature: stack-specific fixes
       # some Python code
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Python
+      running 3 tasks
+      """
+    And it prints the block
       """
       fix Python (my fix)
       MY FIX RAN
@@ -96,7 +106,12 @@ Feature: stack-specific fixes
       # some Python code
       """
     When executing "trident fix --show=output"
-    Then it does not print any of these lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 2 tasks
+      """
+    And it does not print any of these lines
       """
       fix Python (Ruff)
       """
@@ -122,7 +137,12 @@ Feature: stack-specific fixes
       }
       """
     When executing "trident fix --show=output"
-    Then it does not print any of these lines
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 2 tasks
+      """
+    And it does not print any of these lines
       """
       my fix
       MY FIX RAN

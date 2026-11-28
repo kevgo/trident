@@ -19,7 +19,12 @@ Feature: pitstop Shell on Unix
       foo
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       lint Shell (ShellCheck)
@@ -53,7 +58,12 @@ Feature: pitstop Shell on Unix
       cd   /tmp
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Shell
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       lint Shell (ShellCheck)

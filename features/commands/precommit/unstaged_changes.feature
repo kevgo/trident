@@ -18,7 +18,8 @@ Feature: "trident precommit" does not format files with unstaged changes
       line   1
       """
     When executing "trident precommit"
-    Then it prints nothing to STDOUT
+    Then it prints nothing to STDERR
+    And it prints nothing to STDOUT
     And there are no staged changes
     And the unstaged changes are
       """

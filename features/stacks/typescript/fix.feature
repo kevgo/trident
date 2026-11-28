@@ -13,7 +13,12 @@ Feature: fix TypeScript
       console.log("hello");
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 2 tasks
+      """
+    And it prints the block
       """
       TypeScript (Biome)
       """
@@ -34,7 +39,12 @@ Feature: fix TypeScript
       console.log(  "other"  );
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TypeScript
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TypeScript (Biome)
       """
@@ -58,7 +68,12 @@ Feature: fix TypeScript
       console.log("
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TypeScript (Biome)
       Found 2 errors.

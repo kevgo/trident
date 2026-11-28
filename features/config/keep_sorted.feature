@@ -49,7 +49,12 @@ Feature: keep-sorted support
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 4 tasks
+      """
+    And it prints the block
       """
       fix TOML (keep-sorted)
       """
@@ -86,7 +91,12 @@ Feature: keep-sorted support
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 TOML
+      running 4 tasks
+      """
+    And it prints the block
       """
       keep-sorted
       """
@@ -116,7 +126,12 @@ Feature: keep-sorted support
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 4 tasks
+      """
+    And it prints the block
       """
       keep-sorted
       """

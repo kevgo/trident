@@ -44,6 +44,12 @@ Feature: "trident ci" correctly handles deleted files
       """
     And the exit code is 1
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git diff HEAD --color
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: --scope=branch, committed deletion
     Given I ran "git checkout -b feature"
@@ -67,6 +73,17 @@ Feature: "trident ci" correctly handles deleted files
       """
     And the exit code is 1
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git diff HEAD --color
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git town config get-parent
+      git symbolic-ref --short refs/remotes/origin/HEAD
+      git rev-parse --verify --quiet refs/heads/main
+      git merge-base HEAD main
+      git diff -z --name-status --no-renames {SHA}...HEAD
+      """
 
   Scenario: --scope=uncommitted with an uncommitted rename
     Given I rename file "removed.md" to "renamed.md"
@@ -92,3 +109,9 @@ Feature: "trident ci" correctly handles deleted files
       # Removed
       """
     And file "unrelated.md" is unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git diff HEAD --color
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """

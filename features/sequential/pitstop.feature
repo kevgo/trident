@@ -21,7 +21,11 @@ Feature: run a pitstop sequentially
       }
       """
     When executing "trident pitstop --sequential --test=unit --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      running 4 tasks
+      """
+    And it prints
       """
       fix all (my fix)
       my fix done

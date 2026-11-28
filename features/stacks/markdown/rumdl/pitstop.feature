@@ -13,7 +13,12 @@ Feature: pitstop Markdown
       #     Hello
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
@@ -34,7 +39,12 @@ Feature: pitstop Markdown
       #     Hello
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       my file.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
@@ -59,7 +69,12 @@ Feature: pitstop Markdown
       two
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Markdown (rumdl)
       main.md:1:1: [MD041] First line in file should be a level 1 heading

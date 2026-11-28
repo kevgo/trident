@@ -15,7 +15,12 @@ Feature: precommit TOML
       """
     And I ran "git add main.toml"
     When executing "trident precommit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 2 tasks
+      """
+    And it prints the block
       """
       fix TOML (Taplo)
       """
@@ -38,7 +43,12 @@ Feature: precommit TOML
       """
     And I ran "git add main.toml other.toml"
     When executing "trident precommit --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 TOML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       """
@@ -65,7 +75,12 @@ Feature: precommit TOML
       """
     And I ran "git add main.toml"
     When executing "trident precommit --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TOML
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix TOML (Taplo)
       error: invalid TOML

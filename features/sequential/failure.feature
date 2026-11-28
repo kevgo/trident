@@ -12,7 +12,11 @@ Feature: sequential runs continue after a failure
       }
       """
     When executing "trident test --sequential --show=output"
-    Then it prints
+    Then it prints to STDERR
+      """
+      running 3 tasks
+      """
+    And it prints
       """
       test all (one)
       one failed

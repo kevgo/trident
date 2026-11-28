@@ -13,7 +13,12 @@ Feature: lint TypeScript
       console.log("hello");
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint TypeScript (Biome)
       """
@@ -34,7 +39,12 @@ Feature: lint TypeScript
       console.log(  "other"  );
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      2 TypeScript
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint TypeScript (Biome)
       """
@@ -52,7 +62,12 @@ Feature: lint TypeScript
       console.log("
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 1 tasks
+      """
+    And it prints the lines
       """
       lint TypeScript (Biome)
       Found 2 errors.

@@ -27,7 +27,12 @@ Feature: ignore a CSS file
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS, 1 JSON
+      running 2 tasks
+      """
+    And it prints the lines
       """
       lint CSS (Biome)
       """
@@ -53,7 +58,12 @@ Feature: ignore a CSS file
       }
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 CSS, 1 JSON
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix CSS (Biome)
       """

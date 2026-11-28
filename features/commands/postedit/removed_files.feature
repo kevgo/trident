@@ -28,8 +28,14 @@ Feature: "trident postedit" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: staged deletion
     Given I delete file "removed.md"
@@ -39,8 +45,14 @@ Feature: "trident postedit" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: unstaged deletion next to a changed file
     Given a file "unrelated.md" with content
@@ -66,6 +78,11 @@ Feature: "trident postedit" correctly handles deleted files
       """
     And the exit code is 1
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: unstaged rename
     Given I rename file "removed.md" to "renamed.md"
@@ -87,6 +104,11 @@ Feature: "trident postedit" correctly handles deleted files
       """
     And the exit code is 1
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: staged rename
     Given I rename file "removed.md" to "renamed.md"
@@ -109,6 +131,11 @@ Feature: "trident postedit" correctly handles deleted files
       """
     And the exit code is 1
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: staged change to a file that was then deleted
     Given I change file "removed.md" to
@@ -122,8 +149,14 @@ Feature: "trident postedit" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: deletion committed on the feature branch
     Given I ran "git checkout -b feature"
@@ -135,8 +168,14 @@ Feature: "trident postedit" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """
 
   Scenario: committed rename
     Given I ran "git checkout -b feature"
@@ -148,5 +187,11 @@ Feature: "trident postedit" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      """

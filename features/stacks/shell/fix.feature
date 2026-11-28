@@ -18,7 +18,12 @@ Feature: fix Shell
       foo
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       """
@@ -47,7 +52,12 @@ Feature: fix Shell
       foo
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      2 Shell
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       """
@@ -79,7 +89,12 @@ Feature: fix Shell
       if [ "$1" = "a" ]
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       one.sh:2:1: `if <cond>` must be followed by `then`
@@ -98,7 +113,12 @@ Feature: fix Shell
       echo $1
       """
     When executing "trident fix --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Shell
+      running 2 tasks
+      """
+    And it prints the lines
       """
       fix Shell (shfmt)
       """

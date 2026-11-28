@@ -28,7 +28,8 @@ Feature: "trident init:githook" installs the Git pre-commit hook
 
   Scenario: not a Git repository
     When executing "trident init:githook"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       not a git repository (no .git directory)
       """
@@ -41,7 +42,8 @@ Feature: "trident init:githook" installs the Git pre-commit hook
       gitdir: /tmp/somewhere
       """
     When executing "trident init:githook"
-    Then it prints
+    Then it prints nothing to STDERR
+    And it prints
       """
       please run this command in the main Git worktree
       """

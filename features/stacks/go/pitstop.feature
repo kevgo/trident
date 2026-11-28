@@ -23,7 +23,12 @@ Feature: pitstop Go
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the lines
+    Then it prints to STDERR
+      """
+      1 Go
+      running 3 tasks
+      """
+    And it prints the lines
       """
       fix Go (gofumpt)
       main.go
@@ -63,7 +68,12 @@ Feature: pitstop Go
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      2 Go
+      running 3 tasks
+      """
+    And it prints the block
       """
       found packages main (main.go) and other (other.go)
       """

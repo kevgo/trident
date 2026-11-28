@@ -2,7 +2,8 @@ Feature: Displaying help
 
   Scenario: no command given
     When executing "trident"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       The all-in-one DevEx tool.
 
@@ -33,7 +34,8 @@ Feature: Displaying help
 
   Scenario: help command
     When executing "trident help"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       The all-in-one DevEx tool.
 
@@ -65,7 +67,8 @@ Feature: Displaying help
 
   Scenario: --help flag
     When executing "trident --help"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       The all-in-one DevEx tool.
 
@@ -97,7 +100,8 @@ Feature: Displaying help
 
   Scenario: -h flag
     When executing "trident -h"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       The all-in-one DevEx tool.
 
@@ -129,7 +133,8 @@ Feature: Displaying help
 
   Scenario: help for a subcommand
     When executing "trident help lint"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Find code quality issues
 
@@ -164,7 +169,8 @@ Feature: Displaying help
 
   Scenario: help for the ci command
     When executing "trident help ci"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Runs all fixes, lints, and tests on CI
 
@@ -202,7 +208,8 @@ Feature: Displaying help
 
   Scenario: help for the full command
     When executing "trident help full"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Run all lints, fixes, and tests on all files
 
@@ -232,7 +239,8 @@ Feature: Displaying help
 
   Scenario: help for the pitstop command
     When executing "trident help pitstop"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Fix and lint the current work
 
@@ -270,7 +278,8 @@ Feature: Displaying help
 
   Scenario: help for the fix command
     When executing "trident help fix"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Apply safe code quality fixes
 
@@ -305,7 +314,8 @@ Feature: Displaying help
 
   Scenario: help for the test command
     When executing "trident help test"
-    Then it prints the lines matching
+    Then it prints nothing to STDERR
+    And it prints the lines matching
       """
       Run all tests in parallel
 

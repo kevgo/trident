@@ -28,6 +28,7 @@ Feature: "trident full" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
     And it runs the Git commands
@@ -82,6 +83,7 @@ Feature: "trident full" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And the exit code is 0
     And all files are unchanged
     And it runs the Git commands
@@ -116,4 +118,8 @@ Feature: "trident full" correctly handles deleted files
     And file "untracked.md" now has content
       """
       # Untracked
+      """
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
       """
