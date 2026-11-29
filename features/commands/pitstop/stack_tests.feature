@@ -15,17 +15,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -244,7 +244,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
                 { "name": "my lint", "command": "echo running Rust lint" }
               ]
             },
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -489,7 +489,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         ],
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -527,7 +527,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }
@@ -571,7 +571,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
                 { "name": "failing", "command": "exit 3" }
               ]
             },
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -609,7 +609,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "cat marker.txt" }
             ]
           },

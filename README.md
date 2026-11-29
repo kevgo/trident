@@ -247,13 +247,13 @@ Tests that verify the code of a particular stack can be defined for that stack:
 {
   "stacks": {
     "markdown": {
-      "tests": [{ "name": "text-runner", "command": "npx text-runner" }]
+      "test": [{ "name": "text-runner", "command": "npx text-runner" }]
     },
     "rust": {
-      "tests": [{ "name": "backend", "command": "cargo test" }]
+      "test": [{ "name": "backend", "command": "cargo test" }]
     },
     "typescript": {
-      "tests": [{ "name": "frontend", "command": "npm test" }]
+      "test": [{ "name": "frontend", "command": "npm test" }]
     }
   }
 }
@@ -423,7 +423,7 @@ The linked JSON-Schema provides help for supported settings.
         ],
       },
       // These tests run when the command processes CSS files.
-      "tests": [
+      "test": [
         {
           "name": "CSS tests",
           "command": "echo running CSS tests"
