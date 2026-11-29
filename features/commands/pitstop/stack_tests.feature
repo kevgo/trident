@@ -209,7 +209,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       git diff HEAD --check
       """
 
-  Scenario: deletion-only changes run the tests of that stack and all global tools
+  Scenario: deleting the last file of a stack runs its tests and the global tools, but not its fixes and lints
     Given I change file "trident.json" to
       """
       {
