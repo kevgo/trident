@@ -42,7 +42,7 @@ Feature: "trident ci" runs stack-specific tests
       """
     And a committed file "README.md" with content
       """
-      # Readme
+      # Markdown code
       """
     And I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
@@ -89,7 +89,12 @@ Feature: "trident ci" runs stack-specific tests
 
   Scenario: --scope=branch runs only the tests of the stacks changed on the branch
     When executing "trident ci --scope=branch --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 3 tasks
+      """
+    And it prints the block
       """
       test TypeScript (frontend)
       running TypeScript tests
@@ -117,7 +122,7 @@ Feature: "trident ci" runs stack-specific tests
       git diff HEAD --color
       """
 
-  Scenario: runs the tests of a stack whose last file the branch deleted
+  Scenario: runs the tests for a stack whose last file the branch deleted
     Given I ran "git rm main.rs"
     And I ran "git commit --message=delete"
     When executing "trident ci --show=output"
