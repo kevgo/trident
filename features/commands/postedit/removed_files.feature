@@ -40,7 +40,7 @@ Feature: "trident postedit" correctly handles deleted files
   Scenario: staged deletion
     Given I delete file "removed.md"
     And I ran "git add -A"
-    When executing "trident lint --show=verbose"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
