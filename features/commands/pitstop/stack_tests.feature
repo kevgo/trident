@@ -42,7 +42,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
     And a committed file "README.md" with content
       """
-      # Readme
+      # Markdown code
       """
 
   Scenario: on main branch, no uncommitted files
@@ -80,7 +80,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       git diff HEAD --check
       """
 
-  Scenario: on main branch, has uncommitted files
+  Scenario: on main branch, with uncommitted files
     Given a file "uncommitted.rs" with content
       """
       // Rust code

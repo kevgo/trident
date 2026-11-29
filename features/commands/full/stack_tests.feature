@@ -42,9 +42,8 @@ Feature: "trident full" runs stack-specific tests
       """
     And a committed file "README.md" with content
       """
-      # Readme
+      # Markdown code
       """
-
 
   Scenario: runs the tests of all stacks even if only one stack has changes
     Given a file "uncommitted.rs" with content
