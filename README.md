@@ -241,7 +241,9 @@ not [stack-specific tests](#stack-specific-tests).
 
 ## Stack-specific tests
 
-Tests that verify the code of a particular stack can be defined for that stack:
+Tests that verify the code of a particular stack should be defined for
+that stack.
+They only run when files of that stack get changed.
 
 ```jsonc
 {
@@ -258,13 +260,6 @@ Tests that verify the code of a particular stack can be defined for that stack:
   }
 }
 ```
-
-The `ci`, `full`, `pitstop`,
-and `test` commands run the tests of a stack when the [`--scope`](#--scope) of
-that command contains files of that stack.
-This includes deleted files and the old names of renamed files.
-They run after all fixes and stack-specific lints have passed,
-together with the global lints and tests.
 
 ## Supported stacks
 
