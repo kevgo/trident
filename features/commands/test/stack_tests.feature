@@ -103,11 +103,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
   Scenario: uncommitted files of multiple stacks
     Given a file "uncommitted.md" with content
       """
-      # Uncommitted
+      # Uncommitted Markdown code
       """
     And a file "uncommitted.rs" with content
       """
-      // Rust code
+      // Uncommitted Rust code
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
