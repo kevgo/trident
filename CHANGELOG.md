@@ -3,6 +3,7 @@
 ## unreleased
 
 - deleting or renaming a file now lints all files of its stack, to catch for example imports of the old file name. Fixes still process only the changed files that still exist.
+- stack-specific tests, defined in the `tests` section of a stack, run only when the scope of the command contains files of that stack
 
 
 ## 0.1.0
@@ -52,7 +53,6 @@ New behaviors:
   - support for tests: Tricorder can now run unit tests and other custom test scripts concurrently with the lints and fixes
     - define them in the `test` section of each stack or command
     - customize them using the new `--test` flag
-    - stack-specific tests, defined in the `tests` section of a stack, run only when the scope of the command contains files of that stack
   - now versions `delete-empty-folders` through the `run-that-app` file
   - `fix-unsafe` now prints tools as `unsafe-fix <stack> (<name>)`
   - renamed the `--show=all` flag to `--show=output`
