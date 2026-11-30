@@ -48,10 +48,11 @@ New applications:
     please install Text-Runner and its plugins through `package.json` in your folder and execute it as an additional lint.
 
 New behaviors:
-  - auto-scope: `ci`, `fix`, `fix-unsafe`, `lint`, and `pitstop` now process files based on the current situation, and accept `--scope=uncommitted|branch|all` to override the file selection
+  - auto-scope: `ci`, `fix`, `fix-unsafe`, `lint`, `pitstop`, and `test` now process files based on the current situation, and accept `--scope=uncommitted|branch|all` to override the file selection
   - support for tests: Tricorder can now run unit tests and other custom test scripts concurrently with the lints and fixes
     - define them in the `test` section of each stack or command
     - customize them using the new `--test` flag
+    - stack-specific tests, defined in the `tests` section of a stack, run only when the scope of the command contains files of that stack
   - now versions `delete-empty-folders` through the `run-that-app` file
   - `fix-unsafe` now prints tools as `unsafe-fix <stack> (<name>)`
   - renamed the `--show=all` flag to `--show=output`
