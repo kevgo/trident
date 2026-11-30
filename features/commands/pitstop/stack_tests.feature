@@ -15,17 +15,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -42,7 +42,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
     And a committed file "README.md" with content
       """
-      # Readme
+      # Markdown code
       """
 
   Scenario: on main branch, no uncommitted files
@@ -80,7 +80,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       git diff HEAD --check
       """
 
-  Scenario: on main branch, has uncommitted files
+  Scenario: on main branch, with uncommitted files
     Given a file "uncommitted.rs" with content
       """
       // Rust code
@@ -209,7 +209,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       git diff HEAD --check
       """
 
-  Scenario: deletion-only changes run the tests of that stack and all global tools
+  Scenario: deleting the last file of a stack runs its tests and the global tools, but not its fixes and lints
     Given I change file "trident.json" to
       """
       {
@@ -244,7 +244,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
                 { "name": "my lint", "command": "echo running Rust lint" }
               ]
             },
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -489,7 +489,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         ],
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -527,7 +527,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }
@@ -571,7 +571,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
                 { "name": "failing", "command": "exit 3" }
               ]
             },
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -609,7 +609,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "cat marker.txt" }
             ]
           },

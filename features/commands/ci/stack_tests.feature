@@ -15,17 +15,17 @@ Feature: "trident ci" runs stack-specific tests
         },
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -194,7 +194,7 @@ Feature: "trident ci" runs stack-specific tests
         },
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }

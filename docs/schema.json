@@ -150,7 +150,7 @@
             }
           ]
         },
-        "tests": {
+        "test": {
           "description": "define functional tests for this stack",
           "type": ["array", "null"],
           "items": {
