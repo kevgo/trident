@@ -22,7 +22,16 @@ Feature: "trident postedit" skips disabled applications
       }
       """
     When executing "trident postedit --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 1 tasks
+      """
+    And it prints the block
+      """
+      lint JSON (Biome)
+      """
+    And it does not print
       """
       Taplo
       """

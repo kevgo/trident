@@ -27,6 +27,10 @@ Feature: pitstop --test runs selected tests
       """
       running 1 tasks
       """
+    And it prints the block
+      """
+      fix all (delete empty folders)
+      """
     And it does not print
       """
       running unit tests

@@ -36,7 +36,12 @@ Feature: exclude a file from being linted by a specific app only
 
   Scenario: lint ignores the file
     When executing "trident lint --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       lint TOML \(Taplo\)
       taplo(.exe)? lint other.toml

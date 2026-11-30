@@ -36,7 +36,12 @@ Feature: exclude a file from being unsafe-fixed by a specific app only
 
   Scenario: fix-unsafe ignores the file
     When executing "trident fix-unsafe --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       unsafe-fix TOML \(Taplo\)
       taplo(.exe)? format --force other.toml

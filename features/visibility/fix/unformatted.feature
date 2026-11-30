@@ -116,7 +116,8 @@ Feature: fix multiple stacks
 
   Scenario: --show=names
     When executing "trident fix --show=names"
-    Then it prints only these lines in any order
+    Then it prints nothing to STDERR
+    And it prints only these lines in any order
       """
       fix all (delete empty folders)
       fix Python (Ruff)

@@ -32,6 +32,7 @@ Feature: "trident fix" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       fix Markdown
@@ -131,6 +132,7 @@ Feature: "trident fix" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       fix Markdown
@@ -153,6 +155,7 @@ Feature: "trident fix" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       fix Markdown
