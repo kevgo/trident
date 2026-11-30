@@ -26,15 +26,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
     And a committed file "main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And a committed file "main.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript code on main branch
       """
     And a committed file "README.md" with content
       """
-      # Markdown code
+      # committed Markdown code on main branch
       """
 
   Scenario: on main branch, no uncommitted files
@@ -73,7 +73,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
   Scenario: on main branch, has uncommitted files
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -103,11 +103,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
   Scenario: uncommitted files of multiple stacks
     Given a file "uncommitted.md" with content
       """
-      # Uncommitted Markdown code
+      # uncommitted Markdown change on main branch
       """
     And a file "uncommitted.rs" with content
       """
-      // Uncommitted Rust code
+      // uncommitted Rust change on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -138,7 +138,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
   Scenario: uncommitted files of a stack without tests
     Given a file "uncommitted.py" with content
       """
-      # Python code
+      # uncommitted Python change on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -191,7 +191,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -227,11 +227,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     And a file "uncommitted.md" with content
       """
-      # Uncommitted
+      # uncommitted Markdown change on feature branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -261,7 +261,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
   Scenario: --scope=all overrides the inferred scope
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     When executing "trident test --scope=all --show=output"
     Then it prints to STDERR
@@ -299,11 +299,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     And a file "uncommitted.md" with content
       """
-      # Uncommitted
+      # uncommitted Markdown change on feature branch
       """
     When executing "trident test --scope=branch --show=output"
     Then it prints to STDERR
@@ -393,7 +393,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git rm main.rs"
     And a file "uncommitted.md" with content
       """
-      # Uncommitted
+      # uncommitted Markdown change on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -421,7 +421,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     And I ran "git rm main.rs"
     When executing "trident test --show=output"
@@ -473,7 +473,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
     And I ran "git commit --message=delete"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -506,11 +506,11 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     And a committed file "temp.rs" with content
       """
-      // Rust code
+      // committed Rust change on feature branch
       """
     And I ran "git rm temp.rs"
     And I ran "git commit --message=delete"
