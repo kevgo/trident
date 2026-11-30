@@ -74,26 +74,14 @@ fn not_ignored<'a>(
 #[cfg(test)]
 mod tests {
     use super::StacksToTest;
+    use crate::domain::ChangeType::{Changed, Removed};
     use crate::domain::{
-        ChangeType, File, FileChanges, FilesInScope, FilesInWorkspace, Ignores, StackType,
+        FileChange, FileChanges, FilesInScope, FilesInWorkspace, Ignores, StackType,
     };
     use big_s::S;
     use std::fs;
     use std::path::Path;
     use tempfile::TempDir;
-
-    /// the changes consisting of the given changed and removed files
-    fn changes(changed: &[&str], removed: &[&str]) -> FileChanges {
-        changed
-            .iter()
-            .map(|file| (File::from(*file), ChangeType::Changed))
-            .chain(
-                removed
-                    .iter()
-                    .map(|file| (File::from(*file), ChangeType::Removed)),
-            )
-            .collect()
-    }
 
     fn stack_types(stacks: &StacksToTest) -> Vec<StackType> {
         stacks.stack_types().collect()
@@ -101,7 +89,20 @@ mod tests {
 
     #[test]
     fn stacks_of_changed_files() {
-        let scope = FilesInScope::Changes(changes(&["one.md", "two.md", "main.rs"], &[]));
+        let scope = FilesInScope::Changes(FileChanges(vec![
+            FileChange {
+                file: "main.rs".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "one.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "two.md".into(),
+                change: Changed,
+            },
+        ]));
         let have = StacksToTest::from_files(&scope, &Ignores::empty());
         pretty::assert_eq!(
             stack_types(&have),
@@ -111,7 +112,16 @@ mod tests {
 
     #[test]
     fn stacks_of_removed_files() {
-        let scope = FilesInScope::Changes(changes(&["changed.md"], &["removed.rs"]));
+        let scope = FilesInScope::Changes(FileChanges(vec![
+            FileChange {
+                file: "changed.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "removed.rs".into(),
+                change: Removed,
+            },
+        ]));
         let have = StacksToTest::from_files(&scope, &Ignores::empty());
         pretty::assert_eq!(
             stack_types(&have),
@@ -121,7 +131,16 @@ mod tests {
 
     #[test]
     fn skips_ignored_files() {
-        let scope = FilesInScope::Changes(changes(&["vendor/changed.md"], &["vendor/removed.rs"]));
+        let scope = FilesInScope::Changes(FileChanges(vec![
+            FileChange {
+                file: "vendor/changed.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "vendor/removed.rs".into(),
+                change: Removed,
+            },
+        ]));
         let ignores = Ignores::new(&[S("vendor/")], Path::new("./")).unwrap();
         let have = StacksToTest::from_files(&scope, &ignores);
         pretty::assert_eq!(stack_types(&have), vec![]);
@@ -139,11 +158,26 @@ mod tests {
     #[test]
     fn add_removed_adds_only_the_stacks_of_removed_files() {
         let mut stacks: StacksToTest = [StackType::Markdown].into_iter().collect();
+        let changes = FileChanges(vec![
+            FileChange {
+                file: "changed.py".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "ignored.ts".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "removed.md".into(),
+                change: Removed,
+            },
+            FileChange {
+                file: "removed.rs".into(),
+                change: Removed,
+            },
+        ]);
         let ignores = Ignores::new(&[S("ignored.ts")], Path::new("./")).unwrap();
-        stacks.add_removed(
-            &changes(&["changed.py"], &["removed.rs", "removed.md", "ignored.ts"]),
-            &ignores,
-        );
+        stacks.add_removed(&changes, &ignores);
         pretty::assert_eq!(
             stack_types(&stacks),
             vec![StackType::Markdown, StackType::Rust]
