@@ -111,6 +111,11 @@ Feature: stack-specific fixes
       1 JSON
       running 2 tasks
       """
+    And it prints the block
+      """
+      fix all (delete empty folders)
+      fix JSON (Biome)
+      """
     And it does not print any of these lines
       """
       fix Python (Ruff)
@@ -141,6 +146,11 @@ Feature: stack-specific fixes
       """
       1 JSON
       running 2 tasks
+      """
+    And it prints the block
+      """
+      fix all (delete empty folders)
+      fix JSON (Biome)
       """
     And it does not print any of these lines
       """

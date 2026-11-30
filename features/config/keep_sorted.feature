@@ -26,7 +26,17 @@ Feature: keep-sorted support
 
   Scenario: keep-sorted is disabled by default
     When executing "trident fix --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      2 TOML
+      running 2 tasks
+      """
+    And it prints the block
+      """
+      fix all (delete empty folders)
+      fix TOML (Taplo)
+      """
+    And it does not print
       """
       keep-sorted
       """

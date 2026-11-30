@@ -69,7 +69,17 @@ Feature: stack-scoped custom fixes
       """
     And I ran "git add one.md"
     When executing "trident precommit --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      1 Markdown
+      running 2 tasks
+      """
+    And it prints the block
+      """
+      fix all (delete empty folders)
+      fix Markdown (rumdl)
+      """
+    And it does not print
       """
       my python fix
       """

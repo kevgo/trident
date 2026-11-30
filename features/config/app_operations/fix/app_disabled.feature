@@ -37,7 +37,12 @@ Feature: disable an application's fix operation
 
   Scenario: fix skips the application
     When executing "trident fix --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Markdown
+      running 3 tasks
+      """
+    And it prints the block
       """
       fix Markdown (rumdl)
       """

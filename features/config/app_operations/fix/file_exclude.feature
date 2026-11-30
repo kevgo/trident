@@ -36,7 +36,12 @@ Feature: exclude a file from being fixed by a specific app only
 
   Scenario: fix ignores the file
     When executing "trident fix --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 3 tasks
+      """
+    And it prints the lines matching
       """
       fix TOML \(Taplo\)
       taplo(.exe)? format other.toml
