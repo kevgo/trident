@@ -210,7 +210,7 @@ impl Config {
         for stack_type in stacks.stack_types() {
             if let Some(tests) = self
                 .stack_config(stack_type)
-                .and_then(|stack_config| stack_config.tests.as_ref())
+                .and_then(|stack_config| stack_config.test.as_ref())
             {
                 result.extend(to_sequences(tests, Operation::Test, Some(stack_type)));
             }
@@ -223,7 +223,7 @@ impl Config {
         self.stacks.as_ref().is_some_and(|stacks| {
             stacks.values().any(|stack_config| {
                 stack_config
-                    .tests
+                    .test
                     .as_ref()
                     .is_some_and(|tests| !tests.is_empty())
             })
@@ -343,7 +343,7 @@ pub struct StackConfig {
     pub fix: Option<StackFixes>,
 
     /// define functional tests for this stack
-    pub tests: Option<Vec<ToolDefinition>>,
+    pub test: Option<Vec<ToolDefinition>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq)]
@@ -773,7 +773,7 @@ mod tests {
                             replace: None,
                         }),
                         fix: None,
-                        tests: None,
+                        test: None,
                     },
                 )),
                 global_tests: None,
@@ -813,7 +813,7 @@ mod tests {
                             add: None,
                         }),
                         fix: None,
-                        tests: None,
+                        test: None,
                     },
                 )),
                 global_tests: None,
@@ -853,7 +853,7 @@ mod tests {
                             replace: None,
                         }),
                         fix: None,
-                        tests: None,
+                        test: None,
                     },
                 )),
                 global_tests: None,
@@ -916,7 +916,7 @@ mod tests {
                                 command: S("echo final CSS fix"),
                             }]),
                         }),
-                        tests: Some(vec![ToolDefinition {
+                        test: Some(vec![ToolDefinition {
                             name: Some(S("CSS tests")),
                             command: S("echo css-tests"),
                         }]),
@@ -1952,7 +1952,7 @@ mod tests {
         /// config with a global test and tests for the Rust and Markdown stacks
         fn config() -> Config {
             let stack_config = |name: &str| StackConfig {
-                tests: Some(vec![tool(name)]),
+                test: Some(vec![tool(name)]),
                 ..Default::default()
             };
             Config {
