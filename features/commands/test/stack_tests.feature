@@ -416,7 +416,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
       git status --porcelain=v1 -z --no-renames --untracked-files=all
       """
 
-  Scenario: uncommitted deletion takes priority over the changes on the branch
+  Scenario: uncommitted deletion takes priority over the committed changes on the branch
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
