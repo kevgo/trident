@@ -89,14 +89,16 @@
             "command": "make export-json-schema"
           }
         ]
-      }
+      },
+      "test": [
+        {
+          "name": "unit",
+          "command": "make unit"
+        }
+      ]
     }
   },
   "tests": [
-    {
-      "name": "unit",
-      "command": "make unit"
-    },
     {
       "name": "E2E",
       "command": "make cuke"
@@ -104,13 +106,10 @@
   ],
   "commands": {
     "ci": {
-      "test": ["unit", "E2E"]
-    },
-    "pitstop": {
-      "test": ["unit"]
+      "test": ["E2E"]
     },
     "full": {
-      "test": ["unit", "E2E"]
+      "test": ["E2E"]
     }
   }
 }
