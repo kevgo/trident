@@ -1,9 +1,9 @@
 use crate::cli::input::{RunArgs, RunArgsWithTestAndScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::commands::lint::Lints;
-use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope};
-use crate::config::{Config, DefaultTests, to_sequences};
-use crate::domain::{FilesToFix, FilesToLint, Fixes, Operation, Result, StackType};
+use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope, load_stacks_to_test};
+use crate::config::{Config, DefaultTests};
+use crate::domain::{FilesToFix, FilesToLint, Fixes, Result, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -16,23 +16,21 @@ pub fn pitstop(
     let config = Config::load()?;
     let ignores = config.ignores()?;
     let repo = Repo::load();
-    let files_in_scope = load_files_in_scope(LoadFilesInScopeArgs {
+    let scope_args = LoadFilesInScopeArgs {
         scope_flag: scope,
         default_scope: None,
         repo: repo.as_ref(),
         ignores: &ignores,
-    });
+    };
+    let files_in_scope = load_files_in_scope(scope_args);
     let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
     let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
-    let tests = to_sequences(
-        config.tests_for(
-            &test,
-            |commands| commands.pitstop.as_ref(),
-            DefaultTests::None,
-        )?,
-        Operation::Test,
-        None,
-    );
+    let tests = config.test_sequences(
+        &test,
+        |commands| commands.pitstop.as_ref(),
+        DefaultTests::None,
+        || load_stacks_to_test(scope_args, &files_in_scope),
+    )?;
     run_tasks(RunTasksArgs {
         run: &run,
         config: &config,
@@ -51,11 +49,14 @@ pub(crate) struct RunTasksArgs<'a> {
     pub(crate) files_to_lint: &'a FilesToLint,
     pub(crate) repo: Option<&'a Repo>,
 
-    /// tests to run together with the global lints
+    /// global and stack-specific tests to run together with the global lints
     pub(crate) tests: Vec<NonEmpty<ToolCall>>,
 }
 
 /// runs global fixes, then stack-specific fixes and lints, then global lints and tests
+///
+/// The tests run after all fixes and stack-specific lints have passed,
+/// because they can read files of any stack.
 pub(crate) fn run_tasks(
     RunTasksArgs {
         run,

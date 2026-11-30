@@ -1,4 +1,4 @@
-use crate::domain::{Ignores, Operation, Result, StackType, Tool, UserError};
+use crate::domain::{Ignores, Operation, Result, StackType, StacksToTest, Tool, UserError};
 use crate::subshell::ToolCall;
 use ahash::AHashMap;
 use itertools::Itertools;
@@ -44,7 +44,7 @@ pub struct Config {
     #[schemars(rename = "global-lints")]
     pub global_lints: Option<Vec<ToolDefinition>>,
 
-    /// define the functional tests
+    /// define global functional tests
     pub tests: Option<Vec<ToolDefinition>>,
 
     // stack-specific configuration
@@ -201,6 +201,52 @@ impl Config {
             Some(names) => self.select_tests(names),
         }
     }
+
+    /// provides the tests defined for the given stacks
+    fn stack_tests(&self, stacks: &StacksToTest) -> Vec<NonEmpty<ToolCall>> {
+        let mut result = Vec::new();
+        for stack_type in stacks.stack_types() {
+            if let Some(tests) = self
+                .stack_config(stack_type)
+                .and_then(|stack_config| stack_config.test.as_ref())
+            {
+                result.extend(to_sequences(tests, Operation::Test, Some(stack_type)));
+            }
+        }
+        result
+    }
+
+    /// indicates whether any stack defines tests
+    fn has_stack_tests(&self) -> bool {
+        self.stacks.as_ref().is_some_and(|stacks| {
+            stacks.values().any(|stack_config| {
+                stack_config
+                    .test
+                    .as_ref()
+                    .is_some_and(|tests| !tests.is_empty())
+            })
+        })
+    }
+
+    /// determines everything a command tests: the global tests according to [`Self::tests_for`]
+    /// and the tests of the stacks that `stacks_to_test` provides
+    ///
+    /// The `--test` CLI flag selects exactly the named global tests, so no stack tests run with it.
+    /// Calls `stacks_to_test` only if stack tests can run, since determining the stacks can require Git.
+    pub(crate) fn test_sequences(
+        &self,
+        cli: &[String],
+        command: impl FnOnce(&CommandsSection) -> Option<&CommandConfig>,
+        default: DefaultTests,
+        stacks_to_test: impl FnOnce() -> StacksToTest,
+    ) -> Result<Vec<NonEmpty<ToolCall>>> {
+        let global_tests = self.tests_for(cli, command, default)?;
+        let mut result = to_sequences(global_tests, Operation::Test, None);
+        if cli.is_empty() && self.has_stack_tests() {
+            result.extend(self.stack_tests(&stacks_to_test()));
+        }
+        Ok(result)
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq)]
@@ -274,7 +320,7 @@ pub struct CommandConfig {
 }
 
 /// provides the configured tests with the given names as parallel sequences
-pub(crate) fn to_sequences<'a>(
+fn to_sequences<'a>(
     tools: impl IntoIterator<Item = &'a ToolDefinition>,
     operation: Operation,
     stack: Option<StackType>,
@@ -293,6 +339,9 @@ pub struct StackConfig {
 
     /// customize the fixes for this stack
     pub fix: Option<StackFixes>,
+
+    /// define functional tests for this stack
+    pub test: Option<Vec<ToolDefinition>>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq)]
@@ -722,6 +771,7 @@ mod tests {
                             replace: None,
                         }),
                         fix: None,
+                        test: None,
                     },
                 )),
                 tests: None,
@@ -761,6 +811,7 @@ mod tests {
                             add: None,
                         }),
                         fix: None,
+                        test: None,
                     },
                 )),
                 tests: None,
@@ -800,6 +851,7 @@ mod tests {
                             replace: None,
                         }),
                         fix: None,
+                        test: None,
                     },
                 )),
                 tests: None,
@@ -809,7 +861,7 @@ mod tests {
         }
 
         #[test]
-        fn stack_lints_and_fixes() {
+        fn stack_tools() {
             let give = r#"
 {
   "stacks": {
@@ -822,7 +874,8 @@ mod tests {
         "before": [{ "name": "initial CSS fix", "command": "echo initial CSS fix" }],
         "replace": [{ "name": "The one and only CSS fix", "command": "echo The one and only CSS fix" }],
         "after": [{ "name": "final CSS fix", "command": "echo final CSS fix" }]
-      }
+      },
+      "test": [{ "name": "CSS tests", "command": "echo css-tests" }]
     }
   }
 }
@@ -861,6 +914,10 @@ mod tests {
                                 command: S("echo final CSS fix"),
                             }]),
                         }),
+                        test: Some(vec![ToolDefinition {
+                            name: Some(S("CSS tests")),
+                            command: S("echo css-tests"),
+                        }]),
                     },
                 )),
                 tests: None,
@@ -1874,6 +1931,140 @@ mod tests {
                     .unwrap(),
             );
             assert_eq!(have, Vec::<ToolDefinition>::new());
+        }
+    }
+
+    mod test_sequences {
+        use crate::config::{Config, DefaultTests, StackConfig, ToolDefinition};
+        use crate::domain::{Operation, StackType, StacksToTest};
+        use ahash::AHashMap;
+        use big_s::S;
+
+        fn tool(name: &str) -> ToolDefinition {
+            ToolDefinition {
+                name: Some(name.to_string()),
+                command: format!("echo {name}"),
+            }
+        }
+
+        /// config with a global test and tests for the Rust and Markdown stacks
+        fn config() -> Config {
+            let stack_config = |name: &str| StackConfig {
+                test: Some(vec![tool(name)]),
+                ..Default::default()
+            };
+            Config {
+                tests: Some(vec![tool("global")]),
+                stacks: Some(AHashMap::from([
+                    (StackType::Rust, stack_config("rust")),
+                    (StackType::Markdown, stack_config("markdown")),
+                ])),
+                ..Default::default()
+            }
+        }
+
+        fn rust_stack() -> StacksToTest {
+            [StackType::Rust].into_iter().collect()
+        }
+
+        fn run(
+            config: &Config,
+            cli: &[String],
+            default: DefaultTests,
+            stacks: &StacksToTest,
+        ) -> Vec<(Operation, Option<StackType>, String)> {
+            config
+                .test_sequences(
+                    cli,
+                    |commands| commands.test.as_ref(),
+                    default,
+                    || stacks.stack_types().collect(),
+                )
+                .unwrap()
+                .into_iter()
+                .map(|sequence| {
+                    let call = sequence.head;
+                    (call.operation, call.stack, call.name)
+                })
+                .collect()
+        }
+
+        #[test]
+        fn global_tests_and_tests_of_detected_stacks() {
+            let have = run(&config(), &[], DefaultTests::All, &rust_stack());
+            let want = vec![
+                (Operation::Test, None, S("global")),
+                (Operation::Test, Some(StackType::Rust), S("rust")),
+            ];
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn multiple_detected_stacks() {
+            let stacks: StacksToTest = [StackType::Markdown, StackType::Rust].into_iter().collect();
+            let have = run(&config(), &[], DefaultTests::None, &stacks);
+            let want = vec![
+                (Operation::Test, Some(StackType::Markdown), S("markdown")),
+                (Operation::Test, Some(StackType::Rust), S("rust")),
+            ];
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn default_none_still_runs_stack_tests() {
+            let have = run(&config(), &[], DefaultTests::None, &rust_stack());
+            let want = vec![(Operation::Test, Some(StackType::Rust), S("rust"))];
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn no_detected_stacks() {
+            let have = run(&config(), &[], DefaultTests::None, &StacksToTest::default());
+            pretty::assert_eq!(have, vec![]);
+        }
+
+        #[test]
+        fn cli_flag_selects_only_named_global_tests() {
+            let have = run(&config(), &[S("global")], DefaultTests::All, &rust_stack());
+            let want = vec![(Operation::Test, None, S("global"))];
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn does_not_load_stacks_if_no_stack_defines_tests() {
+            let config = Config {
+                tests: Some(vec![tool("global")]),
+                ..Default::default()
+            };
+            let have = config
+                .test_sequences(
+                    &[],
+                    |commands| commands.test.as_ref(),
+                    DefaultTests::All,
+                    || panic!("loaded the stacks to test"),
+                )
+                .unwrap();
+            pretty::assert_eq!(have.len(), 1);
+        }
+
+        #[test]
+        fn does_not_load_stacks_with_cli_flag() {
+            let have = config()
+                .test_sequences(
+                    &[S("global")],
+                    |commands| commands.test.as_ref(),
+                    DefaultTests::All,
+                    || panic!("loaded the stacks to test"),
+                )
+                .unwrap();
+            pretty::assert_eq!(have.len(), 1);
+        }
+
+        #[test]
+        fn detected_stack_without_tests() {
+            let config = Config::default();
+            let have = run(&config, &[], DefaultTests::All, &rust_stack());
+            pretty::assert_eq!(have, vec![]);
         }
     }
 
