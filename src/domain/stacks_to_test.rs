@@ -151,7 +151,6 @@ mod tests {
 
     #[test]
     fn add_removed_adds_only_the_stacks_of_removed_files() {
-        let mut have: StacksToTest = [StackType::Markdown].into_iter().collect();
         let changes = FileChanges(vec![
             FileChange {
                 file: "changed.py".into(),
@@ -171,6 +170,7 @@ mod tests {
             },
         ]);
         let ignores = Ignores::new(&[S("ignored.ts")], Path::new("./")).unwrap();
+        let mut have: StacksToTest = [StackType::Markdown].into_iter().collect();
         have.add_removed(&changes, &ignores);
         let want = StacksToTest(vec![StackType::Markdown, StackType::Rust]);
         pretty::assert_eq!(have, want);
