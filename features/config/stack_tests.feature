@@ -6,17 +6,17 @@ Feature: stack-specific tests
       {
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -65,17 +65,17 @@ Feature: stack-specific tests
         ],
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -113,7 +113,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "one", "command": "echo first Rust test" },
               { "command": "echo unnamed Rust test" }
             ]
@@ -152,7 +152,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }
@@ -188,17 +188,17 @@ Feature: stack-specific tests
         ],
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -235,17 +235,17 @@ Feature: stack-specific tests
         ],
         "stacks": {
           "markdown": {
-            "tests": [
+            "test": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "tests": [
+            "test": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -276,7 +276,7 @@ Feature: stack-specific tests
         ],
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -324,7 +324,7 @@ Feature: stack-specific tests
         "ignore-files": ["vendor/"],
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -359,7 +359,7 @@ Feature: stack-specific tests
         "ignore-files": ["vendor/"],
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
