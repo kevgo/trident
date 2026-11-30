@@ -34,15 +34,15 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
     And a committed file "main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And a committed file "main.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript code on main branch
       """
     And a committed file "README.md" with content
       """
-      # Markdown code
+      # committed Markdown code on main branch
       """
 
   Scenario: on main branch, no uncommitted files
@@ -83,7 +83,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: on main branch, with uncommitted files
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     When executing "trident pitstop --show=output"
     Then it prints the block
@@ -111,7 +111,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     When executing "trident pitstop --show=output"
     Then it prints the block
@@ -313,7 +313,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     Given I ran "git rm main.rs"
     And a file "uncommitted.ts" with content
       """
-      // TypeScript code
+      // uncommitted TypeScript change on main branch
       """
     When executing "trident pitstop --show=output"
     Then it prints the block
@@ -407,7 +407,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     And I ran "git commit --message=delete"
     And a committed file "branch.ts" with content
       """
-      // TypeScript code
+      // committed TypeScript change on feature branch
       """
     When executing "trident pitstop --show=output"
     Then it prints the block
@@ -440,7 +440,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: --scope=all runs the tests of all stacks
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     When executing "trident pitstop --scope=all --show=output"
     Then it prints to STDERR
@@ -476,7 +476,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: --test selects only the named global tests
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     And I change file "trident.json" to
       """
@@ -517,7 +517,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: failing stack test
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     And I change file "trident.json" to
       """
@@ -556,7 +556,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: stack tests do not run when a lint fails
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     And I change file "trident.json" to
       """
@@ -594,7 +594,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
   Scenario: stack tests run after the fixes of all stacks
     Given a file "uncommitted.rs" with content
       """
-      // Rust code
+      // uncommitted Rust change on main branch
       """
     And a file "uncommitted.toml" with content
       """

@@ -84,3 +84,33 @@ Feature: custom lints
       """
       git rev-parse --is-inside-work-tree
       """
+
+  Scenario: deleting an ignored file runs the global tools like any other ignored change
+    Given a Git repository
+    And a committed file "trident.json" with content
+      """
+      {
+        "ignore-files": ["vendor/"]
+      }
+      """
+    And a committed file "vendor/main.rs" with content
+      """
+      // committed Rust code in ignored file on main branch
+      """
+    And I ran "git rm vendor/main.rs"
+    When executing "trident pitstop --show=output"
+    Then it prints to STDERR
+      """
+      running 2 tasks
+      """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
+      """
+    And the exit code is 0
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git diff HEAD --check
+      """

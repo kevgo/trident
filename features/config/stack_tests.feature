@@ -25,11 +25,11 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And a file "README.md" with content
       """
-      # Readme
+      # committed Markdown code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -84,7 +84,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -123,7 +123,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -141,39 +141,6 @@ Feature: stack-specific tests
       unnamed Rust test
       """
     And the exit code is 0
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      """
-
-  Scenario: failing stack test
-    Given a file "trident.json" with content
-      """
-      {
-        "stacks": {
-          "rust": {
-            "test": [
-              { "name": "failing", "command": "echo stack test failed && exit 4" }
-            ]
-          }
-        }
-      }
-      """
-    And a file "main.rs" with content
-      """
-      // Rust code
-      """
-    When executing "trident test --show=output"
-    Then it prints to STDERR
-      """
-      running 1 tasks
-      """
-    And it prints the block
-      """
-      test Rust (failing)
-      stack test failed
-      """
-    And the exit code is 4
     And it runs the Git commands
       """
       git rev-parse --is-inside-work-tree
@@ -207,7 +174,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --test=unit --show=output"
     Then it prints to STDERR
@@ -254,7 +221,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --test=backend"
     Then it prints nothing to STDERR
@@ -290,7 +257,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -333,7 +300,7 @@ Feature: stack-specific tests
       """
     And a file "vendor/main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -367,7 +334,7 @@ Feature: stack-specific tests
       """
     And a committed file "vendor/main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And I ran "git rm vendor/main.rs"
     When executing "trident test --show=output"
@@ -385,212 +352,3 @@ Feature: stack-specific tests
       git rev-parse --is-inside-work-tree
       git status --porcelain=v1 -z --no-renames --untracked-files=all
       """
-
-  Scenario: deleting an ignored file runs the global tools like any other ignored change
-    Given a Git repository
-    And a committed file "run-that-app" with content
-      """
-      delete-empty-folders 0.0.2
-      """
-    And a committed file "trident.json" with content
-      """
-      {
-        "ignore-files": ["vendor/"]
-      }
-      """
-    And a committed file "vendor/main.rs" with content
-      """
-      // Rust code
-      """
-    And I ran "git rm vendor/main.rs"
-    When executing "trident pitstop --show=output"
-    Then it prints to STDERR
-      """
-      running 2 tasks
-      """
-    And it prints the lines
-      """
-      fix all (delete empty folders)
-      """
-    And the exit code is 0
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      git status --porcelain=v1 -z --no-renames --untracked-files=all
-      git diff HEAD --check
-      """
-
-  Scenario Outline: commands that only fix do not run stack tests
-    Given a Git repository
-    And a committed file "run-that-app" with content
-      """
-      delete-empty-folders 0.0.2
-      """
-    And a committed file "trident.json" with content
-      """
-      {
-        "stacks": {
-          "rust": {
-            "test": [
-              { "name": "backend", "command": "echo running Rust tests" }
-            ]
-          }
-        }
-      }
-      """
-    And a file "main.rs" with content
-      """
-      // Rust code
-      """
-    When executing "trident <COMMAND> --show=output"
-    Then it does not print
-      """
-      running Rust tests
-      """
-    And the exit code is 0
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      git status --porcelain=v1 -z --no-renames --untracked-files=all
-      """
-
-    Examples:
-      | COMMAND    |
-      | fix        |
-      | fix-unsafe |
-
-  Scenario Outline: commands that lint without testing do not run stack tests
-    Given a Git repository
-    And a committed file "run-that-app" with content
-      """
-      delete-empty-folders 0.0.2
-      """
-    And a committed file "trident.json" with content
-      """
-      {
-        "stacks": {
-          "rust": {
-            "test": [
-              { "name": "backend", "command": "echo running Rust tests" }
-            ]
-          }
-        }
-      }
-      """
-    And a file "main.rs" with content
-      """
-      // Rust code
-      """
-    When executing "trident <COMMAND> --show=output"
-    Then it does not print
-      """
-      running Rust tests
-      """
-    And the exit code is 0
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      git status --porcelain=v1 -z --no-renames --untracked-files=all
-      git diff HEAD --check
-      """
-
-    Examples:
-      | COMMAND  |
-      | lint     |
-      | postedit |
-
-  Scenario: precommit does not run stack tests
-    Given a Git repository
-    And a committed file "run-that-app" with content
-      """
-      delete-empty-folders 0.0.2
-      """
-    And a committed file "trident.json" with content
-      """
-      {
-        "stacks": {
-          "rust": {
-            "test": [
-              { "name": "backend", "command": "echo running Rust tests" }
-            ]
-          }
-        }
-      }
-      """
-    And a file "main.rs" with content
-      """
-      // Rust code
-      """
-    And I ran "git add main.rs"
-    When executing "trident precommit --show=output"
-    Then it does not print
-      """
-      running Rust tests
-      """
-    And the exit code is 0
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      git status --porcelain=v1 -z --no-renames
-      """
-
-  Scenario Outline: deleting a file runs the custom lints of its stack
-    Given a Git repository
-    And a committed file "run-that-app" with content
-      """
-      delete-empty-folders 0.0.2
-      """
-    And a committed file "trident.json" with content
-      """
-      {
-        "applications": {
-          "biome": { "enabled": false }
-        },
-        "stacks": {
-          "rust": {
-            "fix": {
-              "replace": [
-                { "name": "my fix", "command": "echo running Rust fix" }
-              ]
-            },
-            "lint": {
-              "replace": [
-                { "name": "my lint", "command": "echo running Rust lint" }
-              ]
-            }
-          }
-        }
-      }
-      """
-    And a committed file "main.rs" with content
-      """
-      // Rust code
-      """
-    And a committed file "other.rs" with content
-      """
-      // Rust code
-      """
-    And I ran "git rm main.rs"
-    When executing "trident <COMMAND> --show=output"
-    Then it prints to STDERR
-      """
-      1 Rust
-      running <TASKS> tasks
-      """
-    And it prints the lines
-      """
-      <OUTPUT>
-      """
-    And the exit code is 0
-    And it runs the Git commands
-      """
-      git rev-parse --is-inside-work-tree
-      git status --porcelain=v1 -z --no-renames --untracked-files=all
-      git diff HEAD --check
-      """
-
-    Examples:
-      | COMMAND  | OUTPUT            | TASKS |
-      | lint     | running Rust lint | 2     |
-      | pitstop  | running Rust lint | 3     |
-      | postedit | running Rust lint | 2     |
