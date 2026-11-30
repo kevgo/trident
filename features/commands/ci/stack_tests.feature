@@ -199,7 +199,7 @@ Feature: "trident ci" runs stack-specific tests
         },
         "stacks": {
           "rust": {
-            "tests": [
+            "test": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }
