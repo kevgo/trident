@@ -155,7 +155,12 @@ Feature: "trident ci" runs stack-specific tests
     Given I ran "git rm main.rs"
     And I ran "git commit --message=delete"
     When executing "trident ci --scope=branch --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests

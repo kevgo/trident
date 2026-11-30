@@ -340,6 +340,7 @@ Feature: stack-specific tests
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       running Rust tests
@@ -375,6 +376,7 @@ Feature: stack-specific tests
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       running Rust tests
@@ -443,7 +445,15 @@ Feature: stack-specific tests
       // Rust code
       """
     When executing "trident <COMMAND> --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      <STDERR>
+      """
+    And it prints
+      """
+      <STDOUT>
+      """
+    And it does not print
       """
       running Rust tests
       """
@@ -455,9 +465,9 @@ Feature: stack-specific tests
       """
 
     Examples:
-      | COMMAND    |
-      | fix        |
-      | fix-unsafe |
+      | COMMAND    | STDOUT                         | STDERR          |
+      | fix        | fix all (delete empty folders) | running 1 tasks |
+      | fix-unsafe |                                | running 0 tasks |
 
   Scenario Outline: commands that lint without testing do not run stack tests
     Given a Git repository
@@ -482,7 +492,15 @@ Feature: stack-specific tests
       // Rust code
       """
     When executing "trident <COMMAND> --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints
+      """
+      lint all (git diff HEAD --check)
+      """
+    And it does not print
       """
       running Rust tests
       """
@@ -523,7 +541,15 @@ Feature: stack-specific tests
       """
     And I ran "git add main.rs"
     When executing "trident precommit --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints
+      """
+      fix all (delete empty folders)
+      """
+    And it does not print
       """
       running Rust tests
       """
