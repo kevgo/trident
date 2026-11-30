@@ -350,9 +350,8 @@ Feature: "trident test" runs the tests of the stacks that have changes
       git status --porcelain=v1 -z --no-renames --untracked-files=all
       """
 
-  @unix
   Scenario: unstaged deletion
-    Given I ran "rm main.rs"
+    Given I delete file "main.rs"
     When executing "trident test --show=output"
     Then it prints to STDERR
       """
