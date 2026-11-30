@@ -34,7 +34,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
     And a committed file "README.md" with content
       """
-      # Readme
+      # Markdown code
       """
 
   Scenario: on main branch, no uncommitted files
