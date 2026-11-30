@@ -98,7 +98,7 @@
       ]
     }
   },
-  "tests": [
+  "global-tests": [
     {
       "name": "E2E",
       "command": "make cuke"
