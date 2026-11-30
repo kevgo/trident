@@ -236,8 +236,8 @@ You can also configure them to always run certain global tests:
 }
 ```
 
-The `--test` flag selects exactly the named global tests.
-[Stack-specific tests](#stack-specific-tests) don't run when you provide it.
+The `--test` flag selects only global tests,
+not [stack-specific tests](#stack-specific-tests).
 
 ## Stack-specific tests
 
