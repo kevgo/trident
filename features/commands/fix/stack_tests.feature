@@ -23,7 +23,15 @@ Feature: how the "fix" command handles stack tests
       // uncommitted Rust code on main branch
       """
     When executing "trident fix --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints
+      """
+      fix all (delete empty folders)
+      """
+    And it does not print
       """
       running Rust tests
       """
