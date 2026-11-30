@@ -125,8 +125,6 @@ fn assert_executable(metadata: &std::fs::Metadata, filename: &str) {
 
 #[then("it does not print")]
 fn it_does_not_print(world: &mut TridentWorld, step: &Step) {
-    world.stdout_verified = true;
-    world.stderr_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no output");
     let stdout = str::from_utf8(&output.stdout).expect("non-UTF-8 output");
@@ -143,7 +141,6 @@ fn it_does_not_print(world: &mut TridentWorld, step: &Step) {
 
 #[then("it does not print any of these lines")]
 fn it_does_not_print_the_lines(world: &mut TridentWorld, step: &Step) {
-    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stdout = str::from_utf8(&output.stdout).expect("non-UTF-8 output");
@@ -154,7 +151,6 @@ fn it_does_not_print_the_lines(world: &mut TridentWorld, step: &Step) {
 
 #[then("it does not print a block matching")]
 fn it_does_not_print_a_block_matching(world: &mut TridentWorld, step: &Step) {
-    world.stdout_verified = true;
     let want = step.docstring.as_ref().unwrap().trim();
     let output = world.output.as_ref().expect("no command run");
     let stripped = strip_ansi_escapes::strip(&output.stdout);

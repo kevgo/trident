@@ -41,6 +41,7 @@ Feature: "trident fix-unsafe" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       unsafe-fix Python
@@ -102,6 +103,7 @@ Feature: "trident fix-unsafe" correctly handles deleted files
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       unsafe-fix Python

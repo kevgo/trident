@@ -111,6 +111,10 @@ Feature: stack-specific lints
       1 JSON
       running 1 tasks
       """
+    And it prints the block
+      """
+      lint JSON (Biome)
+      """
     And it does not print any of these lines
       """
       lint Python (Ruff)
@@ -141,6 +145,10 @@ Feature: stack-specific lints
       """
       1 JSON
       running 1 tasks
+      """
+    And it prints the block
+      """
+      lint JSON (Biome)
       """
     And it does not print any of these lines
       """

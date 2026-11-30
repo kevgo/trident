@@ -37,7 +37,12 @@ Feature: disable an application's lint operation
 
   Scenario: lint skips the application
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 Markdown
+      running 2 tasks
+      """
+    And it prints the block
       """
       lint Markdown (rumdl)
       """

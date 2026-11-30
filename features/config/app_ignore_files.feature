@@ -29,7 +29,12 @@ Feature: ignore files for an application
       }
       """
     When executing "trident lint --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       lint TOML \(Taplo\)
       taplo(\.exe)? lint config.toml
@@ -60,7 +65,12 @@ Feature: ignore files for an application
       key =     "value"
       """
     When executing "trident fix --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 2 TOML
+      running 3 tasks
+      """
+    And it prints the lines matching
       """
       fix TOML \(Taplo\)
       taplo(.exe)? format config.toml
@@ -88,7 +98,12 @@ Feature: ignore files for an application
       }
       """
     When executing "trident lint --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 1 TOML
+      running 2 tasks
+      """
+    And it prints the lines matching
       """
       lint TOML \(Taplo\)
       taplo(.exe)? lint config.toml
@@ -111,7 +126,12 @@ Feature: ignore files for an application
       }
       """
     When executing "trident fix --show=verbose"
-    Then it prints the lines matching
+    Then it prints to STDERR
+      """
+      1 JSON, 1 TOML
+      running 3 tasks
+      """
+    And it prints the lines matching
       """
       fix TOML \(Taplo\)
       taplo(.exe)? format config.toml

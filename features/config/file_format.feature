@@ -90,7 +90,11 @@ Feature: config file format
       }
       """
     When executing "trident lint --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints the block
       """
       lint all (from json)
       from json

@@ -86,7 +86,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // uncommitted Rust change on main branch
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Rust
+      running 3 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -114,7 +119,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // committed TypeScript change on feature branch
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 3 tasks
+      """
+    And it prints the block
       """
       test TypeScript (frontend)
       running TypeScript tests
@@ -316,7 +326,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // uncommitted TypeScript change on main branch
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -410,7 +425,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // committed TypeScript change on feature branch
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -497,7 +517,11 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       }
       """
     When executing "trident pitstop --test=unit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 3 tasks
+      """
+    And it prints the block
       """
       test all (unit)
       running global tests
@@ -579,7 +603,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       }
       """
     When executing "trident pitstop --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      1 Rust
+      running 4 tasks
+      """
+    And it prints
+      """
+      fix all (delete empty folders)
+      lint Rust (failing)
+      """
+    And it does not print
       """
       running Rust tests
       """

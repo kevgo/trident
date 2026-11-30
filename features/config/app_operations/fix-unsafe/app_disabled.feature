@@ -38,7 +38,12 @@ Feature: disable an application's fix-unsafe operation
 
   Scenario: fix-unsafe skips the application
     When executing "trident fix-unsafe --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 CSS, 1 JSON
+      running 2 tasks
+      """
+    And it prints the block
       """
       unsafe-fix CSS (Biome)
       """

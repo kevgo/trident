@@ -23,7 +23,15 @@ Feature: how the "postedit" command handles stack tests
       // uncommitted Rust code on main branch
       """
     When executing "trident postedit --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints
+      """
+      lint all (git diff HEAD --check)
+      """
+    And it does not print
       """
       running Rust tests
       """

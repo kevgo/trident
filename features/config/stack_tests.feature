@@ -307,6 +307,7 @@ Feature: stack-specific tests
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       running Rust tests
@@ -342,6 +343,7 @@ Feature: stack-specific tests
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       running Rust tests

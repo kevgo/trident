@@ -24,7 +24,12 @@ Feature: "trident pitstop" skips disabled applications
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON
+      running 3 tasks
+      """
+    And it prints the block
       """
       delete empty folders
       """
@@ -51,7 +56,12 @@ Feature: "trident pitstop" skips disabled applications
       }
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 JSON, 1 TOML
+      running 4 tasks
+      """
+    And it prints the block
       """
       Taplo
       """
