@@ -15,17 +15,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -86,7 +86,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // Rust code
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 Rust
+      running 3 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -114,7 +119,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // TypeScript code
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 3 tasks
+      """
+    And it prints the block
       """
       test TypeScript (frontend)
       running TypeScript tests
@@ -222,7 +232,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         "global-lints": [
           { "name": "global lint", "command": "echo running global lint" }
         ],
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -244,7 +254,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
                 { "name": "my lint", "command": "echo running Rust lint" }
               ]
             },
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -316,7 +326,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // TypeScript code
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -410,7 +425,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       // TypeScript code
       """
     When executing "trident pitstop --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -484,12 +504,12 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -497,7 +517,11 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       }
       """
     When executing "trident pitstop --test=unit --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      running 3 tasks
+      """
+    And it prints the block
       """
       test all (unit)
       running global tests
@@ -527,7 +551,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }
@@ -571,7 +595,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
                 { "name": "failing", "command": "exit 3" }
               ]
             },
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -579,7 +603,17 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       }
       """
     When executing "trident pitstop --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      1 Rust
+      running 4 tasks
+      """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
+      lint Rust (failing)
+      """
+    And it does not print
       """
       running Rust tests
       """
@@ -609,7 +643,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         },
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "cat marker.txt" }
             ]
           },

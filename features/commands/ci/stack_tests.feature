@@ -15,17 +15,17 @@ Feature: "trident ci" runs stack-specific tests
         },
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -155,7 +155,12 @@ Feature: "trident ci" runs stack-specific tests
     Given I ran "git rm main.rs"
     And I ran "git commit --message=delete"
     When executing "trident ci --scope=branch --show=output"
-    Then it prints the block
+    Then it prints to STDERR
+      """
+      1 TypeScript
+      running 4 tasks
+      """
+    And it prints the block
       """
       test Rust (backend)
       running Rust tests
@@ -194,7 +199,7 @@ Feature: "trident ci" runs stack-specific tests
         },
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }

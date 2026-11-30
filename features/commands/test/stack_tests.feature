@@ -7,17 +7,17 @@ Feature: "trident test" runs the tests of the stacks that have changes
       {
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }

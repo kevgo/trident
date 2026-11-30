@@ -6,17 +6,17 @@ Feature: stack-specific tests
       {
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -60,22 +60,22 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -113,7 +113,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "one", "command": "echo first Rust test" },
               { "command": "echo unnamed Rust test" }
             ]
@@ -152,7 +152,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "failing", "command": "echo stack test failed && exit 4" }
             ]
           }
@@ -183,22 +183,22 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -230,22 +230,22 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
           "markdown": {
-            "test": [
+            "tests": [
               { "name": "text-runner", "command": "echo running Markdown tests" }
             ]
           },
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           },
           "typescript": {
-            "test": [
+            "tests": [
               { "name": "frontend", "command": "echo running TypeScript tests" }
             ]
           }
@@ -270,13 +270,13 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global unit tests" },
           { "name": "cuke", "command": "echo running global cuke tests" }
         ],
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -324,7 +324,7 @@ Feature: stack-specific tests
         "ignore-files": ["vendor/"],
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -340,6 +340,7 @@ Feature: stack-specific tests
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       running Rust tests
@@ -358,7 +359,7 @@ Feature: stack-specific tests
         "ignore-files": ["vendor/"],
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -375,6 +376,7 @@ Feature: stack-specific tests
       """
       running 0 tasks
       """
+    And it prints nothing to STDOUT
     And it does not print
       """
       running Rust tests
@@ -431,7 +433,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -443,7 +445,15 @@ Feature: stack-specific tests
       // Rust code
       """
     When executing "trident <COMMAND> --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      <STDERR>
+      """
+    And it prints
+      """
+      <STDOUT>
+      """
+    And it does not print
       """
       running Rust tests
       """
@@ -455,9 +465,9 @@ Feature: stack-specific tests
       """
 
     Examples:
-      | COMMAND    |
-      | fix        |
-      | fix-unsafe |
+      | COMMAND    | STDERR          | STDOUT                         |
+      | fix        | running 1 tasks | fix all (delete empty folders) |
+      | fix-unsafe | running 0 tasks |                                |
 
   Scenario Outline: commands that lint without testing do not run stack tests
     Given a Git repository
@@ -470,7 +480,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -482,7 +492,15 @@ Feature: stack-specific tests
       // Rust code
       """
     When executing "trident <COMMAND> --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints the lines
+      """
+      lint all (git diff HEAD --check)
+      """
+    And it does not print
       """
       running Rust tests
       """
@@ -510,7 +528,7 @@ Feature: stack-specific tests
       {
         "stacks": {
           "rust": {
-            "test": [
+            "tests": [
               { "name": "backend", "command": "echo running Rust tests" }
             ]
           }
@@ -523,7 +541,15 @@ Feature: stack-specific tests
       """
     And I ran "git add main.rs"
     When executing "trident precommit --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints the lines
+      """
+      fix all (delete empty folders)
+      """
+    And it does not print
       """
       running Rust tests
       """

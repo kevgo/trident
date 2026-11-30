@@ -15,7 +15,7 @@ Feature: run a pitstop sequentially
           { "name": "slow lint", "command": "sleep 0.3 && echo slow lint done" },
           { "name": "fast lint", "command": "echo fast lint done" }
         ],
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo unit done" }
         ]
       }
