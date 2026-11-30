@@ -23,7 +23,12 @@ Feature: how the "fix-unsafe" command handles stack tests
       // uncommitted Rust code on main branch
       """
     When executing "trident fix-unsafe --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 0 tasks
+      """
+    And it prints nothing to STDOUT
+    And it does not print
       """
       running Rust tests
       """

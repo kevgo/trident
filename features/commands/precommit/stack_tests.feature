@@ -24,7 +24,15 @@ Feature: how the "precommit" command handles stack tests
       """
     And I ran "git add main.rs"
     When executing "trident precommit --show=output"
-    Then it does not print
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints
+      """
+      fix all (delete empty folders)
+      """
+    And it does not print
       """
       running Rust tests
       """
