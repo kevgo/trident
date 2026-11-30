@@ -417,11 +417,10 @@ The linked JSON-Schema provides help for supported settings.
           },
         ],
       },
-      // These tests run when the command processes CSS files.
       "test": [
         {
-          "name": "CSS tests",
-          "command": "echo running CSS tests"
+          "name": "gets run then Trident processes CSS files",
+          "command": "echo my custom CSS test"
         }
       ]
     },
