@@ -83,10 +83,6 @@ mod tests {
     use std::path::Path;
     use tempfile::TempDir;
 
-    fn stack_types(stacks: &StacksToTest) -> Vec<StackType> {
-        stacks.stack_types().collect()
-    }
-
     #[test]
     fn stacks_of_changed_files() {
         let scope = FilesInScope::Changes(FileChanges(vec![
@@ -104,10 +100,8 @@ mod tests {
             },
         ]));
         let have = StacksToTest::from_files(&scope, &Ignores::empty());
-        pretty::assert_eq!(
-            stack_types(&have),
-            vec![StackType::Rust, StackType::Markdown]
-        );
+        let want = StacksToTest(vec![StackType::Rust, StackType::Markdown]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -123,10 +117,8 @@ mod tests {
             },
         ]));
         let have = StacksToTest::from_files(&scope, &Ignores::empty());
-        pretty::assert_eq!(
-            stack_types(&have),
-            vec![StackType::Markdown, StackType::Rust]
-        );
+        let want = StacksToTest(vec![StackType::Markdown, StackType::Rust]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -143,7 +135,8 @@ mod tests {
         ]));
         let ignores = Ignores::new(&[S("vendor/")], Path::new("./")).unwrap();
         let have = StacksToTest::from_files(&scope, &ignores);
-        pretty::assert_eq!(stack_types(&have), vec![]);
+        let want = StacksToTest(vec![]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
@@ -152,12 +145,13 @@ mod tests {
         fs::write(dir.path().join("main.rs"), "").unwrap();
         let scope = FilesInScope::All(FilesInWorkspace::load_in(dir.path(), &Ignores::empty()));
         let have = StacksToTest::from_files(&scope, &Ignores::empty());
-        pretty::assert_eq!(stack_types(&have), vec![StackType::Rust]);
+        let want = StacksToTest(vec![StackType::Rust]);
+        pretty::assert_eq!(have, want);
     }
 
     #[test]
     fn add_removed_adds_only_the_stacks_of_removed_files() {
-        let mut stacks: StacksToTest = [StackType::Markdown].into_iter().collect();
+        let mut have: StacksToTest = [StackType::Markdown].into_iter().collect();
         let changes = FileChanges(vec![
             FileChange {
                 file: "changed.py".into(),
@@ -177,10 +171,8 @@ mod tests {
             },
         ]);
         let ignores = Ignores::new(&[S("ignored.ts")], Path::new("./")).unwrap();
-        stacks.add_removed(&changes, &ignores);
-        pretty::assert_eq!(
-            stack_types(&stacks),
-            vec![StackType::Markdown, StackType::Rust]
-        );
+        have.add_removed(&changes, &ignores);
+        let want = StacksToTest(vec![StackType::Markdown, StackType::Rust]);
+        pretty::assert_eq!(have, want);
     }
 }
