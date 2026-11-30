@@ -25,11 +25,11 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And a file "README.md" with content
       """
-      # Readme
+      # committed Markdown code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -84,7 +84,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -123,7 +123,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -161,7 +161,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -207,7 +207,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --test=unit --show=output"
     Then it prints to STDERR
@@ -254,7 +254,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --test=backend"
     Then it prints nothing to STDERR
@@ -290,7 +290,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -333,7 +333,7 @@ Feature: stack-specific tests
       """
     And a file "vendor/main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident test --show=output"
     Then it prints to STDERR
@@ -367,7 +367,7 @@ Feature: stack-specific tests
       """
     And a committed file "vendor/main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And I ran "git rm vendor/main.rs"
     When executing "trident test --show=output"
@@ -400,7 +400,7 @@ Feature: stack-specific tests
       """
     And a committed file "vendor/main.rs" with content
       """
-      // Rust code
+      // committed Rust code in ignored file on main branch
       """
     And I ran "git rm vendor/main.rs"
     When executing "trident pitstop --show=output"
@@ -440,7 +440,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident <COMMAND> --show=output"
     Then it does not print
@@ -479,7 +479,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     When executing "trident <COMMAND> --show=output"
     Then it does not print
@@ -519,7 +519,7 @@ Feature: stack-specific tests
       """
     And a file "main.rs" with content
       """
-      // Rust code
+      // uncommitted Rust code on main branch
       """
     And I ran "git add main.rs"
     When executing "trident precommit --show=output"
@@ -564,11 +564,11 @@ Feature: stack-specific tests
       """
     And a committed file "main.rs" with content
       """
-      // Rust code
+      // committed Rust code on main branch
       """
     And a committed file "other.rs" with content
       """
-      // Rust code
+      // committed Rust code in other file on other branch
       """
     And I ran "git rm main.rs"
     When executing "trident <COMMAND> --show=output"
