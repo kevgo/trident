@@ -1,10 +1,21 @@
 # Trident changelog
 
-## unreleased
+## 0.2.0
 
-- deleting or renaming a file now lints all files of its stack, to catch for example imports of the old file name. Fixes still process only the changed files that still exist.
-- stack-specific tests, defined in the `tests` section of a stack, run only when the scope of the command contains files of that stack
+#### BREAKING CHANGES
 
+- the config file has more consistent and concise keys
+- the output now displays statistics only about the files being processed, no longer about all files in the workspace
+
+#### New Features
+
+- stack-specific tests: defined in the `tests` section of a stack, run only when the scope of the command contains files of that stack
+- processes deleted files correctly: deleting or renaming a file now lints all files of its stack, to catch for example imports of the old file name. Fixes still process only the changed files that still exist.
+- `trident install` installs all third-party tools defined in `run-that-app`
+
+#### Bug Fixes
+
+- running without arguments shows the help screen
 
 ## 0.1.0
 
