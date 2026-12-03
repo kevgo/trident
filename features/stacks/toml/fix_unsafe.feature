@@ -10,7 +10,7 @@ Feature: unsafe-fix TOML
       """
       [package
       name="demo"
-      version   = "0.1.0"
+      version   = "0.2.0"
       """
 
   Scenario: fix-unsafe
@@ -30,7 +30,7 @@ Feature: unsafe-fix TOML
       """
       [package
       name="demo"
-      version = "0.1.0"
+      version = "0.2.0"
       """
     And it runs the Git commands
       """
