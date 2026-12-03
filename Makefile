@@ -63,7 +63,7 @@ install:  # installs Trident into the global path
 	cargo install --path . --locked
 
 fix: build  # corrects all auto-fixable issues
-	$(TRIDENT) fix --show=names
+	$(TRIDENT) fix
 
 ghokin: ${RTA}  # format the Cucumber files
 	${GHOKIN} fmt replace features/
@@ -72,7 +72,7 @@ help:  # prints all available targets
 	grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 lint: build  # runs all linters
-	$(TRIDENT) lint --show=names
+	$(TRIDENT) lint
 
 setup: setup-ci  # install development dependencies on this computer
 	cargo install cargo-machete cargo-nextest --locked
