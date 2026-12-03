@@ -4,7 +4,7 @@ Feature: custom tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "command": "tests/one.sh" },
           {
             "name": "list all files",
@@ -40,7 +40,7 @@ Feature: custom tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "command": "tests/fail.sh" }
         ]
       }
@@ -68,7 +68,7 @@ Feature: custom tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "command": "echo unnamed" }
         ]
       }
@@ -100,7 +100,7 @@ Feature: custom tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" },
           { "name": "slow", "command": "echo running slow tests" }
@@ -133,7 +133,7 @@ Feature: custom tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" }
         ],
@@ -165,7 +165,7 @@ Feature: custom tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo unit" },
           { "name": "cuke", "command": "echo cuke" }
         ]

@@ -4,7 +4,7 @@ Feature: run tests sequentially
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "slow", "command": "sleep 0.3 && echo slow done" },
           { "name": "fast", "command": "echo fast done" }
         ]

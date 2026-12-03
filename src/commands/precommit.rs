@@ -129,7 +129,7 @@ pub fn determine_precommit_fixes(config: &Config, staged_changes: &FilesToFix) -
     }
 
     // global fixes
-    if let Some(custom_fixes) = &config.global_fixes {
+    if let Some(custom_fixes) = &config.global_fix {
         add_custom_fixes(custom_fixes, &mut global);
     }
 

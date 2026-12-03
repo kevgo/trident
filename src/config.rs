@@ -35,19 +35,19 @@ pub struct Config {
     pub ignore_files: Option<Vec<String>>,
 
     // custom fixes that aren't stack-specific
-    #[serde(alias = "global-fixes")]
-    #[schemars(rename = "global-fixes")]
-    pub global_fixes: Option<Vec<ToolDefinition>>,
+    #[serde(alias = "global-fix")]
+    #[schemars(rename = "global-fix")]
+    pub global_fix: Option<Vec<ToolDefinition>>,
 
     // custom lints that aren't stack-specific
-    #[serde(alias = "global-lints")]
-    #[schemars(rename = "global-lints")]
-    pub global_lints: Option<Vec<ToolDefinition>>,
+    #[serde(alias = "global-lint")]
+    #[schemars(rename = "global-lint")]
+    pub global_lint: Option<Vec<ToolDefinition>>,
 
     /// define global functional tests
-    #[serde(alias = "global-tests")]
-    #[schemars(rename = "global-tests")]
-    pub global_tests: Option<Vec<ToolDefinition>>,
+    #[serde(alias = "global-test")]
+    #[schemars(rename = "global-test")]
+    pub global_test: Option<Vec<ToolDefinition>>,
 
     // stack-specific configuration
     #[schemars(with = "Option<std::collections::BTreeMap<StackType, StackConfig>>")]
@@ -153,7 +153,7 @@ impl Config {
 
     /// provides the tests with the given names, or all if no names are given
     pub fn select_tests<'a>(&'a self, requested: &[String]) -> Result<Vec<&'a ToolDefinition>> {
-        let all_tests = self.global_tests.as_deref().unwrap_or_default();
+        let all_tests = self.global_test.as_deref().unwrap_or_default();
         if requested.is_empty() {
             return Ok(all_tests.iter().collect());
         }
@@ -598,11 +598,11 @@ mod tests {
         fn defined() {
             let give = r#"
 {
-  "global-lints": [
+  "global-lint": [
     { "command": "lints/one.sh" },
     { "name": "custom lint 2", "command": "lints/two.sh" }
   ],
-  "global-fixes": [
+  "global-fix": [
     { "command": "fixes/organize.py" },
     { "name": "sort alphabetically", "command": "fixes/sort.py" }
   ]
@@ -611,7 +611,7 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: Some(vec![
+                global_fix: Some(vec![
                     ToolDefinition {
                         name: None,
                         command: S("fixes/organize.py"),
@@ -621,7 +621,7 @@ mod tests {
                         command: S("fixes/sort.py"),
                     },
                 ]),
-                global_lints: Some(vec![
+                global_lint: Some(vec![
                     ToolDefinition {
                         name: None,
                         command: S("lints/one.sh"),
@@ -634,7 +634,7 @@ mod tests {
                 ignore_files: None,
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -642,16 +642,16 @@ mod tests {
 
         #[test]
         fn empty() {
-            let give = r#"{ "global-lints": [], "global-fixes": [] }"#;
+            let give = r#"{ "global-lint": [], "global-fix": [] }"#;
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_lints: Some(vec![]),
-                global_fixes: Some(vec![]),
+                global_lint: Some(vec![]),
+                global_fix: Some(vec![]),
                 ignore_files: None,
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             assert_eq!(have, want);
@@ -662,12 +662,12 @@ mod tests {
             let have = Config::parse("", "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_lints: None,
-                global_fixes: None,
+                global_lint: None,
+                global_fix: None,
                 ignore_files: None,
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             assert_eq!(have, want);
@@ -679,12 +679,12 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_lints: None,
-                global_fixes: None,
+                global_lint: None,
+                global_fix: None,
                 ignore_files: Some(vec![S("a.css"), S("b/")]),
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -701,12 +701,12 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_lints: None,
-                global_fixes: None,
+                global_lint: None,
+                global_fix: None,
                 ignore_files: Some(vec![S("a.css"), S("b/")]),
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -722,12 +722,12 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_lints: None,
-                global_fixes: None,
+                global_lint: None,
+                global_fix: None,
                 ignore_files: Some(vec![S("a.css"), S("b/")]),
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -758,8 +758,8 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: None,
-                global_lints: None,
+                global_fix: None,
+                global_lint: None,
                 ignore_files: None,
                 applications: None,
                 stacks: Some(stack_map(
@@ -776,7 +776,7 @@ mod tests {
                         test: None,
                     },
                 )),
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -798,8 +798,8 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: None,
-                global_lints: None,
+                global_fix: None,
+                global_lint: None,
                 ignore_files: None,
                 applications: None,
                 stacks: Some(stack_map(
@@ -816,7 +816,7 @@ mod tests {
                         test: None,
                     },
                 )),
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -838,8 +838,8 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: None,
-                global_lints: None,
+                global_fix: None,
+                global_lint: None,
                 ignore_files: None,
                 applications: None,
                 stacks: Some(stack_map(
@@ -856,7 +856,7 @@ mod tests {
                         test: None,
                     },
                 )),
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -885,8 +885,8 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: None,
-                global_lints: None,
+                global_fix: None,
+                global_lint: None,
                 ignore_files: None,
                 applications: None,
                 stacks: Some(stack_map(
@@ -922,7 +922,7 @@ mod tests {
                         }]),
                     },
                 )),
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -943,18 +943,18 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_lints: Some(vec![ToolDefinition {
+                global_lint: Some(vec![ToolDefinition {
                     name: Some(S("custom lint 1")),
                     command: S("lints/one.sh"),
                 }]),
-                global_fixes: Some(vec![ToolDefinition {
+                global_fix: Some(vec![ToolDefinition {
                     name: Some(S("custom fix 1")),
                     command: S("fixes/one.sh"),
                 }]),
                 ignore_files: None,
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -966,12 +966,12 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: Some(S("./docs/schema.json")),
-                global_lints: None,
-                global_fixes: None,
+                global_lint: None,
+                global_fix: None,
                 ignore_files: Some(vec![S("a.css")]),
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: None,
             };
             pretty::assert_eq!(have, want);
@@ -981,7 +981,7 @@ mod tests {
         fn tests() {
             let give = r#"
 {
-  "global-tests": [
+  "global-test": [
     { "command": "make unit" },
     { "name": "E2E tests", "command": "make cuke" }
   ]
@@ -990,12 +990,12 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: None,
-                global_lints: None,
+                global_fix: None,
+                global_lint: None,
                 ignore_files: None,
                 applications: None,
                 stacks: None,
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: None,
                         command: S("make unit"),
@@ -1024,12 +1024,12 @@ mod tests {
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 schema: None,
-                global_fixes: None,
-                global_lints: None,
+                global_fix: None,
+                global_lint: None,
                 ignore_files: None,
                 applications: None,
                 stacks: None,
-                global_tests: None,
+                global_test: None,
                 commands: Some(CommandsSection {
                     pitstop: Some(CommandConfig {
                         test: Some(vec![S("unit")]),
@@ -1655,7 +1655,7 @@ mod tests {
                 command: S("echo cuke"),
             };
             let config = Config {
-                global_tests: Some(vec![unit.clone(), cuke.clone()]),
+                global_test: Some(vec![unit.clone(), cuke.clone()]),
                 ..Default::default()
             };
             let have = config.select_tests(&[]).unwrap();
@@ -1678,7 +1678,7 @@ mod tests {
                 command: S("echo slow"),
             };
             let config = Config {
-                global_tests: Some(vec![unit.clone(), cuke.clone(), slow.clone()]),
+                global_test: Some(vec![unit.clone(), cuke.clone(), slow.clone()]),
                 ..Default::default()
             };
             let have = config.select_tests(&[S("cuke"), S("unit")]).unwrap();
@@ -1693,7 +1693,7 @@ mod tests {
                 command: S("echo unit"),
             };
             let config = Config {
-                global_tests: Some(vec![unit.clone()]),
+                global_test: Some(vec![unit.clone()]),
                 ..Default::default()
             };
             let have = config.select_tests(&[S("unit"), S("unit")]).unwrap();
@@ -1708,7 +1708,7 @@ mod tests {
                 command: S("actionlint"),
             };
             let config = Config {
-                global_tests: Some(vec![actionlint.clone()]),
+                global_test: Some(vec![actionlint.clone()]),
                 ..Default::default()
             };
             let have = config.select_tests(&[S("actionlint")]).unwrap();
@@ -1719,7 +1719,7 @@ mod tests {
         #[test]
         fn unknown_name() {
             let config = Config {
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: Some(S("unit")),
                         command: S("echo unit"),
@@ -1742,7 +1742,7 @@ mod tests {
         #[test]
         fn unknown_name_with_no_configured_tests() {
             let config = Config {
-                global_tests: None,
+                global_test: None,
                 ..Default::default()
             };
             let have = config.select_tests(&[S("unit")]).unwrap_err();
@@ -1765,7 +1765,7 @@ mod tests {
         #[test]
         fn cli_overrides_config() {
             let config = Config {
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: Some(S("cuke")),
                         command: S("echo cuke"),
@@ -1805,7 +1805,7 @@ mod tests {
         #[test]
         fn empty_cli_uses_config() {
             let config = Config {
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: Some(S("cuke")),
                         command: S("echo cuke"),
@@ -1845,7 +1845,7 @@ mod tests {
         #[test]
         fn missing_config_uses_default_all() {
             let config = Config {
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: Some(S("cuke")),
                         command: S("echo cuke"),
@@ -1882,7 +1882,7 @@ mod tests {
         #[test]
         fn missing_config_uses_default_none() {
             let config = Config {
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: Some(S("cuke")),
                         command: S("echo cuke"),
@@ -1911,7 +1911,7 @@ mod tests {
         #[test]
         fn empty_command_tests_configured() {
             let config = Config {
-                global_tests: Some(vec![
+                global_test: Some(vec![
                     ToolDefinition {
                         name: Some(S("unit")),
                         command: S("echo unit"),
@@ -1956,7 +1956,7 @@ mod tests {
                 ..Default::default()
             };
             Config {
-                global_tests: Some(vec![tool("global")]),
+                global_test: Some(vec![tool("global")]),
                 stacks: Some(AHashMap::from([
                     (StackType::Rust, stack_config("rust")),
                     (StackType::Markdown, stack_config("markdown")),
@@ -2035,7 +2035,7 @@ mod tests {
         #[test]
         fn does_not_load_stacks_if_no_stack_defines_tests() {
             let config = Config {
-                global_tests: Some(vec![tool("global")]),
+                global_test: Some(vec![tool("global")]),
                 ..Default::default()
             };
             let have = config

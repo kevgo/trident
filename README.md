@@ -353,7 +353,7 @@ The linked JSON-Schema provides help for supported settings.
   "ignore-files": ["node_modules/", "**/*.min.css"],
 
   // These tools always run.
-  "global-lints": [
+  "global-lint": [
     {
       "name": "a custom lint with a name",
       "command": "echo Running a custom lint command"
@@ -362,14 +362,14 @@ The linked JSON-Schema provides help for supported settings.
       "command": "echo Just a command without name works too"
     }
   ],
-  "global-fixes": [
+  "global-fix": [
     {
       "command": "echo Fixes are defined the same way as lints"
     }
   ],
 
   // Define the global functional tests. Tests for a particular stack go into the "stacks" section.
-  "global-tests": [
+  "global-test": [
     {
       "name": "a functional test",
       "command": "echo running this functional test"

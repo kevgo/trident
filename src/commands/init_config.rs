@@ -14,11 +14,11 @@ pub const DEFAULT_JSON: &str = r#"{
   "ignore-files": ["node_modules/", "**/*.min.css"],
 
   // These tools always run.
-  "global-lints": [],
-  "global-fixes": [],
+  "global-lint": [],
+  "global-fix": [],
 
   // Define the functional tests.
-  "global-tests": [],
+  "global-test": [],
 
   // configure the supported software stacks
   "stacks": {},
@@ -116,10 +116,10 @@ mod tests {
             let have = Config::parse(DEFAULT_JSON, "trident.jsonc").unwrap();
             let want = Config {
                 schema: Some(SCHEMA_URL.to_string()),
-                global_fixes: Some(vec![]),
-                global_lints: Some(vec![]),
+                global_fix: Some(vec![]),
+                global_lint: Some(vec![]),
                 ignore_files: Some(vec![S("node_modules/"), S("**/*.min.css")]),
-                global_tests: Some(vec![]),
+                global_test: Some(vec![]),
                 commands: None,
                 applications: Some(ApplicationSection::default()),
                 stacks: Some(AHashMap::new()),

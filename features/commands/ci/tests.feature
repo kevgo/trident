@@ -14,7 +14,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "command": "echo test one" },
           { "name": "unit", "command": "echo running unit tests" }
         ]
@@ -55,7 +55,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "failing test", "command": "tests/fail.sh" }
         ]
       }
@@ -87,7 +87,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" },
           { "name": "slow", "command": "echo running slow tests" }
@@ -124,7 +124,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" }
         ],
@@ -160,7 +160,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo unit" },
           { "name": "cuke", "command": "echo cuke" }
         ]

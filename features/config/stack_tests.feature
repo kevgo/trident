@@ -60,7 +60,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -183,7 +183,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -230,7 +230,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -270,7 +270,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running global unit tests" },
           { "name": "cuke", "command": "echo running global cuke tests" }
         ],

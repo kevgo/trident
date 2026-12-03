@@ -14,7 +14,7 @@ Feature: config file format
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           {
             "name": "hello",
             "command": "echo hello",
@@ -45,7 +45,7 @@ Feature: config file format
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           { "name": "from jsonc", "command": "echo from jsonc" }
         ]
       }
@@ -73,7 +73,7 @@ Feature: config file format
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           { "name": "from json", "command": "echo from json" }
         ]
       }
@@ -84,7 +84,7 @@ Feature: config file format
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           { "name": "from jsonc", "command": "echo from jsonc" }
         ]
       }

@@ -7,7 +7,7 @@ Feature: run lints sequentially
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           { "name": "slow", "command": "sleep 0.3 && echo slow done" },
           { "name": "fast", "command": "echo fast done" }
         ]

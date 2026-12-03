@@ -13,7 +13,9 @@
       "operations": {
         "lint": {
           // current Taplo version doesn't handle Cargo.toml, see https://github.com/rust-lang/cargo/issues/15030
-          "ignore-files": ["Cargo.toml"]
+          "ignore-files": [
+            "Cargo.toml"
+          ]
         }
       }
     }
@@ -98,7 +100,7 @@
       ]
     }
   },
-  "global-tests": [
+  "global-test": [
     {
       "name": "E2E",
       "command": "make cuke"
@@ -106,10 +108,14 @@
   ],
   "commands": {
     "ci": {
-      "test": ["E2E"]
+      "test": [
+        "E2E"
+      ]
     },
     "full": {
-      "test": ["E2E"]
+      "test": [
+        "E2E"
+      ]
     }
   }
 }
