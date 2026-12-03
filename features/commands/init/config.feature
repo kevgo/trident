@@ -23,7 +23,7 @@ Feature: "trident init:config" writes the default config file
         "global-fixes": [],
 
         // Define the functional tests.
-        "tests": [],
+        "global-tests": [],
 
         // configure the supported software stacks
         "stacks": {},
@@ -83,7 +83,7 @@ Feature: "trident init:config" writes the default config file
         "global-fixes": [],
 
         // Define the functional tests.
-        "tests": [],
+        "global-tests": [],
 
         // configure the supported software stacks
         "stacks": {},
