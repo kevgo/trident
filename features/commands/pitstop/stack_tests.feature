@@ -226,13 +226,13 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-fixes": [
+        "global-fix": [
           { "name": "global fix", "command": "echo running global fix" }
         ],
-        "global-lints": [
+        "global-lint": [
           { "name": "global lint", "command": "echo running global lint" }
         ],
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -504,7 +504,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {

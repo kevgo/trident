@@ -91,7 +91,7 @@ pub fn determine_lints(
 
     // determine the runnables for the custom lints
     let mut global: Vec<NonEmpty<ToolCall>> = vec![];
-    if let Some(custom_lints) = &config.global_lints {
+    if let Some(custom_lints) = &config.global_lint {
         for ToolDefinition { name, command } in custom_lints {
             global.push(NonEmpty::new(ToolCall {
                 operation: Operation::Lint,

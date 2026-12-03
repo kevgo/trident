@@ -4,7 +4,7 @@ Feature: sequential runs continue after a failure
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-tests": [
+        "global-test": [
           { "name": "one", "command": "echo one failed && exit 3" },
           { "name": "two", "command": "echo two done" },
           { "name": "three", "command": "echo three failed && exit 4" }

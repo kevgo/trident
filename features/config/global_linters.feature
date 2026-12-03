@@ -16,7 +16,7 @@ Feature: custom lints
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           { "command": "lints/one.sh" },
           {
             "name": "list all files",
@@ -58,7 +58,7 @@ Feature: custom lints
         "applications": {
           "biome": { "enabled": false }
         },
-        "global-lints": [
+        "global-lint": [
           { "command": "lints/fail.sh" }
         ]
       }

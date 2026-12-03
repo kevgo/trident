@@ -118,7 +118,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     }
 
     // global fixes
-    if let Some(custom_fixes) = &config.global_fixes {
+    if let Some(custom_fixes) = &config.global_fix {
         add_custom_fixes(custom_fixes, &mut global);
     }
 

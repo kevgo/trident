@@ -19,11 +19,11 @@ Feature: "trident init:config" writes the default config file
         "ignore-files": ["node_modules/", "**/*.min.css"],
 
         // These tools always run.
-        "global-lints": [],
-        "global-fixes": [],
+        "global-lint": [],
+        "global-fix": [],
 
         // Define the functional tests.
-        "global-tests": [],
+        "global-test": [],
 
         // configure the supported software stacks
         "stacks": {},
@@ -79,11 +79,11 @@ Feature: "trident init:config" writes the default config file
         "ignore-files": ["node_modules/", "**/*.min.css"],
 
         // These tools always run.
-        "global-lints": [],
-        "global-fixes": [],
+        "global-lint": [],
+        "global-fix": [],
 
         // Define the functional tests.
-        "global-tests": [],
+        "global-test": [],
 
         // configure the supported software stacks
         "stacks": {},

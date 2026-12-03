@@ -8,14 +8,14 @@ Feature: run a pitstop sequentially
           "delete-empty-folders": { "enabled": false },
           "biome": { "enabled": false }
         },
-        "global-fixes": [
+        "global-fix": [
           { "name": "my fix", "command": "echo my fix done" }
         ],
-        "global-lints": [
+        "global-lint": [
           { "name": "slow lint", "command": "sleep 0.3 && echo slow lint done" },
           { "name": "fast lint", "command": "echo fast lint done" }
         ],
-        "global-tests": [
+        "global-test": [
           { "name": "unit", "command": "echo unit done" }
         ]
       }

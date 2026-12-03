@@ -13,19 +13,19 @@
         "type": "string"
       }
     },
-    "global-fixes": {
+    "global-fix": {
       "type": ["array", "null"],
       "items": {
         "$ref": "#/$defs/ToolDefinition"
       }
     },
-    "global-lints": {
+    "global-lint": {
       "type": ["array", "null"],
       "items": {
         "$ref": "#/$defs/ToolDefinition"
       }
     },
-    "global-tests": {
+    "global-test": {
       "description": "define global functional tests",
       "type": ["array", "null"],
       "items": {

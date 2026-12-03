@@ -14,7 +14,7 @@ Feature: custom fixes
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-fixes": [
+        "global-fix": [
           {
             "name": "my global fix 1",
             "command": "echo global fix 1 running"
@@ -56,7 +56,7 @@ Feature: custom fixes
     Given a file "trident.json" with unix newlines
       """
       {
-        "global-lints": [
+        "global-lint": [
           { "command": "lints/fail.sh" }
         ]
       }
