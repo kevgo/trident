@@ -932,10 +932,10 @@ mod tests {
         fn name_allows_underscore() {
             let give = r#"
 {
-  "global_lints": [
+  "global_lint": [
     { "name": "custom lint 1", "command": "lints/one.sh" }
   ],
-  "global_fixes": [
+  "global_fix": [
     { "name": "custom fix 1", "command": "fixes/one.sh" }
   ]
 }
