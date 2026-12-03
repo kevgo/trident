@@ -369,7 +369,7 @@ The linked JSON-Schema provides help for supported settings.
   ],
 
   // Define the global functional tests. Tests for a particular stack go into the "stacks" section.
-  "tests": [
+  "global-tests": [
     {
       "name": "a functional test",
       "command": "echo running this functional test"
