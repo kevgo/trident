@@ -232,7 +232,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         "global-lints": [
           { "name": "global lint", "command": "echo running global lint" }
         ],
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -504,7 +504,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -608,7 +608,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       1 Rust
       running 4 tasks
       """
-    And it prints
+    And it prints the lines
       """
       fix all (delete empty folders)
       lint Rust (failing)

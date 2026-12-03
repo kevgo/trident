@@ -60,7 +60,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -146,11 +146,44 @@ Feature: stack-specific tests
       git rev-parse --is-inside-work-tree
       """
 
+  Scenario: failing stack test
+    Given a file "trident.json" with content
+      """
+      {
+        "stacks": {
+          "rust": {
+            "test": [
+              { "name": "failing", "command": "echo stack test failed && exit 4" }
+            ]
+          }
+        }
+      }
+      """
+    And a file "main.rs" with content
+      """
+      // Rust code
+      """
+    When executing "trident test --show=output"
+    Then it prints to STDERR
+      """
+      running 1 tasks
+      """
+    And it prints the block
+      """
+      test Rust (failing)
+      stack test failed
+      """
+    And the exit code is 4
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      """
+
   Scenario: --test selects only the named global tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -197,7 +230,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global tests" }
         ],
         "stacks": {
@@ -237,7 +270,7 @@ Feature: stack-specific tests
     Given a file "trident.json" with content
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running global unit tests" },
           { "name": "cuke", "command": "echo running global cuke tests" }
         ],

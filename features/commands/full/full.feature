@@ -10,7 +10,7 @@ Feature: full runs all fixes, lints, and tests
     And a file "trident.json" with unix newlines
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" }
         ]
       }
@@ -75,7 +75,7 @@ Feature: full runs all fixes, lints, and tests
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" }
         ],

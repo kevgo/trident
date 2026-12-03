@@ -4,7 +4,7 @@ Feature: test command with passing tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "E2E", "command": "echo running E2E tests" }
         ]

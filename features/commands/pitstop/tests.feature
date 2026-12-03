@@ -16,7 +16,7 @@ Feature: pitstop --test runs selected tests
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" }
         ]
@@ -52,7 +52,7 @@ Feature: pitstop --test runs selected tests
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" }
         ],
@@ -90,7 +90,7 @@ Feature: pitstop --test runs selected tests
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" }
         ],
@@ -128,7 +128,7 @@ Feature: pitstop --test runs selected tests
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo running unit tests" },
           { "name": "cuke", "command": "echo running cuke tests" },
           { "name": "slow", "command": "echo running slow tests" }
@@ -167,7 +167,7 @@ Feature: pitstop --test runs selected tests
         "applications": {
           "biome": { "enabled": false }
         },
-        "tests": [
+        "global-tests": [
           { "name": "failing", "command": "tests/fail.sh" }
         ]
       }
@@ -199,7 +199,7 @@ Feature: pitstop --test runs selected tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo unit" }
         ],
         "commands": {
@@ -226,7 +226,7 @@ Feature: pitstop --test runs selected tests
     Given a file "trident.json" with unix newlines
       """
       {
-        "tests": [
+        "global-tests": [
           { "name": "unit", "command": "echo unit" },
           { "name": "cuke", "command": "echo cuke" }
         ]

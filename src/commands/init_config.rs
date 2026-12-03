@@ -18,7 +18,7 @@ pub const DEFAULT_JSON: &str = r#"{
   "global-fixes": [],
 
   // Define the functional tests.
-  "tests": [],
+  "global-tests": [],
 
   // configure the supported software stacks
   "stacks": {},
@@ -119,7 +119,7 @@ mod tests {
                 global_fixes: Some(vec![]),
                 global_lints: Some(vec![]),
                 ignore_files: Some(vec![S("node_modules/"), S("**/*.min.css")]),
-                tests: Some(vec![]),
+                global_tests: Some(vec![]),
                 commands: None,
                 applications: Some(ApplicationSection::default()),
                 stacks: Some(AHashMap::new()),
