@@ -335,6 +335,42 @@ Invoke-Expression (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/kev
 cargo install --git https://github.com/kevgo/trident
 ```
 
+### Via makefile
+
+A good way to install and run a specific Trident version is through a Makefile.
+The `make` command is available on all platforms including Linux, macOS,
+and Windows with Git Bash installed.
+
+This template is a starter.
+When you run `make fix`, `make lint`, or `make ps`,
+it installs the configured Trident version and calls its respective subcommand.
+
+```make
+TRIDENT_VERSION = 0.1.0
+
+ifeq ($(OS),Windows_NT)
+  EXE = .exe
+else
+  EXE =
+endif
+
+TRIDENT = tools/trident@$(TRIDENT_VERSION)$(EXE)
+
+fix: ${TRIDENT}
+	$(TRIDENT) fix
+
+lint: ${TRIDENT}
+	$(TRIDENT) lint
+
+ps: ${TRIDENT}
+	$(TRIDENT) pitstop
+
+${TRIDENT}:
+  rm -f tools/trident* || true
+  (cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
+  ln -s trident@${TRIDENT_VERSION} tools/trident
+```
+
 ## Configuration
 
 You can configure Trident using a **trident.json** or **trident.jsonc** file.
