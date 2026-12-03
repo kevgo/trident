@@ -18,7 +18,7 @@ pub const DEFAULT_JSON: &str = r#"{
   "global-fixes": [],
 
   // Define the functional tests.
-  "tests": [],
+  "global-tests": [],
 
   // configure the supported software stacks
   "stacks": {},

@@ -877,7 +877,7 @@ mod tests {
         "replace": [{ "name": "The one and only CSS fix", "command": "echo The one and only CSS fix" }],
         "after": [{ "name": "final CSS fix", "command": "echo final CSS fix" }]
       },
-      "tests": [{ "name": "CSS tests", "command": "echo css-tests" }]
+      "test": [{ "name": "CSS tests", "command": "echo css-tests" }]
     }
   }
 }
@@ -981,7 +981,7 @@ mod tests {
         fn tests() {
             let give = r#"
 {
-  "tests": [
+  "global-tests": [
     { "command": "make unit" },
     { "name": "E2E tests", "command": "make cuke" }
   ]
