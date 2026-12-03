@@ -356,13 +356,13 @@ endif
 
 TRIDENT = tools/trident@$(TRIDENT_VERSION)$(EXE)
 
-fix: build
+fix: ${TRIDENT}
 	$(TRIDENT) fix
 
-lint: build
+lint: ${TRIDENT}
 	$(TRIDENT) lint
 
-ps:
+ps: ${TRIDENT}
 	$(TRIDENT) pitstop
 
 ${TRIDENT}:
