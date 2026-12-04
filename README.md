@@ -346,7 +346,7 @@ When you run `make fix`, `make lint`, or `make ps`,
 it installs the configured Trident version and calls its respective subcommand.
 
 ```make
-TRIDENT_VERSION = 0.2.0
+TRIDENT_VERSION = 0.2.1
 
 ifeq ($(OS),Windows_NT)
   EXE = .exe

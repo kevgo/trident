@@ -5,7 +5,7 @@ Feature: Displaying the version
     Then it prints nothing to STDERR
     And it prints
       """
-      trident 0.2.0
+      trident 0.2.1
       """
     And the exit code is 0
     And it runs no Git commands
