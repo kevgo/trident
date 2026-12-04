@@ -65,6 +65,9 @@ install:  # installs Trident into the global path
 fix: build  # corrects all auto-fixable issues
 	$(TRIDENT) fix
 
+full: build  # run all automated tests
+	$(TRIDENT) full
+
 ghokin: ${RTA}  # format the Cucumber files
 	${GHOKIN} fmt replace features/
 
