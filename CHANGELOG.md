@@ -1,5 +1,10 @@
 # Trident changelog
 
+## 0.2.1
+
+- uses the GitHub CDN to download the JSON Schema file
+- sorts files before formatting
+
 ## 0.2.0
 
 #### BREAKING CHANGES
