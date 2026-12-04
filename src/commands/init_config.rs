@@ -8,7 +8,7 @@ use std::process::ExitCode;
 pub const DEFAULT_JSON: &str = r#"{
   // link to the JSON schema for this file,
   // for auto-complete in VSCode and compatible editors
-  "$schema": "https://github.com/kevgo/trident/raw/refs/heads/main/docs/schema.json",
+  "$schema": "https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json",
 
   // These files are invisible to Trident.
   "ignore-files": ["node_modules/", "**/*.min.css"],
