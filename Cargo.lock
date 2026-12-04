@@ -2324,7 +2324,7 @@ dependencies = [
 
 [[package]]
 name = "trident"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ahash",
  "big_s",
