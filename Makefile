@@ -88,10 +88,7 @@ ps: build  # pitstop, quick checkup during active development
 full: build  # run all lints, fixes, and tests on all files
 	$(TRIDENT) full
 
-psc: ps cuke  # complete pitstop, runs all fixes, lints, and tests
-
-test: build  ## runs all tests
-	$(TRIDENT) test
+test: ps cuke  ## runs all tests
 
 todo: ${RTA}  # lists all TODOs in the code
 	$(RIPGREP) --fixed-strings --glob='!Makefile' 'TODO' || true
