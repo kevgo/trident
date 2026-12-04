@@ -33,7 +33,7 @@ New config file:
   - unknown keys in the config file are now an error
   - the `ignore` config key is renamed to `ignore-files`
   - new `before` and `after` keys for fixes
-  - JSON-Schema for the config file is available at https://github.com/kevgo/trident/raw/refs/heads/main/docs/schema.json.
+  - JSON-Schema for the config file is available at https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json.
   - all tool definitions in the config file can now have an optional name
   - you can now enable/disable and ignore files for individual tools or operations of each tool
   - `commands.<name>.test` sets the tests that command runs when you omit `--test`, e.g. `"commands": { "pitstop": { "test": ["unit"] } }`
