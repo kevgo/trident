@@ -77,6 +77,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     }
 
     // stack-specific fixes
+    let mut sort_calls = determine_sort_calls(config, files_to_fix)?;
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_fix in files_to_fix.stacks() {
         let stack_type = stack_to_fix.stack.stack_type();
@@ -91,6 +92,8 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
                     .map(|tool_def| tool_def.to_call(Operation::Fix, Some(stack_type))),
             );
         }
+        // schedule keep-sorted before the formatters because sorting can leave files unformatted
+        stack_executables.extend(sort_calls.remove(&stack_type));
         // schedule either the override fixes or the default fixes
         if let Some(overrides) = stack_fixes.and_then(|sf| sf.replace.as_ref()) {
             stack_executables.extend(
@@ -122,28 +125,6 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
         add_custom_fixes(custom_fixes, &mut global);
     }
 
-    // keep-sorted
-    if let Some(keep_sorted_config) = config.keep_sorted() {
-        let fix_op = keep_sorted_config.operation(Operation::Fix);
-        if keep_sorted_config.enabled() && fix_op.is_none_or(Application::enabled) {
-            let mut keep_sorted_ignores = keep_sorted_config.ignore_files().to_vec();
-            if let Some(op_config) = fix_op {
-                keep_sorted_ignores.extend_from_slice(op_config.ignore_files());
-            }
-            let sort_result = keep_sorted::fix_commands(keep_sorted::FixCommandsArgs {
-                files_to_fix,
-                global_ignores: config.ignore_files.as_ref(),
-                keep_sorted_ignores: &keep_sorted_ignores,
-            })?;
-            for (stack_type, executable) in sort_result {
-                stacks_executables
-                    .entry(stack_type)
-                    .or_default()
-                    .push(executable);
-            }
-        }
-    }
-
     // convert to runnables and return
     let mut stack_specific = AHashMap::new();
     for (stack_type, stack_executables) in stacks_executables {
@@ -158,8 +139,32 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     })
 }
 
+/// provides the keep-sorted call for each stack that contains files to sort
+fn determine_sort_calls(
+    config: &Config,
+    files_to_fix: &FilesToFix,
+) -> Result<AHashMap<StackType, ToolCall>> {
+    let Some(keep_sorted_config) = config.keep_sorted() else {
+        return Ok(AHashMap::new());
+    };
+    let fix_op = keep_sorted_config.operation(Operation::Fix);
+    if !keep_sorted_config.enabled() || !fix_op.is_none_or(Application::enabled) {
+        return Ok(AHashMap::new());
+    }
+    let mut keep_sorted_ignores = keep_sorted_config.ignore_files().to_vec();
+    if let Some(op_config) = fix_op {
+        keep_sorted_ignores.extend_from_slice(op_config.ignore_files());
+    }
+    let sort_calls = keep_sorted::fix_commands(keep_sorted::FixCommandsArgs {
+        files_to_fix,
+        global_ignores: config.ignore_files.as_ref(),
+        keep_sorted_ignores: &keep_sorted_ignores,
+    })?;
+    Ok(sort_calls.into_iter().collect())
+}
+
 /// adds the custom fixes defined in the config file to the global fix collection
-pub(crate) fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCall>) {
+fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCall>) {
     for fix in custom_fixes {
         global.push(ToolCall {
             operation: Operation::Fix,
