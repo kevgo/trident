@@ -6,7 +6,8 @@
       "ignore-files": [
         "README.md",
         "src/apps/keep_sorted.rs",
-        "features/commands/pitstop/keep_sorted.feature"
+        "features/commands/pitstop/keep_sorted.feature",
+        "features/stacks/go/keep_sorted.feature"
       ]
     },
     "taplo": {
