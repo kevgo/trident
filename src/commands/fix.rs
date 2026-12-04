@@ -77,7 +77,6 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     }
 
     // stack-specific fixes
-    let mut sort_calls = determine_sort_calls(config, files_to_fix)?;
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_fix in files_to_fix.stacks() {
         let stack_type = stack_to_fix.stack.stack_type();
@@ -93,6 +92,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
             );
         }
         // schedule keep-sorted before the formatters because sorting can leave files unformatted
+        let mut sort_calls = determine_sort_calls(config, files_to_fix)?;
         stack_executables.extend(sort_calls.remove(&stack_type));
         // schedule either the override fixes or the default fixes
         if let Some(overrides) = stack_fixes.and_then(|sf| sf.replace.as_ref()) {
