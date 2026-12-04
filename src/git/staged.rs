@@ -207,7 +207,7 @@ mod tests {
             fs::write(repo.file_path("my file.txt"), "v1").unwrap();
             repo.git_command().args(["add", "my file.txt"]).run()?;
             repo.git_command()
-                .args(["commit", "--quiet", "--message=init"])
+                .args(["commit", "--quiet", "--no-gpg-sign", "--message=init"])
                 .run()?;
             fs::write(repo.file_path("my file.txt"), "v2").unwrap();
             repo.git_command().args(["add", "my file.txt"]).run()?;

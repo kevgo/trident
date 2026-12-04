@@ -53,6 +53,7 @@ mod tests {
                 .args([
                     "commit",
                     "--quiet",
+                    "--no-gpg-sign",
                     "--message=feature-1-commit",
                     "--allow-empty",
                 ])
@@ -65,6 +66,7 @@ mod tests {
                 .args([
                     "commit",
                     "--quiet",
+                    "--no-gpg-sign",
                     "--message=feature-2-commit",
                     "--allow-empty",
                 ])
@@ -90,6 +92,7 @@ mod tests {
                 .args([
                     "commit",
                     "--quiet",
+                    "--no-gpg-sign",
                     "--message=child-commit",
                     "--allow-empty",
                 ])
@@ -101,6 +104,7 @@ mod tests {
                 .args([
                     "commit",
                     "--quiet",
+                    "--no-gpg-sign",
                     "--message=parent-commit",
                     "--allow-empty",
                 ])
@@ -126,7 +130,13 @@ mod tests {
                 .args(["checkout", "--quiet", "-b", "feature"])
                 .run()?;
             repo.git_command()
-                .args(["commit", "--quiet", "--message=feature", "--allow-empty"])
+                .args([
+                    "commit",
+                    "--quiet",
+                    "--no-gpg-sign",
+                    "--message=feature",
+                    "--allow-empty",
+                ])
                 .run()?;
             let have = repo.merge_base("origin/main");
             let want = Some(base);
@@ -153,7 +163,13 @@ mod tests {
                 .args(["checkout", "--quiet", "--orphan", "other"])
                 .run()?;
             repo.git_command()
-                .args(["commit", "--quiet", "--message=unrelated", "--allow-empty"])
+                .args([
+                    "commit",
+                    "--quiet",
+                    "--no-gpg-sign",
+                    "--message=unrelated",
+                    "--allow-empty",
+                ])
                 .run()?;
             let have = repo.merge_base(&default_branch);
             let want = None;

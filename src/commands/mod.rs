@@ -275,7 +275,7 @@ mod tests {
             .run()
             .unwrap();
         repo.git_command()
-            .args(["commit", "--quiet", "--message=Delete"])
+            .args(["commit", "--quiet", "--no-gpg-sign", "--message=Delete"])
             .run()
             .unwrap();
         let no_flag = ScopeFlag { scope: None };
