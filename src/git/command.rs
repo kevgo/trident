@@ -104,9 +104,9 @@ mod tests {
         #[test]
         fn args_with_spaces() {
             let mut give = Command::new("git");
-            give.args(["commit", "-m", "hello world"]);
+            give.args(["commit", "--no-gpg-sign", "-m", "hello world"]);
             let have = command_text(&give);
-            pretty::assert_eq!(have, "git commit -m 'hello world'");
+            pretty::assert_eq!(have, "git commit --no-gpg-sign -m 'hello world'");
         }
     }
 }

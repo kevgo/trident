@@ -9,7 +9,14 @@ impl Repo {
     #[cfg(test)]
     pub(crate) fn commit_empty(&self, message: &str) -> Result<()> {
         self.git_command()
-            .args(["commit", "--quiet", "--message", message, "--allow-empty"])
+            .args([
+                "commit",
+                "--quiet",
+                "--no-gpg-sign",
+                "--message",
+                message,
+                "--allow-empty",
+            ])
             .run()
     }
 }

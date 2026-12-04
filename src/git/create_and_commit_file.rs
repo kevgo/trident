@@ -19,6 +19,7 @@ impl Repo {
             .args([
                 "commit",
                 "--quiet",
+                "--no-gpg-sign",
                 "--message",
                 &format!("add file {name}"),
             ])

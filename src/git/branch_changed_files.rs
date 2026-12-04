@@ -97,7 +97,7 @@ mod tests {
             .args(["mv", "renamed-in-commit.md", "new-name.md"])
             .run()?;
         repo.git_command()
-            .args(["commit", "--quiet", "--message=Remove"])
+            .args(["commit", "--quiet", "--no-gpg-sign", "--message=Remove"])
             .run()?;
         fs::remove_file(repo.file_path("deleted-uncommitted.md")).unwrap();
         let have = repo.branch_changes()?;
@@ -133,7 +133,7 @@ mod tests {
             .args(["rm", "--quiet", "file.md"])
             .run()?;
         repo.git_command()
-            .args(["commit", "--quiet", "--message=Remove"])
+            .args(["commit", "--quiet", "--no-gpg-sign", "--message=Remove"])
             .run()?;
         repo.create_unstaged_file("file.md");
         let have = repo.branch_changes()?;
@@ -278,7 +278,7 @@ mod tests {
             std::fs::write(repo.file_path("changed.txt"), "changed").unwrap();
             repo.git_command().args(["add", "changed.txt"]).run()?;
             repo.git_command()
-                .args(["commit", "--quiet", "--message=Remove"])
+                .args(["commit", "--quiet", "--no-gpg-sign", "--message=Remove"])
                 .run()?;
             let have = repo.branch_committed_changes()?;
             let want = FileChanges(vec![
