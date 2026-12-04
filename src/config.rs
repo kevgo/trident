@@ -18,7 +18,7 @@ pub const CONFIG_FILENAMES: [&str; 2] = ["trident.json", FILENAME];
 
 /// VS Code / JSON language-server schema URL for `trident.json`
 pub const SCHEMA_URL: &str =
-    "https://github.com/kevgo/trident/raw/refs/heads/main/docs/schema.json";
+    "https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json";
 
 #[derive(Debug, Default, Deserialize, JsonSchema, PartialEq)]
 #[serde(deny_unknown_fields)]
