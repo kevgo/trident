@@ -106,6 +106,7 @@ update-readme-stacks: ${RTA}  # updates the "Supported stacks" section in README
 update: ${RTA}  # updates all dependencies
 	cargo install cargo-edit cargo-machete
 	cargo machete
+	cargo update
 	cargo upgrade
 	$(RTA) --update
 
