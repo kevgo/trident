@@ -1,18 +1,18 @@
 # more info at https://github.com/kevgo/run-that-app
 
 actionlint 1.7.12
-biome 2.6.4
+biome 2.6.10
 contest 0.5.0
 cucumber-sort 0.2.0
 delete-empty-folders 0.0.2
 gherkin-lint 4.2.4
 ghokin 3.10.0
-keep-sorted 0.10.0
+keep-sorted 0.11.0
 node 26.13.0
-ripgrep 15.2.0
-ruff 0.17.3
-rumdl 0.3.2
-shellcheck 0.11.0
-shfmt 3.14.1
+ripgrep 16.0.0
+ruff 0.17.6
+rumdl 0.3.10
+shellcheck 0.12.0
+shfmt 3.15.0
 taplo 0.10.0
 yamlfmt 0.21.0
