@@ -4,6 +4,7 @@
   - update [CHANGELOG.md](../CHANGELOG.md)
   - update all occurrences of `0.2.0`
   - ship into `main`
+
 - create a new tag:
 
   ```bash
