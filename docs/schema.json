@@ -128,6 +128,10 @@
     "StackConfig": {
       "type": "object",
       "properties": {
+        "enabled": {
+          "description": "enable or disable all tools of this stack (missing config means enabled)\n\nTrident still detects the files of a disabled stack,\nso that applications of other stacks can check for their existence.",
+          "type": ["boolean", "null"]
+        },
         "lint": {
           "description": "customize the lints for this stack",
           "anyOf": [

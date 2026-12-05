@@ -145,6 +145,15 @@ impl Config {
         self.stacks.as_ref()?.get(&stack_type)
     }
 
+    /// whether the given stack is enabled (missing config means enabled)
+    ///
+    /// Trident runs no tools of disabled stacks.
+    #[must_use]
+    pub fn stack_enabled(&self, stack_type: StackType) -> bool {
+        self.stack_config(stack_type)
+            .is_none_or(StackConfig::enabled)
+    }
+
     /// provides keep-sorted configuration if present
     #[must_use]
     pub fn keep_sorted(&self) -> Option<&ApplicationWithFile> {
@@ -208,6 +217,9 @@ impl Config {
     fn stack_tests(&self, stacks: &StacksToTest) -> Vec<NonEmpty<ToolCall>> {
         let mut result = Vec::new();
         for stack_type in stacks.stack_types() {
+            if !self.stack_enabled(stack_type) {
+                continue;
+            }
             if let Some(tests) = self
                 .stack_config(stack_type)
                 .and_then(|stack_config| stack_config.test.as_ref())
@@ -222,10 +234,11 @@ impl Config {
     fn has_stack_tests(&self) -> bool {
         self.stacks.as_ref().is_some_and(|stacks| {
             stacks.values().any(|stack_config| {
-                stack_config
-                    .test
-                    .as_ref()
-                    .is_some_and(|tests| !tests.is_empty())
+                stack_config.enabled()
+                    && stack_config
+                        .test
+                        .as_ref()
+                        .is_some_and(|tests| !tests.is_empty())
             })
         })
     }
@@ -336,6 +349,13 @@ fn to_sequences<'a>(
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct StackConfig {
+    /// enable or disable all tools of this stack (missing config means enabled)
+    ///
+    /// Trident still detects the files of a disabled stack,
+    /// so that applications of other stacks can check for their existence.
+    #[serde(alias = "enable")]
+    pub enabled: Option<bool>,
+
     /// customize the lints for this stack
     pub lint: Option<StackLints>,
 
@@ -344,6 +364,14 @@ pub struct StackConfig {
 
     /// define functional tests for this stack
     pub test: Option<Vec<ToolDefinition>>,
+}
+
+impl StackConfig {
+    /// whether this stack is enabled (missing config means enabled)
+    #[must_use]
+    pub fn enabled(&self) -> bool {
+        self.enabled.unwrap_or(true)
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq)]
@@ -765,6 +793,7 @@ mod tests {
                 stacks: Some(stack_map(
                     StackType::Python,
                     StackConfig {
+                        enabled: None,
                         lint: Some(StackLints {
                             add: Some(vec![ToolDefinition {
                                 name: Some(S("mypy")),
@@ -778,6 +807,48 @@ mod tests {
                 )),
                 global_test: None,
                 commands: None,
+            };
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn stack_disabled() {
+            let give = r#"
+{
+  "stacks": {
+    "json": {
+      "enabled": false
+    }
+  }
+}
+"#;
+            let have = Config::parse(give, "test.json").unwrap();
+            let want = Config {
+                stacks: Some(stack_map(
+                    StackType::Json,
+                    StackConfig {
+                        enabled: Some(false),
+                        ..Default::default()
+                    },
+                )),
+                ..Default::default()
+            };
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn stack_disabled_with_enable_alias() {
+            let give = r#"{ "stacks": { "json": { "enable": false } } }"#;
+            let have = Config::parse(give, "test.json").unwrap();
+            let want = Config {
+                stacks: Some(stack_map(
+                    StackType::Json,
+                    StackConfig {
+                        enabled: Some(false),
+                        ..Default::default()
+                    },
+                )),
+                ..Default::default()
             };
             pretty::assert_eq!(have, want);
         }
@@ -805,6 +876,7 @@ mod tests {
                 stacks: Some(stack_map(
                     StackType::Rust,
                     StackConfig {
+                        enabled: None,
                         lint: Some(StackLints {
                             replace: Some(vec![ToolDefinition {
                                 name: Some(S("Clippy")),
@@ -845,6 +917,7 @@ mod tests {
                 stacks: Some(stack_map(
                     StackType::Python,
                     StackConfig {
+                        enabled: None,
                         lint: Some(StackLints {
                             add: Some(vec![ToolDefinition {
                                 name: Some(S("mypy")),
@@ -892,6 +965,7 @@ mod tests {
                 stacks: Some(stack_map(
                     StackType::Css,
                     StackConfig {
+                        enabled: None,
                         lint: Some(StackLints {
                             add: Some(vec![ToolDefinition {
                                 name: Some(S("stylelint")),
@@ -1936,6 +2010,44 @@ mod tests {
         }
     }
 
+    mod stack_enabled {
+        use crate::config::Config;
+        use crate::domain::StackType;
+
+        #[test]
+        fn no_config() {
+            let config = Config::default();
+            assert!(config.stack_enabled(StackType::Json));
+        }
+
+        #[test]
+        fn stack_without_enabled_setting() {
+            let config = Config::parse(r#"{ "stacks": { "json": {} } }"#, "test.json").unwrap();
+            assert!(config.stack_enabled(StackType::Json));
+        }
+
+        #[test]
+        fn enabled() {
+            let config = Config::parse(
+                r#"{ "stacks": { "json": { "enabled": true } } }"#,
+                "test.json",
+            )
+            .unwrap();
+            assert!(config.stack_enabled(StackType::Json));
+        }
+
+        #[test]
+        fn disabled() {
+            let config = Config::parse(
+                r#"{ "stacks": { "json": { "enabled": false } } }"#,
+                "test.json",
+            )
+            .unwrap();
+            assert!(!config.stack_enabled(StackType::Json));
+            assert!(config.stack_enabled(StackType::Toml));
+        }
+    }
+
     mod test_sequences {
         use crate::config::{Config, DefaultTests, StackConfig, ToolDefinition};
         use crate::domain::{Operation, StackType, StacksToTest};
@@ -2060,6 +2172,44 @@ mod tests {
                 )
                 .unwrap();
             pretty::assert_eq!(have.len(), 1);
+        }
+
+        #[test]
+        fn skips_tests_of_disabled_stacks() {
+            let mut config = config();
+            if let Some(stacks) = config.stacks.as_mut()
+                && let Some(rust) = stacks.get_mut(&StackType::Rust)
+            {
+                rust.enabled = Some(false);
+            }
+            let stacks: StacksToTest = [StackType::Markdown, StackType::Rust].into_iter().collect();
+            let have = run(&config, &[], DefaultTests::None, &stacks);
+            let want = vec![(Operation::Test, Some(StackType::Markdown), S("markdown"))];
+            pretty::assert_eq!(have, want);
+        }
+
+        #[test]
+        fn does_not_load_stacks_if_only_disabled_stacks_define_tests() {
+            let config = Config {
+                stacks: Some(AHashMap::from([(
+                    StackType::Rust,
+                    StackConfig {
+                        enabled: Some(false),
+                        test: Some(vec![tool("rust")]),
+                        ..Default::default()
+                    },
+                )])),
+                ..Default::default()
+            };
+            let have = config
+                .test_sequences(
+                    &[],
+                    |commands| commands.test.as_ref(),
+                    DefaultTests::None,
+                    || panic!("loaded the stacks to test"),
+                )
+                .unwrap();
+            pretty::assert_eq!(have.len(), 0);
         }
 
         #[test]

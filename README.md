@@ -261,6 +261,22 @@ They only run when files of that stack get changed.
 }
 ```
 
+## Disabling stacks
+
+Setting `enabled` to `false` for a stack makes Trident run none of its tools:
+no lints, fixes, unsafe fixes, or tests,
+including custom ones defined for that stack.
+
+```jsonc
+{
+  "stacks": {
+    "json": {
+      "enabled": false
+    }
+  }
+}
+```
+
 ## Supported stacks
 
 <!-- SUPPORTED-STACKS-START -->
@@ -419,6 +435,8 @@ The linked JSON-Schema provides help for supported settings.
   // configure the supported software stacks
   "stacks": {
     "css": {
+      // enable or disable all tools of this stack
+      "enabled": true,
       "lint": {
         "add": [
           {

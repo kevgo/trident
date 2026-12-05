@@ -60,6 +60,9 @@ pub fn determine_lints(
     let mut stack_specific: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_lint in files_to_lint.stacks() {
         let stack_type = stack_to_lint.stack.stack_type();
+        if !config.stack_enabled(stack_type) {
+            continue;
+        }
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stack_specific.entry(stack_type).or_default();
         // schedule either the override lints or the default lints
