@@ -145,9 +145,7 @@ impl Config {
         self.stacks.as_ref()?.get(&stack_type)
     }
 
-    /// whether the given stack is enabled (missing config means enabled)
-    ///
-    /// Trident runs no tools of disabled stacks.
+    /// allows disabling this stack
     #[must_use]
     pub fn stack_enabled(&self, stack_type: StackType) -> bool {
         self.stack_config(stack_type)
