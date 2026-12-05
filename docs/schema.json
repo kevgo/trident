@@ -128,6 +128,10 @@
     "StackConfig": {
       "type": "object",
       "properties": {
+        "enabled": {
+          "description": "allows you to disable this stack",
+          "type": ["boolean", "null"]
+        },
         "lint": {
           "description": "customize the lints for this stack",
           "anyOf": [
