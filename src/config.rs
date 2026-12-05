@@ -362,7 +362,7 @@ pub struct StackConfig {
 }
 
 impl StackConfig {
-    /// whether this stack is enabled (missing config means enabled)
+    /// indicates whether this stack is enabled
     #[must_use]
     pub fn enabled(&self) -> bool {
         self.enabled.unwrap_or(true)
