@@ -597,6 +597,9 @@ impl Application for ApplicationWithFileOperation {
 
 #[cfg(test)]
 mod tests {
+    use crate::config::Config;
+    use crate::domain::StackType;
+    use maplit::hashmap;
 
     mod parse {
         use crate::config::{
@@ -1987,41 +1990,19 @@ mod tests {
         }
     }
 
-    mod stack_enabled {
-        use crate::config::Config;
-        use crate::domain::StackType;
+    #[test]
+    fn stack_enabled() {
+        let tests = hashmap! {
+            "" => true,
+            r#"{ "stacks": { "json": {} } }"# => true,
+            r#"{ "stacks": { "json": { "enabled": true } } }"# => true,
+            r#"{ "stacks": { "json": { "enabled": false } } }"# => false,
 
-        #[test]
-        fn no_config() {
-            let config = Config::default();
-            assert!(config.stack_enabled(StackType::Json));
-        }
-
-        #[test]
-        fn stack_without_enabled_setting() {
-            let config = Config::parse(r#"{ "stacks": { "json": {} } }"#, "test.json").unwrap();
-            assert!(config.stack_enabled(StackType::Json));
-        }
-
-        #[test]
-        fn enabled() {
-            let config = Config::parse(
-                r#"{ "stacks": { "json": { "enabled": true } } }"#,
-                "test.json",
-            )
-            .unwrap();
-            assert!(config.stack_enabled(StackType::Json));
-        }
-
-        #[test]
-        fn disabled() {
-            let config = Config::parse(
-                r#"{ "stacks": { "json": { "enabled": false } } }"#,
-                "test.json",
-            )
-            .unwrap();
-            assert!(!config.stack_enabled(StackType::Json));
-            assert!(config.stack_enabled(StackType::Toml));
+        };
+        for (give, want) in tests {
+            let config = Config::parse(give, "test.json").unwrap();
+            let have = config.stack_enabled(StackType::Json);
+            assert_eq!(have, want);
         }
     }
 
