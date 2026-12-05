@@ -348,7 +348,6 @@ fn to_sequences<'a>(
 #[serde(deny_unknown_fields)]
 pub struct StackConfig {
     /// allows you to disable this stack
-    #[serde(alias = "enable")]
     pub enabled: Option<bool>,
 
     /// customize the lints for this stack
@@ -817,23 +816,6 @@ mod tests {
   }
 }
 "#;
-            let have = Config::parse(give, "test.json").unwrap();
-            let want = Config {
-                stacks: Some(stack_map(
-                    StackType::Json,
-                    StackConfig {
-                        enabled: Some(false),
-                        ..Default::default()
-                    },
-                )),
-                ..Default::default()
-            };
-            pretty::assert_eq!(have, want);
-        }
-
-        #[test]
-        fn stack_disabled_with_enable_alias() {
-            let give = r#"{ "stacks": { "json": { "enable": false } } }"#;
             let have = Config::parse(give, "test.json").unwrap();
             let want = Config {
                 stacks: Some(stack_map(
