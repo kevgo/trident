@@ -2,7 +2,7 @@ use super::pitstop::{RunTasksArgs, run_tasks};
 use super::{LoadFilesInScopeArgs, load_files_in_scope, load_stacks_to_test};
 use crate::cli::input::{CLIScope, RunArgsWithTestAndScope};
 use crate::config::{Config, DefaultTests};
-use crate::domain::{FilesToFix, FilesToLint, Result, UserError};
+use crate::domain::{Result, UserError};
 use crate::git::Repo;
 use std::process::ExitCode;
 
@@ -21,8 +21,6 @@ pub fn ci(
         ignores: &ignores,
     };
     let files_in_scope = load_files_in_scope(scope_args);
-    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
-    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
     let args_show = run.with_default_show(conc::Show::Output);
     let tests = config.test_sequences(
         &test,
@@ -33,8 +31,8 @@ pub fn ci(
     let exit_code = run_tasks(RunTasksArgs {
         run: &args_show,
         config: &config,
-        files_to_fix: &files_to_fix,
-        files_to_lint: &files_to_lint,
+        files_in_scope,
+        ignores: &ignores,
         repo: repo.as_ref(),
         tests,
     })?;
