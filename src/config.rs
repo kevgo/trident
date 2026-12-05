@@ -347,10 +347,7 @@ fn to_sequences<'a>(
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct StackConfig {
-    /// enable or disable all tools of this stack (missing config means enabled)
-    ///
-    /// Trident still detects the files of a disabled stack,
-    /// so that applications of other stacks can check for their existence.
+    /// allows you to disable this stack
     #[serde(alias = "enable")]
     pub enabled: Option<bool>,
 
