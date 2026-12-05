@@ -221,6 +221,9 @@ pub(crate) fn main_fixes(
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_fix in files_to_fix.stacks() {
         let stack_type = stack_to_fix.stack.stack_type();
+        if !config.stack_enabled(stack_type) {
+            continue;
+        }
         let stack_config = config.stack_config(stack_type);
         let stack_executables = stacks_executables.entry(stack_type).or_default();
         let stack_fixes = stack_config.and_then(|stack_config| stack_config.fix.as_ref());
