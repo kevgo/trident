@@ -145,7 +145,7 @@ impl Config {
         self.stacks.as_ref()?.get(&stack_type)
     }
 
-    /// allows disabling this stack
+    /// indicates whether the given stack is enabled
     #[must_use]
     pub fn stack_enabled(&self, stack_type: StackType) -> bool {
         self.stack_config(stack_type)
