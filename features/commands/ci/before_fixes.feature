@@ -12,9 +12,7 @@ Feature: "trident ci" also fixes and lints the files that the "before" fixes cre
       """
       {
         "stacks": {
-          "json": {
-            "enabled": false
-          },
+          "json": { "enabled": false },
           "markdown": {
             "fix": {
               "before": [
