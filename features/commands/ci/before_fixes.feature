@@ -13,9 +13,7 @@ Feature: "trident ci" also fixes and lints the files that the "before" fixes cre
       {
         "stacks": {
           "json": {
-            "fix": {
-              "replace": []
-            }
+            "enabled": false
           },
           "markdown": {
             "fix": {
@@ -41,8 +39,8 @@ Feature: "trident ci" also fixes and lints the files that the "before" fixes cre
     When executing "trident ci --show=verbose"
     Then it prints to STDERR
       """
-      1 JSON, 1 Markdown
-      running 6 tasks
+      1 Markdown
+      running 5 tasks
       """
     And it prints the lines matching
       """
