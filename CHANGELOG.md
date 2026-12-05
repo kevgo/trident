@@ -1,5 +1,11 @@
 # Trident changelog
 
+## Unreleased
+
+#### New Features
+
+- disable entire stacks via `"enabled": false` in the stack's config section: Trident runs no tools for disabled stacks, but still detects their files
+
 ## 0.2.1
 
 - uses the GitHub CDN to download the JSON Schema file
