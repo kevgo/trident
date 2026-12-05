@@ -74,12 +74,12 @@ Feature: disable a stack
     And it prints the lines matching
       """
       lint Markdown \(tikibase\)
-      tikibase check$
+      tikibase(.exe)? check$
       """
     And it prints the lines matching
       """
       lint Markdown \(rumdl\)
-      rumdl check one.md two.md$
+      rumdl(.exe)? check one.md two.md$
       """
     And it does not print
       """
@@ -102,12 +102,12 @@ Feature: disable a stack
     And it prints the lines matching
       """
       fix Markdown \(tikibase\)
-      tikibase fix$
+      tikibase(.exe)? fix$
       """
     And it prints the lines matching
       """
       fix Markdown \(rumdl\)
-      rumdl fmt one.md two.md$
+      rumdl(.exe)? fmt one.md two.md$
       """
     And it does not print
       """
