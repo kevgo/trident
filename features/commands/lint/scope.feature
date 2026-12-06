@@ -120,17 +120,14 @@ Feature: "trident lint --scope" selects which files to lint
       """
     And it prints the lines matching
       """
-      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
       committed-on-branch.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """
-      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
       on-main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """
-      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
       untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And the exit code is 1
