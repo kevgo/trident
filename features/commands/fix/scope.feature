@@ -22,16 +22,19 @@ Feature: "trident fix --scope" selects which files to format
       """
 
   Scenario: --scope=uncommitted formats only uncommitted files
-    When executing "trident fix --scope=uncommitted --show=output"
+    When executing "trident fix --scope=uncommitted --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
+      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
@@ -51,19 +54,18 @@ Feature: "trident fix --scope" selects which files to format
       """
 
   Scenario: --scope=branch formats files changed on the current branch
-    When executing "trident fix --scope=branch --show=output"
+    When executing "trident fix --scope=branch --show=verbose"
     Then it prints to STDERR
       """
       2 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md untracked.md$
       """
     And it does not print
       """
@@ -91,23 +93,18 @@ Feature: "trident fix --scope" selects which files to format
       """
 
   Scenario: --scope=all formats all files
-    When executing "trident fix --scope=all --show=output"
+    When executing "trident fix --scope=all --show=verbose"
     Then it prints to STDERR
       """
       3 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md on-main.md untracked.md$
       """
     And the exit code is 0
     And file "committed-on-branch.md" now has content

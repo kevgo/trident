@@ -31,19 +31,21 @@ Feature: stack-specific tests
       """
       # committed Markdown code on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And it does not print
@@ -86,19 +88,21 @@ Feature: stack-specific tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running global tests'$
       running global tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -125,19 +129,21 @@ Feature: stack-specific tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (one)
+      test Rust \(one\)
+      sh(\.exe)? -c 'echo first Rust test'$
       first Rust test
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (echo unnamed Rust test)
+      test Rust \(echo unnamed Rust test\)
+      sh(\.exe)? -c 'echo unnamed Rust test'$
       unnamed Rust test
       """
     And the exit code is 0
@@ -163,14 +169,15 @@ Feature: stack-specific tests
       """
       // Rust code
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (failing)
+      test Rust \(failing\)
+      sh(\.exe)? -c 'echo stack test failed && exit 4'$
       stack test failed
       """
     And the exit code is 4
@@ -209,14 +216,15 @@ Feature: stack-specific tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident test --test=unit --show=output"
+    When executing "trident test --test=unit --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running global tests'$
       running global tests
       """
     And it does not print
@@ -292,19 +300,21 @@ Feature: stack-specific tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running global unit tests'$
       running global unit tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And it does not print
@@ -335,7 +345,7 @@ Feature: stack-specific tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -371,7 +381,7 @@ Feature: stack-specific tests
       // committed Rust code on main branch
       """
     And I ran "git rm vendor/main.rs"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

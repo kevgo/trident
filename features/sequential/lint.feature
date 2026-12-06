@@ -13,16 +13,18 @@ Feature: run lints sequentially
         ]
       }
       """
-    When executing "trident lint --sequential --show=output"
+    When executing "trident lint --sequential --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      lint all (slow)
+      lint all \(slow\)
+      sh(\.exe)? -c 'sleep 0.3 && echo slow done'$
       slow done
-      lint all (fast)
+      lint all \(fast\)
+      sh(\.exe)? -c 'echo fast done'$
       fast done
       """
     And the exit code is 0

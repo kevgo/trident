@@ -37,16 +37,20 @@ Feature: sort Go files before formatting them
       	// keep-sorted end
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Go
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Go (keep-sorted)
-      fix Go (gofumpt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Go \(keep-sorted\)
+      keep-sorted(\.exe)? main.go$
+      fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go$
       main.go
       """
     And the exit code is 0

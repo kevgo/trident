@@ -14,15 +14,18 @@ Feature: precommit TOML
       key = "value"
       """
     And I ran "git add main.toml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
       """
     And the exit code is 0
     And file "main.toml" is unchanged
@@ -42,15 +45,18 @@ Feature: precommit TOML
       key =     "other"
       """
     And I ran "git add main.toml other.toml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       2 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml other.toml$
       """
     And the exit code is 0
     And file "main.toml" now has content
@@ -74,15 +80,18 @@ Feature: precommit TOML
       key = "
       """
     And I ran "git add main.toml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
       error: invalid TOML
       """
     And the exit code is 0

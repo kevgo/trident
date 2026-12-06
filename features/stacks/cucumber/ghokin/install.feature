@@ -9,14 +9,17 @@ Feature: install Ghokin
         Scenario:   bar
           Given a step
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/antham/ghokin/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Cucumber (Ghokin)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Cucumber \(Ghokin\)
+      ghokin(\.exe)? fmt replace main.feature$
       "main.feature" formatted
       """
     And the exit code is 0

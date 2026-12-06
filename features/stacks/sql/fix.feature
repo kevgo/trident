@@ -43,15 +43,16 @@ Feature: fix SQL
       """
       select id, name from two
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 SQL
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix SQL (sqlfmt)
+      fix SQL \(sqlfmt\)
+      sqlfmt(\.exe)? one.sql two.sql$
       2 files left unchanged.
       """
     And the exit code is 0
@@ -71,7 +72,7 @@ Feature: fix SQL
       """
       SELECT            id, name FROM two
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 SQL
@@ -80,6 +81,7 @@ Feature: fix SQL
     And it prints the lines matching
       """
       fix SQL \(sqlfmt\)
+      sqlfmt(\.exe)? one.sql two.sql$
       2 files formatted.
       0 files left unchanged.
       one.sql formatted.
@@ -108,7 +110,7 @@ Feature: fix SQL
       """
       SELECT FROM "
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 SQL
@@ -117,6 +119,7 @@ Feature: fix SQL
     And it prints the lines matching
       """
       fix SQL \(sqlfmt\)
+      sqlfmt(\.exe)? one.sql two.sql$
       2 files had errors while formatting.
       0 files left unchanged.
       one.sql
@@ -137,7 +140,7 @@ Feature: fix SQL
       """
       CREATE TABLE orders (id INT, total DECIMAL(10,2));
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

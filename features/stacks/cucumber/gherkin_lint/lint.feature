@@ -60,15 +60,16 @@ Feature: lint Cucumber
         Scenario: one
           Given a step
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Cucumber
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      lint Cucumber (gherkin-lint)
+      lint Cucumber \(gherkin-lint\)
+      gherkin-lint(\.cmd)? '?features[/\\]one.feature'?$
       """
     And the exit code is 0
     And file "features/one.feature" is unchanged
@@ -85,15 +86,16 @@ Feature: lint Cucumber
         Scenario: one
                   Given a step
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Cucumber
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Cucumber (gherkin-lint)
+      lint Cucumber \(gherkin-lint\)
+      gherkin-lint(\.cmd)? '?features[/\\]one.feature'?$
         4    Wrong indentation for "given", expected indentation level of 4, but got 12    indentation
       """
     And the exit code is 1
@@ -108,16 +110,17 @@ Feature: lint Cucumber
       """
       Feat
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Cucumber
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Cucumber (gherkin-lint)
-        1    (1:1): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'    unexpected-error
+      lint Cucumber \(gherkin-lint\)
+      gherkin-lint(\.cmd)? '?features[/\\]one.feature'?$
+        1    \(1:1\): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'    unexpected-error
       """
     And the exit code is 1
     And file "features/one.feature" is unchanged

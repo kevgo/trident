@@ -24,16 +24,20 @@ Feature: pitstop JSONC
       """
       {  "key"  :  "other"  } // comment
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 JSONC
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSONC (Biome)
-      lint JSONC (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSONC \(Biome\)
+      biome(\.exe)? format --write main.jsonc other.jsonc$
+      lint JSONC \(Biome\)
+      biome(\.exe)? lint main.jsonc other.jsonc$
       """
     And the exit code is 0
     And file "main.jsonc" now has content
@@ -54,7 +58,7 @@ Feature: pitstop JSONC
       """
       { "key":
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 JSONC
@@ -62,7 +66,10 @@ Feature: pitstop JSONC
       """
     And it prints the lines matching
       """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       fix JSONC \(Biome\)
+      biome(\.exe)? format --write main.jsonc$
       Expected an array, an object, or a literal but instead found the end of the file.
       """
     And the exit code is 1

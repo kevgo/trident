@@ -20,20 +20,24 @@ Feature: run a pitstop sequentially
         ]
       }
       """
-    When executing "trident pitstop --sequential --test=unit --show=output"
+    When executing "trident pitstop --sequential --test=unit --show=verbose"
     Then it prints to STDERR
       """
       running 4 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      fix all (my fix)
+      fix all \(my fix\)
+      sh(\.exe)? -c 'echo my fix done'$
       my fix done
-      lint all (slow lint)
+      lint all \(slow lint\)
+      sh(\.exe)? -c 'sleep 0.3 && echo slow lint done'$
       slow lint done
-      lint all (fast lint)
+      lint all \(fast lint\)
+      sh(\.exe)? -c 'echo fast lint done'$
       fast lint done
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo unit done'$
       unit done
       """
     And the exit code is 0

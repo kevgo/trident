@@ -23,7 +23,7 @@ Feature: "trident fix" skips disabled applications
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
@@ -32,6 +32,13 @@ Feature: "trident fix" skips disabled applications
     And it prints the block
       """
       delete empty folders
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And it does not print
       """
@@ -55,7 +62,7 @@ Feature: "trident fix" skips disabled applications
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 TOML
@@ -64,6 +71,16 @@ Feature: "trident fix" skips disabled applications
     And it prints the block
       """
       Taplo
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
+      """
+    And it prints the lines matching
+      """
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format config.toml$
       """
     And it does not print
       """

@@ -13,15 +13,16 @@ Feature: lint Dockerfile
       FROM alpine:3.20
       USER 65534
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Dockerfile
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Dockerfile (hadolint)
+      lint Dockerfile \(hadolint\)
+      hadolint(\.exe)? Dockerfile$
       """
     And the exit code is 0
     And file "Dockerfile" is unchanged
@@ -42,7 +43,7 @@ Feature: lint Dockerfile
 
       WORKDIR other
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 Dockerfile
@@ -51,6 +52,7 @@ Feature: lint Dockerfile
     And it prints the lines matching
       """
       lint Dockerfile \(hadolint\)
+      hadolint(\.exe)? Dockerfile '?subdir[/\\]Dockerfile'?$
       Dockerfile:2 DL3000 error: Use absolute WORKDIR
       subdir[/\\]Dockerfile:3 DL3000 error: Use absolute WORKDIR
       """

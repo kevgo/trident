@@ -35,14 +35,15 @@ Feature: install Tikibase
       # Two
       [one](one.md)
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/kevgo/tikibase/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Markdown (tikibase)
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
       """
     And the exit code is 0
     And file "run-that-app" now has an additional line matching

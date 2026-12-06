@@ -14,16 +14,20 @@ Feature: pitstop CSS
         color : red ;
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix CSS (Biome)
-      lint CSS (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css$
+      lint CSS \(Biome\)
+      biome(\.exe)? lint main.css$
       """
     And the exit code is 0
     And file "main.css" now has content
@@ -44,16 +48,20 @@ Feature: pitstop CSS
         colr: blue;
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix CSS (Biome)
-      lint CSS (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css$
+      lint CSS \(Biome\)
+      biome(\.exe)? lint main.css$
       Found 1 error.
         × Unknown property is not allowed.
       """
