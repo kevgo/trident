@@ -21,15 +21,16 @@ Feature: "trident lint" skips disabled applications
         }
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint JSON (Biome)
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print
       """

@@ -22,14 +22,15 @@ Feature: pitstop --test runs selected tests
         ]
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       """
     And it does not print
       """
@@ -63,14 +64,17 @@ Feature: pitstop --test runs selected tests
         }
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running unit tests'$
       running unit tests
       """
     And it does not print
@@ -101,14 +105,17 @@ Feature: pitstop --test runs selected tests
         }
       }
       """
-    When executing "trident pitstop --test=cuke --show=output"
+    When executing "trident pitstop --test=cuke --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (cuke)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test all \(cuke\)
+      sh(\.exe)? -c 'echo running cuke tests'$
       running cuke tests
       """
     And it does not print
@@ -135,19 +142,23 @@ Feature: pitstop --test runs selected tests
         ]
       }
       """
-    When executing "trident pitstop --test=unit+cuke --show=output"
+    When executing "trident pitstop --test=unit+cuke --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running unit tests'$
       running unit tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (cuke)
+      test all \(cuke\)
+      sh(\.exe)? -c 'echo running cuke tests'$
       running cuke tests
       """
     And it does not print
@@ -178,15 +189,22 @@ Feature: pitstop --test runs selected tests
       echo "custom test failed"
       exit 4
       """
-    When executing "trident pitstop --test=failing --show=output"
+    When executing "trident pitstop --test=failing --show=verbose"
     Then it prints this regex to STDERR
       """
       1 Shell
       running [34] tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (failing)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write '?tests[/\\]fail.sh'?$
+      lint Shell \(ShellCheck\)
+      shellcheck(\.exe)? '?tests[/\\]fail.sh'?$
+      test all \(failing\)
+      sh(\.exe)? -c tests/fail.sh$
       custom test failed
       """
     And the exit code is 4

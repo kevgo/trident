@@ -28,14 +28,17 @@ Feature: install sqlfmt
       """
       SELECT    id, name FROM one
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/tconbeer/sqlfmt/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix SQL (sqlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix SQL \(sqlfmt\)
+      sqlfmt(\.exe)? one.sql$
       1 file formatted.
       one.sql formatted.
       """

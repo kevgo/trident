@@ -44,15 +44,18 @@ Feature: stack-scoped custom fixes
       print("world")
       """
     And I ran "git add main.py"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 Python
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Python (my python fix)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Python \(my python fix\)
+      sh(\.exe)? -c fixes/python.sh$
       PYTHON FIX RAN
       """
     And the exit code is 0
@@ -68,16 +71,18 @@ Feature: stack-scoped custom fixes
       # New one
       """
     And I ran "git add one.md"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      fix Markdown (rumdl)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt one.md$
       """
     And it does not print
       """

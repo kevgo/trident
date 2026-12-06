@@ -24,18 +24,25 @@ Feature: unsafe-fix Python
       """
 
   Scenario: fix-unsafe
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 Python, 1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes main.py$
+      Found 1 error \(1 fixed, 0 remaining\).
+      format Python \(Ruff\)
+      ruff(\.exe)? format main.py$
       1 file left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And the exit code is 0
     And file "main.py" now has content
@@ -56,18 +63,25 @@ Feature: unsafe-fix Python
       """
 
   Scenario: fix
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Python, 1 TOML
       running 4 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      fix Python (Ruff)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Python \(Ruff\)
+      ruff(\.exe)? check --fix main.py$
       B006 Do not use mutable data structures for argument defaults
-      No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+      No fixes available \(1 hidden fix can be enabled with the `--unsafe-fixes` option\).
+      """
+    And it prints the lines matching
+      """
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format ruff.toml$
       """
     And the exit code is 1
     And file "main.py" is unchanged

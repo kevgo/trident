@@ -27,20 +27,27 @@ Feature: stack-specific lints
       """
       # some Python code
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Python
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Python (Ruff)
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Python (my lint)
+      lint Python \(my lint\)
+      sh(\.exe)? -c 'echo MY LINT RAN'$
       MY LINT RAN
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -67,16 +74,22 @@ Feature: stack-specific lints
       """
       # some Python code
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Python
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Python (my lint)
+      lint Python \(my lint\)
+      sh(\.exe)? -c 'echo MY LINT RAN'$
       MY LINT RAN
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print any of these lines
       """
@@ -105,15 +118,16 @@ Feature: stack-specific lints
       """
       # some Python code
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint JSON (Biome)
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print any of these lines
       """
@@ -140,15 +154,16 @@ Feature: stack-specific lints
         }
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint JSON (Biome)
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print any of these lines
       """

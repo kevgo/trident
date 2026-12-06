@@ -36,15 +36,21 @@ Feature: disable an application's lint operation
       """
 
   Scenario: lint skips the application
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check other.md$
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print
       """

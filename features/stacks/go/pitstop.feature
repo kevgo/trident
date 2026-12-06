@@ -22,17 +22,21 @@ Feature: pitstop Go
       fmt.Println("Hello")
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Go
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Go (gofumpt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go$
       main.go
-      lint Go (golangci-lint)
+      lint Go \(golangci-lint\)
+      golangci-lint(\.exe)? run --allow-parallel-runners$
       """
     And the exit code is 0
     And file "main.go" now has content
@@ -67,7 +71,7 @@ Feature: pitstop Go
       fmt.Printf(    "Other")
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 Go
@@ -79,8 +83,12 @@ Feature: pitstop Go
       """
     And it prints the lines matching
       """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go other.go$
       lint Go \(golangci-lint\)
+      golangci-lint(\.exe)? run --allow-parallel-runners$
       .*found packages main \(main.go\) and other \(other.go\) in .*
       """
     And the exit code is failure

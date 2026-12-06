@@ -98,7 +98,7 @@ Feature: "trident fix-unsafe" correctly handles deleted files
     And I delete file "removed.py"
     And I ran "git add -A"
     And I ran "git commit -m delete"
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

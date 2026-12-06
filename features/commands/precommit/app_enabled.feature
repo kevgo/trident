@@ -25,7 +25,7 @@ Feature: "trident precommit" skips disabled applications
       }
       """
     And I ran "git add config.toml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
@@ -33,6 +33,11 @@ Feature: "trident precommit" skips disabled applications
     And it prints the block
       """
       delete empty folders
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       """
     And it does not print
       """
@@ -58,7 +63,7 @@ Feature: "trident precommit" skips disabled applications
       }
       """
     And I ran "git add config.toml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
@@ -67,6 +72,11 @@ Feature: "trident precommit" skips disabled applications
     And it prints the block
       """
       Taplo
+      """
+    And it prints the lines matching
+      """
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format config.toml$
       """
     And it does not print
       """
