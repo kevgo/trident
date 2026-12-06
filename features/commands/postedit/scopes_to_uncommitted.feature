@@ -58,18 +58,18 @@ Feature: "trident postedit" lints only uncommitted files
       2 Markdown
       running 2 tasks
       """
-    And it prints the block
-      """
-      modified.md:1:1: [MD041] First line in file should be a level 1 heading
-      """
-    And it prints the block
-      """
-      untracked.md:1:1: [MD041] First line in file should be a level 1 heading
-      """
     And it prints the lines matching
       """
       lint Markdown \(rumdl\)
       rumdl(\.exe)? check modified.md untracked.md$
+      """
+    And it prints the lines matching
+      """
+      modified.md:1:1: \[MD041\] First line in file should be a level 1 heading
+      """
+    And it prints the lines matching
+      """
+      untracked.md:1:1: \[MD041\] First line in file should be a level 1 heading
       """
     And it prints the lines matching
       """

@@ -63,14 +63,6 @@ Feature: "trident lint --scope" selects which files to lint
       2 Markdown
       running 2 tasks
       """
-    And it prints the block
-      """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
-      """
     And it prints the lines matching
       """
       lint all \(git diff HEAD --check\)
@@ -80,6 +72,16 @@ Feature: "trident lint --scope" selects which files to lint
       """
       lint Markdown \(rumdl\)
       rumdl(\.exe)? check committed-on-branch.md untracked.md$
+      """
+    And it prints the lines matching
+      """
+      rumdl(\.exe)? check committed-on-branch.md untracked.md$
+      committed-on-branch.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
+      """
+    And it prints the lines matching
+      """
+      rumdl(\.exe)? check committed-on-branch.md untracked.md$
+      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it does not print
       """
@@ -106,18 +108,6 @@ Feature: "trident lint --scope" selects which files to lint
       3 Markdown
       running 2 tasks
       """
-    And it prints the block
-      """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
-      """
-    And it prints the block
-      """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
-      """
     And it prints the lines matching
       """
       lint all \(git diff HEAD --check\)
@@ -127,6 +117,21 @@ Feature: "trident lint --scope" selects which files to lint
       """
       lint Markdown \(rumdl\)
       rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
+      """
+    And it prints the lines matching
+      """
+      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
+      committed-on-branch.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
+      """
+    And it prints the lines matching
+      """
+      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
+      on-main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
+      """
+    And it prints the lines matching
+      """
+      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
+      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And the exit code is 1
     And all files are unchanged

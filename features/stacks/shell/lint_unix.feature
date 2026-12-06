@@ -77,12 +77,6 @@ Feature: lint Shell on Unix
       2 Shell
       running 1 tasks
       """
-    And it prints the lines
-      """
-      In two.sh line 2:
-      cd /tmp
-      ^-----^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
-      """
     And it prints the lines matching
       """
       lint Shell \(ShellCheck\)
@@ -90,6 +84,9 @@ Feature: lint Shell on Unix
       In one.sh line 2:
       echo \$1
            \^-- SC2086 \(info\): Double quote to prevent globbing and word splitting.
+      In two.sh line 2:
+      cd /tmp
+      \^-----\^ SC2164 \(warning\): Use 'cd ... \|\| exit' or 'cd ... \|\| return' in case cd fails.
       """
     And the exit code is 1
     And file "one.sh" is unchanged

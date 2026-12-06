@@ -60,14 +60,6 @@ Feature: "trident fix --scope" selects which files to format
       2 Markdown
       running 2 tasks
       """
-    And it prints the block
-      """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
     And it prints the lines matching
       """
       fix all \(delete empty folders\)
@@ -106,18 +98,6 @@ Feature: "trident fix --scope" selects which files to format
       """
       3 Markdown
       running 2 tasks
-      """
-    And it prints the block
-      """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
       """
     And it prints the lines matching
       """

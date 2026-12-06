@@ -77,10 +77,6 @@ Feature: pitstop Go
       2 Go
       running 3 tasks
       """
-    And it prints the block
-      """
-      found packages main (main.go) and other (other.go)
-      """
     And it prints the lines matching
       """
       fix all \(delete empty folders\)

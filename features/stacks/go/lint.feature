@@ -54,14 +54,11 @@ Feature: lint Go
       1 Go
       running 1 tasks
       """
-    And it prints the block
-      """
-      string literal not terminated
-      """
     And it prints the lines matching
       """
       lint Go \(golangci-lint\)
       golangci-lint(\.exe)? run --allow-parallel-runners$
+      string literal not terminated
       """
     And the exit code is failure
     And file "main.go" is unchanged
