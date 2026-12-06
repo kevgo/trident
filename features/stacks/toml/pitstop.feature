@@ -16,16 +16,20 @@ Feature: fix TOML
       """
       key =     "other"
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 TOML
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
-      lint TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml other.toml$
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint main.toml other.toml$
       """
     And the exit code is 0
     And file "main.toml" now has content
@@ -47,16 +51,20 @@ Feature: fix TOML
       key = 1
       key = 2
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
-      lint TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint main.toml$
       error: conflicting keys
       """
     And the exit code is 1

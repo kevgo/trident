@@ -13,15 +13,18 @@ Feature: pitstop Dockerfile with hadolint
       FROM alpine:3.20
       USER 65534
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Dockerfile
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Dockerfile (hadolint)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint Dockerfile \(hadolint\)
+      hadolint(\.exe)? Dockerfile$
       """
     And the exit code is 0
     And file "Dockerfile" is unchanged
@@ -36,15 +39,18 @@ Feature: pitstop Dockerfile with hadolint
       FROM alpine:3.20
       WORKDIR tmp
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Dockerfile
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Dockerfile (hadolint)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint Dockerfile \(hadolint\)
+      hadolint(\.exe)? Dockerfile$
       Dockerfile:2 DL3000 error: Use absolute WORKDIR
       """
     And the exit code is 1

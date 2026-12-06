@@ -13,7 +13,7 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
 
   Scenario: on main branch, no uncommitted files
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
@@ -22,6 +22,17 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
     And it prints the block
       """
       on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt on-main.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check on-main.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And file "on-main.md" now has content
@@ -45,7 +56,7 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
       #     Untracked
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
@@ -54,6 +65,17 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
     And it prints the block
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check untracked.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -74,7 +96,7 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
 
   Scenario: on feature branch, branch has no commits, no uncommitted files,
     Given I ran "git checkout -b feature"
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
@@ -83,6 +105,17 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
     And it prints the block
       """
       on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt on-main.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check on-main.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And file "on-main.md" now has content
@@ -107,7 +140,7 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
       #     Branch
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
@@ -116,6 +149,17 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
     And it prints the block
       """
       committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check committed-on-branch.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -149,7 +193,7 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       """
       #     Untracked
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
@@ -158,6 +202,17 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
     And it prints the block
       """
       untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check untracked.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """

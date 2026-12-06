@@ -13,14 +13,15 @@ Feature: precommit Rust
     And I ran "git add main.rs"
 
   Scenario: no custom fixes defined
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -47,15 +48,18 @@ Feature: precommit Rust
         }
       }
       """
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 Rust
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Rust (my custom fix)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Rust \(my custom fix\)
+      sh(\.exe)? -c "echo 'custom fix running'"$
       custom fix running
       """
     And the exit code is 0

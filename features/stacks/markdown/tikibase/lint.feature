@@ -31,19 +31,26 @@ Feature: lint a Tikibase
 
       also check out [One](one.md)
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 2 Markdown
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (tikibase)
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check one.md two.md$
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint tikibase.json$
       """
     And the exit code is 0
     And all files are unchanged
@@ -63,17 +70,28 @@ Feature: lint a Tikibase
       """
       # Two
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 2 Markdown
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (tikibase)
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
       two.md:1  document is not connected to any other documents
       two.md:1  missing link to one.md
+      """
+    And it prints the lines matching
+      """
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check one.md two.md$
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint tikibase.json$
       """
     And the exit code is 2
     And all files are unchanged
@@ -87,21 +105,28 @@ Feature: lint a Tikibase
       """
       text
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Markdown
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (tikibase)
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
       main.md:1  no title section
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      main.md:1:1: [MD041] First line in file should be a level 1 heading
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
+      main.md:1:1: \[MD041\] First line in file should be a level 1 heading
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint tikibase.json$
       """
     And the exit code is 1
     And all files are unchanged

@@ -6,10 +6,13 @@ Feature: install all YML tools
       """
       key:     value
       """
-    When executing "trident fix --show=output"
-    Then it prints the lines
+    When executing "trident fix --show=verbose"
+    Then it prints the lines matching
       """
-      fix YML (yamlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix YML \(yamlfmt\)
+      yamlfmt(\.exe)? main.yml$
       """
     And the exit code is 0
     And file "main.yml" now has content

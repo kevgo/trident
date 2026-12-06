@@ -23,30 +23,40 @@ Feature: full runs all fixes, lints, and tests
       """
       print(  "hello"  )
       """
-    When executing "trident full --show=output"
+    When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
       2 JSON, 1 Python
       running 7 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      format Python (Ruff)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Python \(Ruff\)
+      ruff(\.exe)? check --fix main.py$
+      format Python \(Ruff\)
+      ruff(\.exe)? format main.py$
       1 file reformatted
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Python (Ruff)
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py$
       All checks passed!
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      lint JSON \(Biome\)
+      biome(\.exe)? lint main.json trident.json$
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running unit tests'$
       running unit tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSON (Biome)
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json trident.json$
       """
     And the exit code is 0
     And file "main.json" now has content
@@ -86,14 +96,17 @@ Feature: full runs all fixes, lints, and tests
         }
       }
       """
-    When executing "trident full --show=output"
+    When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running unit tests'$
       running unit tests
       """
     And it does not print

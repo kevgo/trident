@@ -24,15 +24,18 @@ Feature: fix Go
       	fmt.Println("Hello, world!")
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Go
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Go (gofumpt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go$
       """
     And the exit code is 0
     And file "main.go" is unchanged
@@ -58,15 +61,18 @@ Feature: fix Go
       	fmt.Println(    "Hello, other!")
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 Go
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Go (gofumpt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go other.go$
       """
     And the exit code is 0
     And file "main.go" now has content
@@ -103,15 +109,18 @@ Feature: fix Go
       	fmt.Println("
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Go
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Go (gofumpt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go$
       main.go:4:14: string literal not terminated
       """
     And the exit code is 2

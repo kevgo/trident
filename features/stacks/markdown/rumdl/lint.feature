@@ -12,15 +12,16 @@ Feature: lint Markdown
       """
       # Hello
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
       """
     And the exit code is 0
     And file "main.md" is unchanged
@@ -34,16 +35,17 @@ Feature: lint Markdown
       """
       #     Hello
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
+      main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And the exit code is 1
     And file "main.md" is unchanged
@@ -57,16 +59,17 @@ Feature: lint Markdown
       """
       text
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      main.md:1:1: [MD041] First line in file should be a level 1 heading
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
+      main.md:1:1: \[MD041\] First line in file should be a level 1 heading
       """
     And the exit code is 1
     And file "main.md" is unchanged
@@ -80,16 +83,17 @@ Feature: lint Markdown
       """
       text
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      my file.md:1:1: [MD041] First line in file should be a level 1 heading
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check 'my file.md'$
+      my file.md:1:1: \[MD041\] First line in file should be a level 1 heading
       """
     And the exit code is 1
     And file "my file.md" is unchanged

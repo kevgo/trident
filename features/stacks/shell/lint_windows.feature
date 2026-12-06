@@ -15,7 +15,7 @@ Feature: lint Shell
       #!/usr/bin/env bash
       echo "one"
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -37,7 +37,7 @@ Feature: lint Shell
       }
       foo
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -56,7 +56,7 @@ Feature: lint Shell
       #!/usr/bin/env bash
       echo $1
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

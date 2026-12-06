@@ -12,16 +12,21 @@ Feature: pitstop Markdown
       """
       #     Hello
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
+      main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
       """
     And the exit code is 0
     And file "main.md" now has content
@@ -38,16 +43,21 @@ Feature: pitstop Markdown
       """
       #     Hello
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      my file.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt 'my file.md'$
+      my file.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check 'my file.md'$
       """
     And the exit code is 0
     And file "my file.md" now has content
@@ -68,18 +78,22 @@ Feature: pitstop Markdown
 
       two
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      main.md:1:1: [MD041] First line in file should be a level 1 heading
-      lint Markdown (rumdl)
-      main.md:1:1: [MD041] First line in file should be a level 1 heading
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
+      main.md:1:1: \[MD041\] First line in file should be a level 1 heading
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
+      main.md:1:1: \[MD041\] First line in file should be a level 1 heading
       """
     And the exit code is 1
     And file "main.md" now has content
