@@ -68,16 +68,20 @@ Feature: pitstop Cucumber
         Scenario:   bar2
           Given   another step
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 Cucumber
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Cucumber (Ghokin)
-      lint Cucumber (gherkin-lint)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Cucumber \(Ghokin\)
+      ghokin(\.exe)? fmt replace main.feature other.feature$
+      lint Cucumber \(gherkin-lint\)
+      gherkin-lint(\.cmd)? main.feature other.feature'?$
       """
     And the exit code is 0
     And file "main.feature" now has content
@@ -106,16 +110,20 @@ Feature: pitstop Cucumber
 
           Given a step
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Cucumber
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Cucumber (Ghokin)
-      lint Cucumber (gherkin-lint)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Cucumber \(Ghokin\)
+      ghokin(\.exe)? fmt replace main.feature$
+      lint Cucumber \(gherkin-lint\)
+      gherkin-lint(\.cmd)? main.feature'?$
         1    Feature file does not have any Scenarios    no-files-without-scenarios
       """
     And the exit code is 1

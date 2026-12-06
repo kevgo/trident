@@ -16,21 +16,28 @@ Feature: install all Python tools
         "typeCheckingMode": "strict"
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/microsoft/pyright/releases/latest) ... ok
       Talking to GitHub API (https://api.github.com/repos/astral-sh/ruff/releases/latest) ... ok
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Python (Ruff)
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py$
       All checks passed!
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      type-check Python (Pyright)
+      type-check Python \(Pyright\)
+      pyright(\.exe)? main.py$
       0 errors, 0 warnings, 0 informations
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint pyrightconfig.json$
       """
     And the exit code is 0
     And file "run-that-app" now has an additional line matching

@@ -12,15 +12,18 @@ Feature: fix Markdown
       """
       # Hello
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
       """
     And the exit code is 0
     And file "main.md" is unchanged
@@ -34,16 +37,19 @@ Feature: fix Markdown
       """
       #     Hello
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
+      main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "main.md" now has content
@@ -62,16 +68,19 @@ Feature: fix Markdown
 
       [e]()
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      main.md:3:1: [MD042] Empty link found: [e]()
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
+      main.md:3:1: \[MD042\] Empty link found: \[e\]\(\)
       """
     And the exit code is 0
     And file "main.md" is unchanged
@@ -85,16 +94,19 @@ Feature: fix Markdown
       """
       #     Hello
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      my file.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt 'my file.md'$
+      my file.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "my file.md" now has content

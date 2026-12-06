@@ -20,15 +20,18 @@ Feature: install Rumdl
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/rvben/rumdl/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
+      main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "main.md" now has content

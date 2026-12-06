@@ -12,15 +12,16 @@ Feature: lint TOML
       """
       key = "value"
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint TOML (Taplo)
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint main.toml$
       """
     And the exit code is 0
     And file "main.toml" is unchanged
@@ -34,15 +35,16 @@ Feature: lint TOML
       """
       key =     "value"
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint TOML (Taplo)
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint main.toml$
       """
     And the exit code is 0
     And file "main.toml" is unchanged
@@ -60,15 +62,16 @@ Feature: lint TOML
       """
       other = "
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 TOML
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint TOML (Taplo)
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint main.toml other.toml$
       error: invalid TOML
       """
     And the exit code is 1

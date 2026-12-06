@@ -14,15 +14,16 @@ Feature: unsafe-fix TOML
       """
 
   Scenario: fix-unsafe
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix TOML (Taplo)
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force main.toml$
       error: invalid TOML
       """
     And the exit code is 0
@@ -38,15 +39,18 @@ Feature: unsafe-fix TOML
       """
 
   Scenario: fix
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
       error: invalid TOML
       """
     And the exit code is 1

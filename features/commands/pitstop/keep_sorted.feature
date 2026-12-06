@@ -36,15 +36,24 @@ Feature: "trident pitstop" keep-sorted only rewrites files changed on the curren
       a = 2
       # keep-sorted end
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix TOML (keep-sorted)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(keep-sorted\)
+      keep-sorted(\.exe)? changed.toml$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format changed.toml$
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint changed.toml$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And file "changed.toml" now has content
@@ -77,15 +86,24 @@ Feature: "trident pitstop" keep-sorted only rewrites files changed on the curren
       a = 4
       # keep-sorted end
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix TOML (keep-sorted)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(keep-sorted\)
+      keep-sorted(\.exe)? changed.toml$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format changed.toml$
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint changed.toml$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And file "changed.toml" now has content

@@ -14,15 +14,18 @@ Feature: precommit YML
       key: value
       """
     And I ran "git add main.yml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 YML
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix YML (yamlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix YML \(yamlfmt\)
+      yamlfmt(\.exe)? main.yml$
       """
     And the exit code is 0
     And file "main.yml" is unchanged
@@ -42,15 +45,18 @@ Feature: precommit YML
       key:     other
       """
     And I ran "git add main.yml other.yml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       2 YML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix YML (yamlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix YML \(yamlfmt\)
+      yamlfmt(\.exe)? main.yml other.yml$
       """
     And the exit code is 0
     And file "main.yml" now has content
@@ -74,15 +80,18 @@ Feature: precommit YML
       key: "
       """
     And I ran "git add main.yml"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 YML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix YML (yamlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix YML \(yamlfmt\)
+      yamlfmt(\.exe)? main.yml$
       main.yml: yaml: line 2: found unexpected end of stream
       """
     And the exit code is 0

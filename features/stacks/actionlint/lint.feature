@@ -21,16 +21,21 @@ Feature: lint GitHub Actions workflow files
           steps:
             - uses: actions/checkout@v6
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 YML
       running 2 tasks
       """
-    And it prints only these lines in any order
+    And it prints the lines matching
       """
-      lint all (git diff HEAD --check)
-      lint YML (Actionlint)
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      lint YML \(Actionlint\)
+      actionlint(\.exe)?$
       """
     And the exit code is 0
     And all files are unchanged
@@ -46,16 +51,21 @@ Feature: lint GitHub Actions workflow files
       """
       key: "
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 YML
       running 2 tasks
       """
-    And it prints only these regexes in any order
+    And it prints the lines matching
       """
       lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
       lint YML \(Actionlint\)
+      actionlint(\.exe)?$
       .github[/\\]workflows[/\\]main.yml:2:5: could not parse as YAML: found unexpected end of stream \[syntax-check\]
       """
     And the exit code is 1

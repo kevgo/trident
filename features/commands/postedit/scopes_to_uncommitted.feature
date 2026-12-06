@@ -13,14 +13,15 @@ Feature: "trident postedit" lints only uncommitted files
       """
       missing header
       """
-    When executing "trident postedit --show=output"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint all (git diff HEAD --check)
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -51,7 +52,7 @@ Feature: "trident postedit" lints only uncommitted files
       """
       missing header
       """
-    When executing "trident postedit --show=output"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       2 Markdown
@@ -65,9 +66,15 @@ Feature: "trident postedit" lints only uncommitted files
       """
       untracked.md:1:1: [MD041] First line in file should be a level 1 heading
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check modified.md untracked.md$
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -86,16 +93,22 @@ Feature: "trident postedit" lints only uncommitted files
       """
       missing header
       """
-    When executing "trident postedit --show=output"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      my file.md:1:1: [MD041] First line in file should be a level 1 heading
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check 'my file.md'$
+      my file.md:1:1: \[MD041\] First line in file should be a level 1 heading
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 1
     And it runs the Git commands

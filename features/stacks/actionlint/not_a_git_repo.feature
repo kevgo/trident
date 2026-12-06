@@ -18,15 +18,16 @@ Feature: GitHub Actions workflow files not in a Git repository
           steps:
             - uses: actions/checkout@v6
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 YML
       running 1 tasks
       """
-    And it prints the block matching
+    And it prints the lines matching
       """
       lint YML \(Actionlint\)
+      actionlint(\.exe)?$
       no project was found in any parent directories of ".*". check workflows directory is put correctly in your Git repository
       """
     And the exit code is 3

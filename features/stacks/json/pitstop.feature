@@ -12,16 +12,20 @@ Feature: pitstop JSON
       """
       {"key":"value"}
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSON (Biome)
-      lint JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json$
+      lint JSON \(Biome\)
+      biome(\.exe)? lint main.json$
       """
     And the exit code is 0
     And file "main.json" now has content
@@ -41,15 +45,20 @@ Feature: pitstop JSON
       "key":"value"
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json$
+      lint JSON \(Biome\)
+      biome(\.exe)? lint main.json$
       """
     And the exit code is 1
     And file "main.json" now has content
