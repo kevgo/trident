@@ -106,11 +106,11 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
                     .map(|tool_def| tool_def.to_call(Operation::Fix, Some(stack_type))),
             );
         } else {
-            for default_fix in stack_to_fix.stack.fixes() {
-                if config.operation_enabled(default_fix.as_ref(), Operation::Fix)
-                    && default_fix.enabled_when().enabled_on_disk()
+            for fix in stack_to_fix.stack.fixes() {
+                if config.operation_enabled(fix.as_ref(), Operation::Fix)
+                    && fix.enabled_when().enabled_on_disk()
                 {
-                    stack_executables.extend(default_fix.fix_commands(stack_to_fix, config)?);
+                    stack_executables.extend(fix.fix_commands(stack_to_fix, config)?);
                 }
             }
         }
