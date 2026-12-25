@@ -10,10 +10,13 @@ Feature: install all JSON tools
       """
       {"key":"value"}
       """
-    When executing "trident fix --show=output"
-    Then it prints the lines
+    When executing "trident fix --show=verbose"
+    Then it prints the lines matching
       """
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json$
       """
     And the exit code is 0
     And file "main.json" now has content

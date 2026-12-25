@@ -41,16 +41,23 @@ Feature: lint Python with Pyright
       """
       print("Hello, other!")
       """
-    When executing "trident lint --show=output"
-    Then it prints the block
+    When executing "trident lint --show=verbose"
+    Then it prints the lines matching
       """
-      lint Python (Ruff)
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
       All checks passed!
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      type-check Python (Pyright)
+      type-check Python \(Pyright\)
+      pyright(\.exe)? main.py other.py$
       0 errors, 0 warnings, 0 informations
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint pyrightconfig.json trident.json$
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -69,16 +76,23 @@ Feature: lint Python with Pyright
       """
       print   ("Hello, other!")
       """
-    When executing "trident lint --show=output"
-    Then it prints the block
+    When executing "trident lint --show=verbose"
+    Then it prints the lines matching
       """
-      lint Python (Ruff)
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
       All checks passed!
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      type-check Python (Pyright)
+      type-check Python \(Pyright\)
+      pyright(\.exe)? main.py other.py$
       0 errors, 0 warnings, 0 informations
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint pyrightconfig.json trident.json$
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -99,11 +113,22 @@ Feature: lint Python with Pyright
       b: int = "text"
       print(b)
       """
-    When executing "trident lint --show=output"
-    Then it prints the lines
+    When executing "trident lint --show=verbose"
+    Then it prints the lines matching
       """
-      type-check Python (Pyright)
+      type-check Python \(Pyright\)
+      pyright(\.exe)? main.py other.py$
       2 errors, 0 warnings, 0 informations
+      """
+    And it prints the lines matching
+      """
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint pyrightconfig.json trident.json$
       """
     And the exit code is 1
     And file "main.py" is unchanged
@@ -122,16 +147,23 @@ Feature: lint Python with Pyright
       """
       print("
       """
-    When executing "trident lint --show=output"
-    Then it prints the block
+    When executing "trident lint --show=verbose"
+    Then it prints the lines matching
       """
-      lint Python (Ruff)
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
       invalid-syntax: unexpected EOF while parsing
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      type-check Python (Pyright)
+      type-check Python \(Pyright\)
+      pyright(\.exe)? main.py other.py$
       5 errors, 0 warnings, 0 informations
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint pyrightconfig.json trident.json$
       """
     And the exit code is 1
     And file "main.py" is unchanged

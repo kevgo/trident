@@ -10,16 +10,17 @@ Feature: "trident postedit" lints all files outside a Git repository
       """
       text
       """
-    When executing "trident postedit --show=output"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      main.md:1:1: [MD041] First line in file should be a level 1 heading
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check main.md$
+      main.md:1:1: \[MD041\] First line in file should be a level 1 heading
       """
     And the exit code is 1
     And file "main.md" is unchanged

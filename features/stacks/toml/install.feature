@@ -6,14 +6,17 @@ Feature: install all TOML tools
       """
       key =      "value"
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/tamasfe/taplo/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
       """
     And the exit code is 0
     And file "main.toml" now has content

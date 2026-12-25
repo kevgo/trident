@@ -12,15 +12,16 @@ Feature: lint JSON
       """
       { "key": "value" }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint JSON (Biome)
+      lint JSON \(Biome\)
+      biome(\.exe)? lint main.json$
       """
     And the exit code is 0
     And file "main.json" is unchanged
@@ -34,15 +35,16 @@ Feature: lint JSON
       """
       {"key":"value"}
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint JSON (Biome)
+      lint JSON \(Biome\)
+      biome(\.exe)? lint main.json$
       """
     And the exit code is 0
     And file "main.json" is unchanged
@@ -56,7 +58,7 @@ Feature: lint JSON
       """
       { "key":
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
@@ -65,6 +67,11 @@ Feature: lint JSON
     And it prints the lines matching
       """
       Expected an array, an object, or a literal but instead found the end of the file.
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint main.json$
       """
     And the exit code is 1
     And file "main.json" is unchanged

@@ -14,15 +14,18 @@ Feature: precommit TypeScript
       console.log("hello");
       """
     And I ran "git add main.ts"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
       """
     And the exit code is 0
     And file "main.ts" is unchanged
@@ -42,15 +45,18 @@ Feature: precommit TypeScript
       console.log(  "other"  );
       """
     And I ran "git add main.ts other.ts"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       2 TypeScript
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts other.ts$
       """
     And the exit code is 0
     And file "main.ts" now has content
@@ -74,15 +80,18 @@ Feature: precommit TypeScript
       console.log("
       """
     And I ran "git add main.ts"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
       Found 2 errors.
       """
     And the exit code is 0

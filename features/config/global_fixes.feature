@@ -26,25 +26,30 @@ Feature: custom fixes
         ]
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 4 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (my global fix 1)
+      fix all \(my global fix 1\)
+      sh(\.exe)? -c 'echo global fix 1 running'$
       global fix 1 running
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (my global fix 2)
+      fix all \(my global fix 2\)
+      sh(\.exe)? -c 'echo global fix 2 running'$
       global fix 2 running
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -67,16 +72,27 @@ Feature: custom fixes
       echo "custom lint failed"
       exit 4
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints this regex to STDERR
       """
       1 JSON(, 1 Shell)?
       running [23] tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint all (lints/fail.sh)
+      lint all \(lints/fail.sh\)
+      sh(\.exe)? -c lints/fail.sh$
       custom lint failed
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
+      """
+    And it prints the lines matching
+      """
+      lint Shell \(ShellCheck\)
+      shellcheck(\.exe)? '?lints[/\\]fail.sh'?$
       """
     And the exit code is 4
     And it runs the Git commands

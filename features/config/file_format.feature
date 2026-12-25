@@ -22,14 +22,15 @@ Feature: config file format
         ],
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint all (hello)
+      lint all \(hello\)
+      sh(\.exe)? -c 'echo hello'$
       hello
       """
     And the exit code is 0
@@ -50,14 +51,15 @@ Feature: config file format
         ]
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint all (from jsonc)
+      lint all \(from jsonc\)
+      sh(\.exe)? -c 'echo from jsonc'$
       from jsonc
       """
     And the exit code is 0
@@ -89,14 +91,15 @@ Feature: config file format
         ]
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint all (from json)
+      lint all \(from json\)
+      sh(\.exe)? -c 'echo from json'$
       from json
       """
     And it does not print

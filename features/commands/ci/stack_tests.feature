@@ -51,26 +51,36 @@ Feature: "trident ci" runs stack-specific tests
       """
 
   Scenario: runs the tests of all stacks by default
-    When executing "trident ci --show=output"
+    When executing "trident ci --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 1 Rust, 2 TypeScript
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -88,16 +98,24 @@ Feature: "trident ci" runs stack-specific tests
       """
 
   Scenario: --scope=branch runs only the tests of the stacks changed on the branch
-    When executing "trident ci --scope=branch --show=output"
+    When executing "trident ci --scope=branch --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -125,16 +143,34 @@ Feature: "trident ci" runs stack-specific tests
   Scenario: runs the tests for a stack whose last file the branch deleted
     Given I ran "git rm main.rs"
     And I ran "git commit --message=delete"
-    When executing "trident ci --show=output"
+    When executing "trident ci --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 2 TypeScript
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
+      """
+    And it prints the lines matching
+      """
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
+      """
+    And it prints the lines matching
+      """
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -154,21 +190,30 @@ Feature: "trident ci" runs stack-specific tests
   Scenario: --scope=branch runs the tests of the stacks of deleted files
     Given I ran "git rm main.rs"
     And I ran "git commit --message=delete"
-    When executing "trident ci --scope=branch --show=output"
+    When executing "trident ci --scope=branch --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -206,16 +251,24 @@ Feature: "trident ci" runs stack-specific tests
         }
       }
       """
-    When executing "trident ci --show=output"
+    When executing "trident ci --show=verbose"
     Then it prints to STDERR
       """
       1 Rust
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (failing)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(failing\)
+      sh(\.exe)? -c 'echo stack test failed && exit 4'$
       stack test failed
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 4
     And it runs the Git commands

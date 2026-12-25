@@ -12,7 +12,7 @@ Feature: lint YML
       """
       key: value
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -30,7 +30,7 @@ Feature: lint YML
       """
       key:     value
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -48,7 +48,7 @@ Feature: lint YML
       """
       key: "
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

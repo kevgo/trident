@@ -21,28 +21,42 @@ Feature: display statistics about the codebase during pitstop
       """
       console.log("hello");
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 CSS, 1 Python, 1 TypeScript
       running 8 tasks
       """
-    And it prints only these regexes in any order
+    And it prints the lines matching
       """
       fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
+      ruff(\.exe)? check --fix main.py$
       All checks passed!
-      fix TypeScript \(Biome\)
-      Formatted 1 file in \d+(µs|ms|s)\. No fixes applied\.
-      fix CSS \(Biome\)
-      Formatted 1 file in \d+(µs|ms|s)\. Fixed 1 file\.
       format Python \(Ruff\)
+      ruff(\.exe)? format main.py$
       1 file left unchanged
       lint Python \(Ruff\)
+      ruff(\.exe)? check main.py$
       All checks passed!
-      lint TypeScript \(Biome\)
-      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      """
+    And it prints the lines matching
+      """
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css$
+      Formatted 1 file in \d+(µs|ms|s)\. Fixed 1 file\.
       lint CSS \(Biome\)
+      biome(\.exe)? lint main.css$
+      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      """
+    And it prints the lines matching
+      """
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
+      Formatted 1 file in \d+(µs|ms|s)\. No fixes applied\.
+      lint TypeScript \(Biome\)
+      biome(\.exe)? lint main.ts$
       Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
       """
     And it runs the Git commands

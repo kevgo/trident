@@ -36,15 +36,23 @@ Feature: disable an application's fix operation
       """
 
   Scenario: fix skips the application
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Markdown
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt other.md$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And it does not print
       """
