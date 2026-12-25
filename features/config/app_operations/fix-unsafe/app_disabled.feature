@@ -37,15 +37,21 @@ Feature: disable an application's fix-unsafe operation
       """
 
   Scenario: fix-unsafe skips the application
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 CSS, 1 JSON
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      unsafe-fix CSS (Biome)
+      unsafe-fix CSS \(Biome\)
+      biome(\.exe)? lint --write --unsafe other.css$
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix JSON \(Biome\)
+      biome(\.exe)? lint --write --unsafe trident.json$
       """
     And it does not print
       """

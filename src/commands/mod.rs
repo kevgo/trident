@@ -70,6 +70,33 @@ pub(crate) fn load_files_in_scope(
     })
 }
 
+/// provides the files in scope again after tools have changed files in the workspace
+///
+/// The scope keeps all files that it covered before.
+/// A scope of changes additionally covers the uncommitted changes that exist now,
+/// with their current status.
+pub(crate) fn reload_files_in_scope(
+    files_in_scope: FilesInScope,
+    repo: Option<&Repo>,
+    ignores: &Ignores,
+) -> FilesInScope {
+    match files_in_scope {
+        FilesInScope::All(_) => all_files(ignores),
+        FilesInScope::Changes(changes) => {
+            let Some(repo) = repo else {
+                return FilesInScope::Changes(changes);
+            };
+            match repo.uncommitted_changes() {
+                Ok(uncommitted) => FilesInScope::Changes(uncommitted.merge(changes)),
+                Err(err) => {
+                    err.print();
+                    FilesInScope::Changes(changes)
+                }
+            }
+        }
+    }
+}
+
 /// provides the stacks whose tests to run for the given files in scope,
 /// which [`load_files_in_scope`] loaded using the same arguments
 ///
@@ -128,6 +155,7 @@ fn all_files(ignores: &Ignores) -> FilesInScope {
 mod tests {
     use super::{
         LoadFilesInScopeArgs, all_files, files_in_scope, infer_files, load_files_in_scope,
+        reload_files_in_scope,
     };
     use crate::cli::input::{CLIScope, ScopeFlag};
     use crate::domain::ChangeType::{Changed, Removed};
@@ -392,6 +420,52 @@ mod tests {
             let have = determine_files(flag, None, Some(&repo), &Ignores::empty());
             pretty::assert_eq!(have, want);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn reload_adds_files_that_tools_changed() -> Result<()> {
+        let dir = TempDir::new().unwrap();
+        let repo = Repo::init(dir.path())?;
+        repo.create_and_commit_file("on-main.md")?;
+        repo.create_and_commit_file("generated.md")?;
+        repo.create_and_switch_to_branch("feature")?;
+        repo.create_and_commit_file("on-branch.md")?;
+        let no_flag = ScopeFlag { scope: None };
+        let before = determine_files(no_flag, None, Some(&repo), &Ignores::empty());
+        // a tool changes another file
+        std::fs::write(repo.file_path("generated.md"), "changed content").unwrap();
+        let have = reload_files_in_scope(before, Some(&repo), &Ignores::empty());
+        let want = FilesInScope::Changes(FileChanges(vec![
+            FileChange {
+                file: "generated.md".into(),
+                change: Changed,
+            },
+            FileChange {
+                file: "on-branch.md".into(),
+                change: Changed,
+            },
+        ]));
+        pretty::assert_eq!(have, want);
+        Ok(())
+    }
+
+    #[test]
+    fn reload_uses_current_status_of_files() -> Result<()> {
+        let dir = TempDir::new().unwrap();
+        let repo = Repo::init(dir.path())?;
+        repo.create_and_commit_file("on-main.md")?;
+        repo.create_and_switch_to_branch("feature")?;
+        repo.create_and_commit_file("on-branch.md")?;
+        let before = files_in_scope(CLIScope::Branch, &repo, &Ignores::empty())?;
+        // a tool removes the file
+        std::fs::remove_file(repo.file_path("on-branch.md")).unwrap();
+        let have = reload_files_in_scope(before, Some(&repo), &Ignores::empty());
+        let want = FilesInScope::Changes(FileChanges(vec![FileChange {
+            file: "on-branch.md".into(),
+            change: Removed,
+        }]));
+        pretty::assert_eq!(have, want);
         Ok(())
     }
 }

@@ -38,24 +38,27 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
 
   Scenario: on main branch, no uncommitted files
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And the exit code is 0
@@ -75,14 +78,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       // uncommitted Rust change on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And it does not print
@@ -109,19 +113,21 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       // uncommitted Rust change on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And it does not print
@@ -140,7 +146,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       # uncommitted Python change on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -155,24 +161,27 @@ Feature: "trident test" runs the tests of the stacks that have changes
 
   Scenario: on feature branch, branch has no commits, no uncommitted files
     Given I ran "git checkout -b feature"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And the exit code is 0
@@ -193,14 +202,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       // committed TypeScript change on feature branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And it does not print
@@ -233,14 +243,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       # uncommitted Markdown change on feature branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
     And it does not print
@@ -263,24 +274,27 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       // uncommitted Rust change on main branch
       """
-    When executing "trident test --scope=all --show=output"
+    When executing "trident test --scope=all --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And the exit code is 0
@@ -305,19 +319,21 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       # uncommitted Markdown change on feature branch
       """
-    When executing "trident test --scope=branch --show=output"
+    When executing "trident test --scope=branch --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And it does not print
@@ -337,7 +353,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
 
   Scenario: --scope=uncommitted without uncommitted changes
-    When executing "trident test --scope=uncommitted --show=output"
+    When executing "trident test --scope=uncommitted --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -352,14 +368,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
 
   Scenario: unstaged deletion
     Given I delete file "main.rs"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -371,14 +388,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
 
   Scenario: staged deletion
     Given I ran "git rm main.rs"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -394,19 +412,21 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       # uncommitted Markdown change on main branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -423,14 +443,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
       // committed TypeScript change on feature branch
       """
     And I ran "git rm main.rs"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -444,14 +465,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And I ran "git rm main.rs"
     And I ran "git commit --message=delete"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -474,19 +496,21 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
       // committed TypeScript change on feature branch
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And the exit code is 0
@@ -513,14 +537,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
       """
     And I ran "git rm temp.rs"
     And I ran "git commit --message=delete"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
     And the exit code is 0
@@ -537,19 +562,21 @@ Feature: "trident test" runs the tests of the stacks that have changes
 
   Scenario: staged rename into another stack
     Given I ran "git mv main.rs renamed.md"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -563,19 +590,21 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And I ran "git mv main.rs renamed.md"
     And I ran "git commit --message=rename"
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -594,7 +623,7 @@ Feature: "trident test" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And I ran "git rm main.rs"
     And I ran "git commit --message=delete"
-    When executing "trident test --scope=uncommitted --show=output"
+    When executing "trident test --scope=uncommitted --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -610,14 +639,15 @@ Feature: "trident test" runs the tests of the stacks that have changes
   Scenario: --scope=branch includes uncommitted deletions
     Given I ran "git checkout -b feature"
     And I ran "git rm main.rs"
-    When executing "trident test --scope=branch --show=output"
+    When executing "trident test --scope=branch --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
     And the exit code is 0
@@ -634,15 +664,26 @@ Feature: "trident test" runs the tests of the stacks that have changes
 
   Scenario: --scope=all runs the tests of a stack whose last file was deleted
     Given I ran "git rm main.rs"
-    When executing "trident test --scope=all --show=output"
+    When executing "trident test --scope=all --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
+      """
+    And it prints the lines matching
+      """
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
+      """
+    And it prints the lines matching
+      """
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       """
     And the exit code is 0
     And it runs the Git commands

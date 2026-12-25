@@ -120,7 +120,7 @@ Feature: precommit SQL
       CREATE TABLE orders (id INT, total DECIMAL(10,2));
       """
     And I ran "git add migration.<FILE EXTENSION>"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

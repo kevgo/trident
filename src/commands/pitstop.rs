@@ -1,9 +1,13 @@
 use crate::cli::input::{RunArgs, RunArgsWithTestAndScope, ShowExt};
 use crate::cli::output::print_metadata;
+use crate::commands::fix::FirstFixes;
 use crate::commands::lint::Lints;
-use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope, load_stacks_to_test};
+use crate::commands::{
+    LoadFilesInScopeArgs, fix, lint, load_files_in_scope, load_stacks_to_test,
+    reload_files_in_scope,
+};
 use crate::config::{Config, DefaultTests};
-use crate::domain::{FilesToFix, FilesToLint, Fixes, Result, StackType};
+use crate::domain::{FilesInScope, FilesToFix, FilesToLint, Ignores, Result, StackType};
 use crate::git::Repo;
 use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
@@ -23,8 +27,6 @@ pub fn pitstop(
         ignores: &ignores,
     };
     let files_in_scope = load_files_in_scope(scope_args);
-    let files_to_fix = FilesToFix::from_files(&files_in_scope, &ignores);
-    let files_to_lint = FilesToLint::from_files(&files_in_scope, &ignores);
     let tests = config.test_sequences(
         &test,
         |commands| commands.pitstop.as_ref(),
@@ -34,8 +36,8 @@ pub fn pitstop(
     run_tasks(RunTasksArgs {
         run: &run,
         config: &config,
-        files_to_fix: &files_to_fix,
-        files_to_lint: &files_to_lint,
+        files_in_scope,
+        ignores: &ignores,
         repo: repo.as_ref(),
         tests,
     })
@@ -45,24 +47,31 @@ pub fn pitstop(
 pub(crate) struct RunTasksArgs<'a> {
     pub(crate) run: &'a RunArgs,
     pub(crate) config: &'a Config,
-    pub(crate) files_to_fix: &'a FilesToFix,
-    pub(crate) files_to_lint: &'a FilesToLint,
+
+    /// the files to fix and lint
+    pub(crate) files_in_scope: FilesInScope,
+
+    /// the files to ignore
+    pub(crate) ignores: &'a Ignores,
+
     pub(crate) repo: Option<&'a Repo>,
 
     /// global and stack-specific tests to run together with the global lints
     pub(crate) tests: Vec<NonEmpty<ToolCall>>,
 }
 
-/// runs global fixes, then stack-specific fixes and lints, then global lints and tests
+/// runs global and "before" fixes, then the other stack-specific fixes and lints, then global lints and tests
 ///
+/// The "before" fixes might change additional files.
+/// The remaining fixes and lints therefore process the files in scope after the "before" fixes ran.
 /// The tests run after all fixes and stack-specific lints have passed,
 /// because they can read files of any stack.
 pub(crate) fn run_tasks(
     RunTasksArgs {
         run,
         config,
-        files_to_fix,
-        files_to_lint,
+        files_in_scope,
+        ignores,
         repo,
         tests,
     }: RunTasksArgs,
@@ -73,42 +82,47 @@ pub(crate) fn run_tasks(
     let stderr_to_stdout = true;
 
     // step 1: discover the runnables
-    let fixes = fix::determine_fixes(config, files_to_fix)?;
-    let mut lints = lint::determine_lints(config, files_to_lint, repo)?;
-    lints.global.extend(tests);
+    let files_to_fix = FilesToFix::from_files(&files_in_scope, ignores);
+    let files_to_lint = FilesToLint::from_files(&files_in_scope, ignores);
+    let first_fixes = FirstFixes::determine(config, &files_to_fix)?;
+    let main_fixes = fix::main_fixes(config, &files_to_fix)?;
+    let lints = lint::determine_lints(config, &files_to_lint, repo)?;
     if show.display_metadata() {
+        let tool_calls = || {
+            first_fixes
+                .tool_calls()
+                .chain(main_fixes.values().flatten())
+                .chain(lints.tool_calls())
+                .chain(tests.iter().flatten())
+        };
         // the files to lint include the files to fix
-        print_metadata(
-            files_to_lint.stacks(),
-            fixes.tool_calls().chain(lints.tool_calls()),
-        );
-        eprintln!("running {} tasks", fixes.len() + lints.len());
-    }
-    let Fixes {
-        global: global_fixes,
-        stack_specific: stack_specific_fixes,
-    } = fixes;
-
-    // step 2: run the global fixes by themselves first
-    if let Some(global_fixes) = global_fixes {
-        let exit_code = subshell::run(subshell::RunArgs {
-            sequences: vec![global_fixes],
-            error_on_output,
-            sequential,
-            stderr_to_stdout,
-            show,
-        });
-        if exit_code != ExitCode::SUCCESS {
-            return Ok(exit_code);
-        }
+        print_metadata(files_to_lint.stacks(), tool_calls());
+        eprintln!("running {} tasks", tool_calls().count());
     }
 
-    // step 3: run concurrent sequences of stack-specific fixes and lints
-    let mut stack_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
-    for (stack_type, stack_specific_fixes) in stack_specific_fixes {
-        let entry = stack_executables.entry(stack_type).or_default();
-        entry.extend(stack_specific_fixes);
+    // step 2: run the global fixes and the "before" fixes by themselves first
+    let changes_files = first_fixes.changes_files();
+    let exit_code = first_fixes.run(sequential, show);
+    if exit_code != ExitCode::SUCCESS {
+        return Ok(exit_code);
     }
+
+    // step 3: the custom fixes might have changed additional files --> fix and lint them too
+    let (main_fixes, mut lints) = if changes_files {
+        let files_in_scope = reload_files_in_scope(files_in_scope, repo, ignores);
+        let files_to_fix = FilesToFix::from_files(&files_in_scope, ignores);
+        let files_to_lint = FilesToLint::from_files(&files_in_scope, ignores);
+        (
+            fix::main_fixes(config, &files_to_fix)?,
+            lint::determine_lints(config, &files_to_lint, repo)?,
+        )
+    } else {
+        (main_fixes, lints)
+    };
+    lints.global.extend(tests);
+
+    // step 4: run concurrent sequences of stack-specific fixes and lints
+    let mut stack_executables: AHashMap<StackType, Vec<ToolCall>> = main_fixes;
     let Lints {
         global: global_lints,
         stack_specific: stack_specific_lints,
@@ -132,7 +146,7 @@ pub(crate) fn run_tasks(
         return Ok(exit_code);
     }
 
-    // step 4: run the global lints
+    // step 5: run the global lints
     //
     // We need to run them after the stack-specific fixes because
     // some of them, like the global git-diff-check linter,

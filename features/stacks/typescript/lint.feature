@@ -12,15 +12,16 @@ Feature: lint TypeScript
       """
       console.log("hello");
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint TypeScript (Biome)
+      lint TypeScript \(Biome\)
+      biome(\.exe)? lint main.ts$
       """
     And the exit code is 0
     And file "main.ts" is unchanged
@@ -38,15 +39,16 @@ Feature: lint TypeScript
       """
       console.log(  "other"  );
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 TypeScript
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint TypeScript (Biome)
+      lint TypeScript \(Biome\)
+      biome(\.exe)? lint main.ts other.ts$
       """
     And the exit code is 0
     And file "main.ts" is unchanged
@@ -61,15 +63,16 @@ Feature: lint TypeScript
       """
       console.log("
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint TypeScript (Biome)
+      lint TypeScript \(Biome\)
+      biome(\.exe)? lint main.ts$
       Found 2 errors.
       """
     And the exit code is 1

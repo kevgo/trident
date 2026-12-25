@@ -15,14 +15,17 @@ Feature: install all Go tools
       	fmt.Println(    "Hello, world!")
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/mvdan/gofumpt/releases/latest) ... ok
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Go (gofumpt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Go \(gofumpt\)
+      gofumpt(\.exe)? -l -w main.go$
       main.go
       """
     And the exit code is 0

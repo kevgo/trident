@@ -13,15 +13,16 @@ Feature: unsafe-fix TypeScript
       """
 
   Scenario: fix-unsafe
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix TypeScript (Biome)
+      unsafe-fix TypeScript \(Biome\)
+      biome(\.exe)? lint --write --unsafe main.ts$
       """
     And the exit code is 0
     And file "main.ts" now has content
@@ -35,15 +36,18 @@ Feature: unsafe-fix TypeScript
       """
 
   Scenario: fix
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
       """
     And the exit code is 0
     And file "main.ts" is unchanged

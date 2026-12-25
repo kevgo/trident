@@ -21,18 +21,25 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
 
   Scenario: on main branch, no uncommitted files
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 Python, 1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes on-main.py$
+      Found 1 error \(1 fixed, 0 remaining\).
+      format Python \(Ruff\)
+      ruff(\.exe)? format on-main.py$
       1 file left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And the exit code is 0
     And file "on-main.py" now has content
@@ -61,17 +68,19 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
           items.append(item)
           return items
       """
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 Python
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes untracked.py$
+      Found 1 error \(1 fixed, 0 remaining\).
+      format Python \(Ruff\)
+      ruff(\.exe)? format untracked.py$
       1 file left unchanged
       """
     And the exit code is 0
@@ -92,18 +101,25 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
 
   Scenario: on feature branch, branch has no commits, no uncommitted files,
     Given I ran "git checkout -b feature"
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 Python, 1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes on-main.py$
+      Found 1 error \(1 fixed, 0 remaining\).
+      format Python \(Ruff\)
+      ruff(\.exe)? format on-main.py$
       1 file left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And the exit code is 0
     And file "on-main.py" now has content
@@ -133,17 +149,19 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
           items.append(item)
           return items
       """
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 Python
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py$
+      Found 1 error \(1 fixed, 0 remaining\).
+      format Python \(Ruff\)
+      ruff(\.exe)? format committed-on-branch.py$
       1 file left unchanged
       """
     And it does not print
@@ -185,17 +203,19 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
           items.append(item)
           return items
       """
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       1 Python
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes untracked.py$
+      Found 1 error \(1 fixed, 0 remaining\).
+      format Python \(Ruff\)
+      ruff(\.exe)? format untracked.py$
       1 file left unchanged
       """
     And it does not print

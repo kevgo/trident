@@ -32,17 +32,21 @@ Feature: "trident precommit" runs all fixes for the changed files
       text
       """
     And I ran "git add one.md"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (tikibase)
-      fix Markdown (rumdl)
-      one.md:1:6: [MD064] Multiple consecutive spaces (3) found [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(tikibase\)
+      tikibase(\.exe)? fix$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt one.md$
+      one.md:1:6: \[MD064\] Multiple consecutive spaces \(3\) found \[fixed\]
       """
     And the exit code is 0
     And file "one.md" now has content

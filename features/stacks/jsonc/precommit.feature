@@ -22,15 +22,18 @@ Feature: precommit JSONC
       { "key": "value" } // comment
       """
     And I ran "git add main.jsonc"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 JSONC
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix JSONC (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSONC \(Biome\)
+      biome(\.exe)? format --write main.jsonc$
       """
     And the exit code is 0
     And file "main.jsonc" is unchanged
@@ -50,15 +53,18 @@ Feature: precommit JSONC
       {  "key"  :  "other"  } // comment
       """
     And I ran "git add main.jsonc other.jsonc"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       2 JSONC
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSONC (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSONC \(Biome\)
+      biome(\.exe)? format --write main.jsonc other.jsonc$
       """
     And the exit code is 0
     And file "main.jsonc" now has content
@@ -82,7 +88,7 @@ Feature: precommit JSONC
       { "key":
       """
     And I ran "git add main.jsonc"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       1 JSONC
@@ -90,7 +96,10 @@ Feature: precommit JSONC
       """
     And it prints the lines matching
       """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       fix JSONC \(Biome\)
+      biome(\.exe)? format --write main.jsonc$
       Expected an array, an object, or a literal but instead found the end of the file.
       """
     And the exit code is 0

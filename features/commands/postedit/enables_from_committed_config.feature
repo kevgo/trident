@@ -35,19 +35,26 @@ Feature: "trident postedit" enables linters whose config is already committed
 
       also check out [Two](two.md)
       """
-    When executing "trident postedit --show=output"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (tikibase)
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check one.md$
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands

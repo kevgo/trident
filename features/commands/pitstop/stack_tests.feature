@@ -46,26 +46,36 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
 
   Scenario: on main branch, no uncommitted files
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 1 Rust, 1 TypeScript
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -85,16 +95,24 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       // uncommitted Rust change on main branch
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Rust
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -118,16 +136,24 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       // committed TypeScript change on feature branch
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -152,20 +178,23 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
 
   Scenario: uncommitted deletion runs the global tools and the tests of the stack of the deleted file
     Given I ran "git rm main.rs"
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -187,20 +216,23 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     Given I ran "git checkout -b feature"
     And I ran "git rm main.rs"
     And I ran "git commit --message=delete"
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -269,35 +301,41 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     And I ran "git add trident.json"
     And I ran "git commit --message=config"
     And I ran "git rm main.rs"
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       running 6 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix all (global fix)
+      fix all \(global fix\)
+      sh(\.exe)? -c 'echo running global fix'$
       running global fix
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint all (global lint)
+      lint all \(global lint\)
+      sh(\.exe)? -c 'echo running global lint'$
       running global lint
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running global tests'$
       running global tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -316,6 +354,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       git rev-parse --is-inside-work-tree
       git status --porcelain=v1 -z --no-renames --untracked-files=all
+      git status --porcelain=v1 -z --no-renames --untracked-files=all
       git diff HEAD --check
       """
 
@@ -325,25 +364,30 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       // uncommitted TypeScript change on main branch
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -359,7 +403,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
 
   Scenario: --scope=all runs fixes and lints despite deletion-only changes
     Given I ran "git rm main.rs"
-    When executing "trident pitstop --scope=all --show=output"
+    When executing "trident pitstop --scope=all --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 1 TypeScript
@@ -367,16 +411,30 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
     And it prints the block
       """
-      test Rust (backend)
-      running Rust tests
-      """
-    And it prints the block
-      """
       running Markdown tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
+      running Rust tests
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -393,20 +451,23 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
 
   Scenario: --scope=uncommitted with deletion-only changes
     Given I ran "git rm main.rs"
-    When executing "trident pitstop --scope=uncommitted --show=output"
+    When executing "trident pitstop --scope=uncommitted --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      lint all (git diff HEAD --check)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -424,21 +485,30 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       // committed TypeScript change on feature branch
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -462,7 +532,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       """
       // uncommitted Rust change on main branch
       """
-    When executing "trident pitstop --scope=all --show=output"
+    When executing "trident pitstop --scope=all --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 2 Rust, 1 TypeScript
@@ -479,6 +549,28 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
     And it prints the block
       """
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
+      """
+    And it prints the lines matching
+      """
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
+      """
+    And it prints the lines matching
+      """
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -516,15 +608,23 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         }
       }
       """
-    When executing "trident pitstop --test=unit --show=output"
+    When executing "trident pitstop --test=unit --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running global tests'$
       running global tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """
@@ -558,16 +658,24 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         }
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Rust
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (failing)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(failing\)
+      sh(\.exe)? -c 'echo stack test failed && exit 4'$
       stack test failed
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 4
     And it runs the Git commands
@@ -602,16 +710,18 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         }
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Rust
       running 4 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      lint Rust (failing)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      lint Rust \(failing\)
+      sh(\.exe)? -c 'exit 3'$
       """
     And it does not print
       """
@@ -657,16 +767,26 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
         }
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Rust, 1 TOML
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(slow fix\)
+      sh(\.exe)? -c 'sleep 1 && echo written-by-fix > marker.txt'$
+      test Rust \(backend\)
+      sh(\.exe)? -c 'cat marker.txt'$
       written-by-fix
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands

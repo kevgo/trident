@@ -27,16 +27,17 @@ Feature: "trident ci" correctly handles deleted files
 
   Scenario: --scope=uncommitted, uncommitted deletion
     Given I delete file "removed.md"
-    When executing "trident ci --scope=uncommitted --show=output"
+    When executing "trident ci --scope=uncommitted --show=verbose"
     Then it prints the lines to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      unrelated.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check unrelated.md$
+      unrelated.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it does not print
       """
@@ -56,16 +57,17 @@ Feature: "trident ci" correctly handles deleted files
     And I delete file "removed.md"
     And I ran "git add -A"
     And I ran "git commit -m delete"
-    When executing "trident ci --scope=branch --show=output"
+    When executing "trident ci --scope=branch --show=verbose"
     Then it prints the lines to STDERR
       """
       1 Markdown
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      unrelated.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check unrelated.md$
+      unrelated.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it does not print
       """
@@ -87,21 +89,23 @@ Feature: "trident ci" correctly handles deleted files
 
   Scenario: --scope=uncommitted with an uncommitted rename
     Given I rename file "removed.md" to "renamed.md"
-    When executing "trident ci --scope=uncommitted --show=output"
+    When executing "trident ci --scope=uncommitted --show=verbose"
     Then it prints the lines to STDERR
       """
       2 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      renamed.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt renamed.md$
+      renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Markdown (rumdl)
-      unrelated.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check renamed.md unrelated.md$
+      unrelated.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And the exit code is 1
     And file "renamed.md" now has content

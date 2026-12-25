@@ -14,7 +14,7 @@ Feature: install all Shell tools
       }
       foo
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/mvdan/sh/releases/latest) ... ok
@@ -23,10 +23,14 @@ Feature: install all Shell tools
       """
       Talking to GitHub API (https://api.github.com/repos/koalaman/shellcheck/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Shell (shfmt)
-      lint Shell (ShellCheck)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh$
+      lint Shell \(ShellCheck\)
+      shellcheck(\.exe)? one.sh$
       """
     And the exit code is 0
     And file "one.sh" now has content

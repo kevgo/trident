@@ -14,15 +14,18 @@ Feature: fix CSS
       \tcolor: red;
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix CSS (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css$
       """
     And the exit code is 0
     And file "main.css" is unchanged
@@ -44,15 +47,18 @@ Feature: fix CSS
         color : blue ;
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 CSS
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix CSS (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css other.css$
       """
     And the exit code is 0
     And file "main.css" now has content
@@ -79,15 +85,18 @@ Feature: fix CSS
         col
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix CSS (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css$
       Found 2 errors.
       """
     And the exit code is 1

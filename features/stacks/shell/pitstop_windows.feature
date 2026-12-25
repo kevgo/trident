@@ -18,16 +18,18 @@ Feature: pitstop Shell on Windows
       }
       foo
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Shell
       running 2 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      fix Shell (shfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh$
       """
     And the exit code is 0
     And file "one.sh" now has content
@@ -57,15 +59,18 @@ Feature: pitstop Shell on Windows
       #!/usr/bin/env bash
       cd   /tmp
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 Shell
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Shell (shfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh two.sh$
       """
     And the exit code is 0
     And file "one.sh" now has content

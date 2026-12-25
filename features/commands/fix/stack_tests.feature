@@ -22,14 +22,15 @@ Feature: how the "fix" command handles stack tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       """
     And it does not print
       """

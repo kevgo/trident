@@ -14,15 +14,18 @@ Feature: pitstop YML
       """
       key:     other
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 YML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix YML (yamlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix YML \(yamlfmt\)
+      yamlfmt(\.exe)? main.yml other.yml$
       """
     And the exit code is 0
     And file "main.yml" now has content
@@ -49,15 +52,18 @@ Feature: pitstop YML
       key:     value
       key:     other
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 YML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix YML (yamlfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix YML \(yamlfmt\)
+      yamlfmt(\.exe)? main.yml$
       """
     And the exit code is 0
     And file "main.yml" now has content
