@@ -6,13 +6,13 @@ use std::path::PathBuf;
 pub struct Files(Vec<File>);
 
 impl Files {
-    /// provides whether this list contains a file with the given path
+    /// indicates whether this list contains a file with the given path
     #[must_use]
     pub fn contains(&self, file: &str) -> bool {
         self.0.iter().any(|own| own.as_str() == file)
     }
 
-    /// provides whether this list contains the given file
+    /// indicates whether this list contains the given file
     #[must_use]
     pub fn contains_file(&self, file: &File) -> bool {
         self.0.contains(file)

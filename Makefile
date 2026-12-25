@@ -88,9 +88,6 @@ setup-ci:  # installs the necessary tools for the CI pipeline
 ps: build  # pitstop, quick checkup during active development
 	$(TRIDENT) pitstop
 
-full: build  # run all lints, fixes, and tests on all files
-	$(TRIDENT) full
-
 test: ps cuke  ## runs all tests
 
 todo: ${RTA}  # lists all TODOs in the code
