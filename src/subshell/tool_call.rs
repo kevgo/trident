@@ -1,4 +1,4 @@
-use crate::domain::{Operation, StackType};
+use crate::domain::{Files, Operation, StackType};
 use std::fmt::Debug;
 use std::process::Command;
 
@@ -7,7 +7,10 @@ pub struct ToolCall {
     pub operation: Operation,
     pub stack: Option<StackType>,
     pub name: String,
+    /// the command to run, without the files to process
     pub command: Command,
+    /// the files to process, `None` = the tool takes no files on the CLI
+    pub files: Option<Files>,
 }
 
 impl From<ToolCall> for conc::Executable {
@@ -16,8 +19,12 @@ impl From<ToolCall> for conc::Executable {
             operation,
             stack,
             name,
-            command,
+            mut command,
+            files,
         } = value;
+        if let Some(files) = files {
+            command.args(files.into_strings());
+        }
         conc::Executable {
             name: conc_name(operation, stack, &name),
             command,
@@ -77,6 +84,7 @@ mod tests {
                 stack: Some(StackType::Cucumber),
                 name: S("my name"),
                 command,
+                files: None,
             };
             let have = format!("{give:?}");
             let want = S(
@@ -95,6 +103,7 @@ mod tests {
                 stack: None,
                 name: S("my name"),
                 command,
+                files: None,
             };
             let have = format!("{give:?}");
             let want = S(

@@ -46,6 +46,10 @@ impl Files {
     pub fn len(&self) -> usize {
         self.0.len()
     }
+
+    pub fn map(&self, f: impl Fn(&File) -> File) -> Files {
+        Files(self.0.iter().map(f).collect())
+    }
 }
 
 impl FromIterator<File> for Files {

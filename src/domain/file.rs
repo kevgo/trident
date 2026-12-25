@@ -58,6 +58,12 @@ impl From<PathBuf> for File {
     }
 }
 
+impl From<String> for File {
+    fn from(text: String) -> Self {
+        File(text)
+    }
+}
+
 impl From<&String> for File {
     fn from(path: &String) -> Self {
         Self::from(path.as_str())

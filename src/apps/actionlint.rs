@@ -36,6 +36,7 @@ impl Lint for Actionlint {
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
             command,
+            files: None,
         }))
     }
 }
