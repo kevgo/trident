@@ -65,6 +65,7 @@ mod tests {
             stack,
             name: "true".to_string(),
             command: conc::shell_command("true"),
+            files: None,
         }
     }
 

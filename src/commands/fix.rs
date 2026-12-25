@@ -178,6 +178,7 @@ fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCall>)
             stack: None,
             name: fix.name.clone().unwrap_or_else(|| fix.command.clone()),
             command: conc::shell_command(&fix.command),
+            files: None,
         });
     }
 }

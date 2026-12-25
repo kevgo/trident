@@ -101,6 +101,7 @@ pub fn determine_lints(
                 stack: None,
                 name: name.clone().unwrap_or_else(|| command.clone()),
                 command: conc::shell_command(command),
+                files: None,
             }));
         }
     }

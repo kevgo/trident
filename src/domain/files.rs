@@ -47,6 +47,7 @@ impl Files {
         self.0.len()
     }
 
+    #[must_use]
     pub fn strip_relative_prefixes(self) -> Files {
         Files(
             self.0
@@ -66,6 +67,12 @@ impl Files {
 impl FromIterator<File> for Files {
     fn from_iter<I: IntoIterator<Item = File>>(iter: I) -> Self {
         Self(iter.into_iter().collect())
+    }
+}
+
+impl From<Vec<File>> for Files {
+    fn from(files: Vec<File>) -> Self {
+        Files(files)
     }
 }
 
@@ -194,7 +201,7 @@ mod tests {
     }
 
     mod strip_relative_prefixes {
-        use crate::domain::{File, Files};
+        use super::super::{File, Files};
         use maplit::hashmap;
 
         #[test]
@@ -216,7 +223,7 @@ mod tests {
                 let give = Files(vec![File::from(give.to_string())]);
                 let have = give.strip_relative_prefixes();
                 let want = Files(vec![File::from(want.to_string())]);
-                pretty::assert_eq!(have, want, "{give:?}");
+                pretty::assert_eq!(have, want);
             }
         }
     }

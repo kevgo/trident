@@ -289,6 +289,7 @@ impl ToolDefinition {
             stack,
             name: tool_name.to_string(),
             command: conc::shell_command(command),
+            files: None,
         }
     }
 

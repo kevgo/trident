@@ -88,7 +88,7 @@ mod tests {
             };
             let have = format!("{give:?}");
             let want = S(
-                r#"ToolCall { operation: Fix, stack: Some(Cucumber), name: "my name", command: "echo" "one" "two" }"#,
+                r#"ToolCall { operation: Fix, stack: Some(Cucumber), name: "my name", command: "echo" "one" "two", files: None }"#,
             );
             assert_eq!(have, want);
         }
@@ -107,7 +107,7 @@ mod tests {
             };
             let have = format!("{give:?}");
             let want = S(
-                r#"ToolCall { operation: Fix, stack: None, name: "my name", command: "echo" "one" "two" }"#,
+                r#"ToolCall { operation: Fix, stack: None, name: "my name", command: "echo" "one" "two", files: None }"#,
             );
             assert_eq!(have, want);
         }
