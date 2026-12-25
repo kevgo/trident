@@ -68,8 +68,9 @@ pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode
 }
 
 pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fixes> {
-    // global fixes
     let mut global = Vec::new();
+
+    // add delete empty folders fix
     if config.operation_enabled(&DeleteEmptyFolders {}, Operation::Fix)
         && let Some(delete_empty_folders) = delete_empty_folders::format_command()?
     {
@@ -130,6 +131,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     }
 
     // convert to runnables and return
+    // TODO: filter out the fixes that hav no files to process here
     let mut stack_specific = AHashMap::new();
     for (stack_type, stack_executables) in stacks_executables {
         if let Some(stack_sequence) = NonEmpty::from_vec(stack_executables) {
