@@ -8,7 +8,7 @@ pub struct Files(Vec<File>);
 impl Files {
     /// indicates whether this list contains a file with the given path
     #[must_use]
-    pub fn contains(&self, file: &str) -> bool {
+    pub fn contains_str(&self, file: &str) -> bool {
         self.0.iter().any(|own| own.as_str() == file)
     }
 
