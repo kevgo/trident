@@ -26,22 +26,16 @@ impl Tool for Taplo {
 impl Lint for Taplo {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(None);
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("lint"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Taplo {},
-            args,
+            args: vec![S("lint")],
         })?;
         Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
             command,
+            files: Some(stack.files.except(&ignores)),
         }))
     }
 }
@@ -49,16 +43,9 @@ impl Lint for Taplo {
 impl Fix for Taplo {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("format"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Taplo {},
-            args,
+            args: vec![S("format")],
         })?;
         Ok(command
             .into_iter()
@@ -67,23 +54,16 @@ impl Fix for Taplo {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             })
             .collect())
     }
 
     fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::FixUnsafe)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut args = Vec::with_capacity(files.len() + 2);
-        args.push(S("format"));
-        args.push(S("--force"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Taplo {},
-            args,
+            args: vec![S("format"), S("--force")],
         })?;
         Ok(command
             .into_iter()
@@ -92,6 +72,7 @@ impl Fix for Taplo {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             })
             .collect())
     }
