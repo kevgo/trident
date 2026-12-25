@@ -25,19 +25,16 @@ impl Tool for ShellCheck {
 impl Lint for ShellCheck {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(None);
-        }
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::ShellCheck {},
-            args: files.into_strings(),
+            args: vec![],
         })?;
         Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
             command,
+            files: Some(stack.files.except(&ignores)),
         }))
     }
 }

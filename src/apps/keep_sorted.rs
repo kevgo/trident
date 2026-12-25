@@ -1,5 +1,5 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command, ripgrep};
-use crate::domain::{File, Operation};
+use crate::domain::{File, Files, Operation};
 use crate::domain::{FilesToFix, Result, StackType};
 use crate::subshell::ToolCall;
 use ahash::AHashMap;
@@ -40,10 +40,9 @@ pub fn fix_commands(
     let mut result = Vec::with_capacity(grouped.len());
     for (stack_type, mut files) in grouped {
         files.sort_unstable();
-        let args = files.into_iter().map(Into::into).collect();
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::KeepSorted {},
-            args,
+            args: vec![],
         })?;
         if let Some(command) = command {
             let tool_call = ToolCall {
@@ -51,6 +50,7 @@ pub fn fix_commands(
                 stack: Some(stack_type),
                 name: S("keep-sorted"),
                 command,
+                files: Some(Files::from(files)),
             };
             result.push((stack_type, tool_call));
         }

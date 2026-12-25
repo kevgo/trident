@@ -34,5 +34,6 @@ pub(crate) fn lint_command(repo: &git::Repo) -> ToolCall {
         stack: None,
         name: S("git diff HEAD --check"),
         command,
+        files: None,
     }
 }

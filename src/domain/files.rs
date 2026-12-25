@@ -47,8 +47,19 @@ impl Files {
         self.0.len()
     }
 
-    pub fn map(&self, f: impl Fn(&File) -> File) -> Files {
-        Files(self.0.iter().map(f).collect())
+    pub fn strip_relative_prefixes(self) -> Files {
+        Files(
+            self.0
+                .into_iter()
+                .map(|file| {
+                    if file.starts_with("./") {
+                        file[2..].into()
+                    } else {
+                        file
+                    }
+                })
+                .collect(),
+        )
     }
 }
 
@@ -179,6 +190,34 @@ mod tests {
             let ignores = Ignores::new(&[S("src/*.rs")], Path::new("./")).unwrap();
             let have = files.except(&ignores);
             assert_eq!(have, Files::from(vec!["a.rs", "src/nested/a.rs"]));
+        }
+    }
+
+    mod strip_relative_prefixes {
+        use crate::domain::{File, Files};
+        use maplit::hashmap;
+
+        #[test]
+        fn cases() {
+            let tests = hashmap! {
+                "./login.feature" => "login.feature",
+                "./features/login.feature" => "features/login.feature",
+                "login.feature" => "login.feature",
+                "features/login.feature" => "features/login.feature",
+                "./" => "",
+                "../login.feature" => "../login.feature",
+                "features/./login.feature" => "features/./login.feature",
+                "/tmp/login.feature" => "/tmp/login.feature",
+                ".hidden.feature" => ".hidden.feature",
+            };
+            for (give, want) in tests {
+                // File::from(&str) already strips a leading "./", so construct
+                // File from String to keep the prefix in place.
+                let give = Files(vec![File::from(give.to_string())]);
+                let have = give.strip_relative_prefixes();
+                let want = Files(vec![File::from(want.to_string())]);
+                pretty::assert_eq!(have, want, "{give:?}");
+            }
         }
     }
 }

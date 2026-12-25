@@ -1,3 +1,5 @@
+use big_s::S;
+
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, Tool};
@@ -25,16 +27,9 @@ impl Tool for Shfmt {
 impl Fix for Shfmt {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push("--write".to_string());
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Shfmt {},
-            args,
+            args: vec![S("--write")],
         })?;
         Ok(command
             .into_iter()
@@ -43,6 +38,7 @@ impl Fix for Shfmt {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             })
             .collect())
     }

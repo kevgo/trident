@@ -25,13 +25,9 @@ impl Tool for Sqlfmt {
 impl Fix for Sqlfmt {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Sqlfmt {},
-            args: files.into_strings(),
+            args: vec![],
         })?;
         Ok(command
             .into_iter()
@@ -40,6 +36,7 @@ impl Fix for Sqlfmt {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             })
             .collect())
     }

@@ -1,6 +1,6 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
-use crate::domain::{DetectedStack, EnabledWhen, File, Fix, Operation, Result, Tool};
+use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, Tool};
 use crate::subshell::ToolCall;
 use big_s::S;
 use std::fmt::Display;
@@ -26,14 +26,6 @@ impl Tool for Ghokin {
 impl Fix for Ghokin {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = &stack.files.except(&ignores);
-        let files = files.map(|file| {
-            if file.starts_with("./") {
-                file[2..].into()
-            } else {
-                file.to_owned()
-            }
-        });
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Ghokin {},
             args: vec![S("fmt"), S("replace")],
@@ -45,7 +37,7 @@ impl Fix for Ghokin {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
-                files: Some(files),
+                files: Some(stack.files.except(&ignores).strip_relative_prefixes()),
             })
             .collect())
     }

@@ -32,22 +32,16 @@ impl Tool for Rumdl {
 impl Lint for Rumdl {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(None);
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("check"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Rumdl {},
-            args,
+            args: vec![S("check")],
         })?;
         Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
             command,
+            files: Some(stack.files.except(&ignores)),
         }))
     }
 }
@@ -55,16 +49,9 @@ impl Lint for Rumdl {
 impl Fix for Rumdl {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("fmt"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Rumdl {},
-            args,
+            args: vec![S("fmt")],
         })?;
         Ok(command
             .into_iter()
@@ -73,6 +60,7 @@ impl Fix for Rumdl {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             })
             .collect())
     }
