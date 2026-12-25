@@ -1,9 +1,8 @@
-use big_s::S;
-
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, Tool};
 use crate::subshell::ToolCall;
+use big_s::S;
 use std::fmt::Display;
 
 pub struct Shfmt;
