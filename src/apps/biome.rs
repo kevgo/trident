@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Lint, Operation, Result, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -26,13 +26,13 @@ impl Tool for Biome {
 }
 
 impl Lint for Biome {
-    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
+    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Biome {},
             args: vec![S("lint")],
         })?;
-        Ok(command.map(|command| ToolCall {
+        Ok(command.map(|command| ToolCallFromApp {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
@@ -43,7 +43,7 @@ impl Lint for Biome {
 }
 
 impl Fix for Biome {
-    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
+    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Biome {},
@@ -51,7 +51,7 @@ impl Fix for Biome {
         })?;
         Ok(command
             .into_iter()
-            .map(|command| ToolCall {
+            .map(|command| ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -61,7 +61,7 @@ impl Fix for Biome {
             .collect())
     }
 
-    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
+    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::FixUnsafe)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Biome {},
@@ -69,7 +69,7 @@ impl Fix for Biome {
         })?;
         Ok(command
             .into_iter()
-            .map(|command| ToolCall {
+            .map(|command| ToolCallFromApp {
                 operation: Operation::FixUnsafe,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),

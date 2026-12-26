@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Lint, Operation, Result, StackType, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use std::fmt::Display;
 
 pub struct Pyright;
@@ -26,13 +26,17 @@ impl Tool for Pyright {
 }
 
 impl Lint for Pyright {
-    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
+    fn lint_commands(
+        &self,
+        stack: &DetectedStack,
+        config: &Config,
+    ) -> Result<Option<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Pyright {},
             args: vec![],
         })?;
-        Ok(command.map(|command| ToolCall {
+        Ok(command.map(|command| ToolCallFromApp {
             operation: Operation::TypeCheck,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),

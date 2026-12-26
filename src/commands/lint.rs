@@ -5,7 +5,7 @@ use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::{Config, ToolDefinition};
 use crate::domain::{FilesToLint, Operation, Result, StackType};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use crate::{git, subshell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
@@ -57,7 +57,7 @@ pub fn determine_lints(
     git_repo: Option<&git::Repo>,
 ) -> Result<Lints> {
     // determine the lints for the stacks
-    let mut stack_specific: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
+    let mut stack_specific: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
     for stack_to_lint in files_to_lint.stacks() {
         let stack_type = stack_to_lint.stack.stack_type();
         if !config.stack_enabled(stack_type) {
@@ -93,10 +93,10 @@ pub fn determine_lints(
     }
 
     // determine the runnables for the custom lints
-    let mut global: Vec<NonEmpty<ToolCall>> = vec![];
+    let mut global: Vec<NonEmpty<ToolCallFromApp>> = vec![];
     if let Some(custom_lints) = &config.global_lint {
         for ToolDefinition { name, command } in custom_lints {
-            global.push(NonEmpty::new(ToolCall {
+            global.push(NonEmpty::new(ToolCallFromApp {
                 operation: Operation::Lint,
                 stack: None,
                 name: name.clone().unwrap_or_else(|| command.clone()),
@@ -121,8 +121,8 @@ pub fn determine_lints(
 }
 
 pub struct Lints {
-    pub global: Vec<NonEmpty<ToolCall>>,
-    pub stack_specific: AHashMap<StackType, Vec<ToolCall>>,
+    pub global: Vec<NonEmpty<ToolCallFromApp>>,
+    pub stack_specific: AHashMap<StackType, Vec<ToolCallFromApp>>,
 }
 
 impl Lints {
@@ -139,7 +139,7 @@ impl Lints {
     }
 
     /// provides all tool calls in these lints
-    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCall> {
+    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCallFromApp> {
         self.global
             .iter()
             .flatten()
@@ -154,7 +154,7 @@ impl Lints {
         global.is_empty() && stack_specific.values().all(Vec::is_empty)
     }
 
-    pub fn into_sequences(self) -> Vec<NonEmpty<ToolCall>> {
+    pub fn into_sequences(self) -> Vec<NonEmpty<ToolCallFromApp>> {
         let Lints {
             global,
             stack_specific,

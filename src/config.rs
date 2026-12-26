@@ -1,5 +1,5 @@
 use crate::domain::{Ignores, Operation, Result, StackType, StacksToTest, Tool, UserError};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use ahash::AHashMap;
 use itertools::Itertools;
 use jsonc_parser::ParseOptions;
@@ -212,7 +212,7 @@ impl Config {
     }
 
     /// provides the tests defined for the given stacks
-    fn stack_tests(&self, stacks: &StacksToTest) -> Vec<NonEmpty<ToolCall>> {
+    fn stack_tests(&self, stacks: &StacksToTest) -> Vec<NonEmpty<ToolCallFromApp>> {
         let mut result = Vec::new();
         for stack_type in stacks.stack_types() {
             if !self.stack_enabled(stack_type) {
@@ -252,7 +252,7 @@ impl Config {
         command: impl FnOnce(&CommandsSection) -> Option<&CommandConfig>,
         default: DefaultTests,
         stacks_to_test: impl FnOnce() -> StacksToTest,
-    ) -> Result<Vec<NonEmpty<ToolCall>>> {
+    ) -> Result<Vec<NonEmpty<ToolCallFromApp>>> {
         let global_tests = self.tests_for(cli, command, default)?;
         let mut result = to_sequences(global_tests, Operation::Test, None);
         if cli.is_empty() && self.has_stack_tests() {
@@ -281,10 +281,10 @@ impl ToolDefinition {
     /// Converts this tool into an executable whose printed name matches built-in tools:
     /// `{operation} {stack} ({name})`.
     #[must_use]
-    pub fn to_call(&self, operation: Operation, stack: Option<StackType>) -> ToolCall {
+    pub fn to_call(&self, operation: Operation, stack: Option<StackType>) -> ToolCallFromApp {
         let ToolDefinition { name, command } = self;
         let tool_name = name.as_deref().unwrap_or(command);
-        ToolCall {
+        ToolCallFromApp {
             operation,
             stack,
             name: tool_name.to_string(),
@@ -294,7 +294,7 @@ impl ToolDefinition {
     }
 
     #[must_use]
-    pub fn to_sequence(self, operation: Operation, stack: Option<StackType>) -> NonEmpty<ToolCall> {
+    pub fn to_sequence(self, operation: Operation, stack: Option<StackType>) -> NonEmpty<ToolCallFromApp> {
         NonEmpty::new(self.to_call(operation, stack))
     }
 }
@@ -338,7 +338,7 @@ fn to_sequences<'a>(
     tools: impl IntoIterator<Item = &'a ToolDefinition>,
     operation: Operation,
     stack: Option<StackType>,
-) -> Vec<NonEmpty<ToolCall>> {
+) -> Vec<NonEmpty<ToolCallFromApp>> {
     tools
         .into_iter()
         .map(|tool_def| NonEmpty::new(tool_def.to_call(operation, stack)))

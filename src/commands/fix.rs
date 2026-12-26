@@ -7,7 +7,7 @@ use crate::cli::output::print_metadata;
 use crate::config::{Application, Config, ToolDefinition};
 use crate::domain::{FilesToFix, Fixes, Operation, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCall};
+use crate::subshell::{self, ToolCallFromApp};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
@@ -80,7 +80,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     // stack-specific fixes
     // determine the sort calls for all stacks at once because this scans the entire workspace
     let mut sort_calls = determine_sort_calls(config, files_to_fix)?;
-    let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
+    let mut stacks_executables: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
     for stack_to_fix in files_to_fix.stacks() {
         let stack_type = stack_to_fix.stack.stack_type();
         if !config.stack_enabled(stack_type) {
@@ -131,7 +131,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     }
 
     // convert to runnables and return
-    // TODO: filter out the fixes that hav no files to process here
+    // TODO: filter out the fixes that have no files to process here
     let mut stack_specific = AHashMap::new();
     for (stack_type, stack_executables) in stacks_executables {
         if let Some(stack_sequence) = NonEmpty::from_vec(stack_executables) {
@@ -149,7 +149,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
 fn determine_sort_calls(
     config: &Config,
     files_to_fix: &FilesToFix,
-) -> Result<AHashMap<StackType, ToolCall>> {
+) -> Result<AHashMap<StackType, ToolCallFromApp>> {
     if files_to_fix.stacks().is_empty() {
         return Ok(AHashMap::new());
     }
@@ -173,9 +173,9 @@ fn determine_sort_calls(
 }
 
 /// adds the custom fixes defined in the config file to the global fix collection
-fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCall>) {
+fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCallFromApp>) {
     for fix in custom_fixes {
-        global.push(ToolCall {
+        global.push(ToolCallFromApp {
             operation: Operation::Fix,
             stack: None,
             name: fix.name.clone().unwrap_or_else(|| fix.command.clone()),
@@ -189,10 +189,10 @@ fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCall>)
 mod tests {
     use super::add_custom_fixes;
     use crate::config::ToolDefinition;
-    use crate::subshell::ToolCall;
+    use crate::subshell::ToolCallFromApp;
     use big_s::S;
 
-    fn executable_names(tool_calls: &[ToolCall]) -> Vec<&str> {
+    fn executable_names(tool_calls: &[ToolCallFromApp]) -> Vec<&str> {
         tool_calls
             .iter()
             .map(|tool_call| tool_call.name.as_str())

@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use std::fmt::Display;
 
 pub struct Sqlfmt;
@@ -23,7 +23,7 @@ impl Tool for Sqlfmt {
 }
 
 impl Fix for Sqlfmt {
-    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
+    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Sqlfmt {},
@@ -31,7 +31,7 @@ impl Fix for Sqlfmt {
         })?;
         Ok(command
             .into_iter()
-            .map(|command| ToolCall {
+            .map(|command| ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -45,7 +45,7 @@ impl Fix for Sqlfmt {
         &self,
         _stack: &DetectedStack,
         _config: &Config,
-    ) -> Result<Vec<ToolCall>> {
+    ) -> Result<Vec<ToolCallFromApp>> {
         Ok(vec![])
     }
 }

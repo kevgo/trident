@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Lint, Operation, Result, StackType, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -27,12 +27,12 @@ impl Tool for Tikibase {
 }
 
 impl Lint for Tikibase {
-    fn lint_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Option<ToolCall>> {
+    fn lint_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Option<ToolCallFromApp>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Tikibase {},
             args: vec![S("check")],
         })?;
-        Ok(command.map(|command| ToolCall {
+        Ok(command.map(|command| ToolCallFromApp {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
@@ -43,14 +43,14 @@ impl Lint for Tikibase {
 }
 
 impl Fix for Tikibase {
-    fn fix_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Vec<ToolCall>> {
+    fn fix_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Tikibase {},
             args: vec![S("fix")],
         })?;
         Ok(command
             .into_iter()
-            .map(|command| ToolCall {
+            .map(|command| ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -64,7 +64,7 @@ impl Fix for Tikibase {
         &self,
         _stack: &DetectedStack,
         _config: &Config,
-    ) -> Result<Vec<ToolCall>> {
+    ) -> Result<Vec<ToolCallFromApp>> {
         Ok(vec![])
     }
 }

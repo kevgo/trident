@@ -1,21 +1,32 @@
-use crate::domain::{Files, Operation, StackType};
+use crate::domain::{FilesNonEmpty, FilesVec, Operation, StackType};
 use std::fmt::Debug;
 use std::process::Command;
 
 #[derive(Debug)]
-pub struct ToolCall {
+pub struct ToolCallFromApp {
     pub operation: Operation,
     pub stack: Option<StackType>,
     pub name: String,
     /// the command to run, without the files to process
     pub command: Command,
     /// the files to process, `None` = the tool takes no files on the CLI
-    pub files: Option<Files>,
+    pub files: Option<FilesVec>,
 }
 
-impl From<ToolCall> for conc::Executable {
-    fn from(value: ToolCall) -> Self {
-        let ToolCall {
+#[derive(Debug)]
+pub struct ToolCallForShell {
+    pub operation: Operation,
+    pub stack: Option<StackType>,
+    pub name: String,
+    /// the command to run, without the files to process
+    pub command: Command,
+    /// the files to process, `None` = the tool takes no files on the CLI
+    pub files: Option<FilesNonEmpty>,
+}
+
+impl From<ToolCallForShell> for conc::Executable {
+    fn from(value: ToolCallForShell) -> Self {
+        let ToolCallForShell {
             operation,
             stack,
             name,
@@ -70,7 +81,7 @@ mod tests {
 
     mod debug {
         use crate::domain::{Operation, StackType};
-        use crate::subshell::ToolCall;
+        use crate::subshell::ToolCallFromApp;
         use big_s::S;
         use std::process::Command;
 
@@ -79,7 +90,7 @@ mod tests {
             let mut command = Command::new("echo");
             command.arg("one");
             command.arg("two");
-            let give = ToolCall {
+            let give = ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(StackType::Cucumber),
                 name: S("my name"),
@@ -98,7 +109,7 @@ mod tests {
             let mut command = Command::new("echo");
             command.arg("one");
             command.arg("two");
-            let give = ToolCall {
+            let give = ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: None,
                 name: S("my name"),

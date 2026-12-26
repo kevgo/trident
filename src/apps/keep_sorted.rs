@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command, ripgrep};
-use crate::domain::{File, Files, Operation};
+use crate::domain::{File, FilesVec, Operation};
 use crate::domain::{FilesToFix, Result, StackType};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use ahash::AHashMap;
 use big_s::S;
 
@@ -16,7 +16,7 @@ pub fn fix_commands(
         global_ignores,
         keep_sorted_ignores,
     }: FixCommandsArgs,
-) -> Result<Vec<(StackType, ToolCall)>> {
+) -> Result<Vec<(StackType, ToolCallFromApp)>> {
     // step 2: find all files that contain the "keep-sorted end" marker
     let mut ignores = vec![];
     if let Some(global_ignores) = global_ignores {
@@ -45,12 +45,12 @@ pub fn fix_commands(
             args: vec![],
         })?;
         if let Some(command) = command {
-            let tool_call = ToolCall {
+            let tool_call = ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(stack_type),
                 name: S("keep-sorted"),
                 command,
-                files: Some(Files::from(files)),
+                files: Some(FilesVec::from(files)),
             };
             result.push((stack_type, tool_call));
         }

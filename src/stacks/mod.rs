@@ -93,7 +93,7 @@ pub fn group(files: impl IntoIterator<Item = File>) -> DetectedStacks {
 mod tests {
 
     mod group {
-        use crate::domain::{DetectedStack, DetectedStacks, Files, FilesInWorkspace};
+        use crate::domain::{DetectedStack, DetectedStacks, FilesInWorkspace, FilesVec};
         use crate::stacks::group;
         use crate::stacks::{Go, Json, JsonC, Markdown, Unknown};
 
@@ -116,23 +116,23 @@ mod tests {
             let want = DetectedStacks::new(vec![
                 DetectedStack {
                     stack: Box::new(Go {}),
-                    files: Files::from(vec!["main.go"]),
+                    files: FilesVec::from(vec!["main.go"]),
                 },
                 DetectedStack {
                     stack: Box::new(Json {}),
-                    files: Files::from(vec!["config.json"]),
+                    files: FilesVec::from(vec!["config.json"]),
                 },
                 DetectedStack {
                     stack: Box::new(JsonC {}),
-                    files: Files::from(vec!["trident.jsonc"]),
+                    files: FilesVec::from(vec!["trident.jsonc"]),
                 },
                 DetectedStack {
                     stack: Box::new(Markdown {}),
-                    files: Files::from(vec!["README.md"]),
+                    files: FilesVec::from(vec!["README.md"]),
                 },
                 DetectedStack {
                     stack: Box::new(Unknown {}),
-                    files: Files::from(vec!["archive.tar"]),
+                    files: FilesVec::from(vec!["archive.tar"]),
                 },
             ]);
             pretty::assert_eq!(have, want);
@@ -143,7 +143,7 @@ mod tests {
             let have = group(FilesInWorkspace::from(vec!["src/nested/deep/main.go"]));
             let want = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Go {}),
-                files: Files::from(vec!["src/nested/deep/main.go"]),
+                files: FilesVec::from(vec!["src/nested/deep/main.go"]),
             }]);
             pretty::assert_eq!(have, want);
         }
