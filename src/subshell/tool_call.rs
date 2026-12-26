@@ -15,7 +15,10 @@ pub struct ToolCall {
     pub name: String,
     /// the command to run, without the files to process
     pub command: Command,
-    /// the files to process, `None` = the tool takes no files on the CLI
+    /// the files to process
+    /// - `None` = the tool takes no files on the CLI.
+    /// - `Some(files)` = the tool takes files on the CLI.
+    /// - `Some(empty vec)` = no files to process found --> skip this tool call
     pub files: Option<FilesVec>,
 }
 
