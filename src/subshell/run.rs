@@ -1,9 +1,10 @@
-use crate::subshell::{ToolCall, sequence};
+use crate::subshell::sequence;
+use crate::subshell::tool_call::ToolCallForShell;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
 
 pub struct RunArgs {
-    pub sequences: Vec<NonEmpty<ToolCall>>,
+    pub sequences: Vec<NonEmpty<ToolCallForShell>>,
     pub error_on_output: bool,
     pub sequential: bool,
     pub show: conc::Show,

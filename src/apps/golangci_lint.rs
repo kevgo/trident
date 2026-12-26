@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Lint, Operation, Result, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -42,16 +42,21 @@ impl Tool for GolangciLint {
 }
 
 impl Lint for GolangciLint {
-    fn lint_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Option<ToolCall>> {
+    fn lint_commands(
+        &self,
+        stack: &DetectedStack,
+        _config: &Config,
+    ) -> Result<Option<ToolCallFromApp>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::GolangCiLint {},
             args: vec![S("run"), S("--allow-parallel-runners")],
         })?;
-        Ok(command.map(|command| ToolCall {
+        Ok(command.map(|command| ToolCallFromApp {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
             command,
+            files: None,
         }))
     }
 }

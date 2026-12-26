@@ -1,6 +1,6 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::domain::{EnabledWhen, Operation, Result, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -25,15 +25,16 @@ impl Tool for DeleteEmptyFolders {
     }
 }
 
-pub fn format_command() -> Result<Option<ToolCall>> {
+pub fn format_command() -> Result<Option<ToolCallFromApp>> {
     let command = get_rta_command(&GetRTACmdArgs {
         app: &rta::applications::DeleteEmptyFolders {},
         args: vec![],
     })?;
-    Ok(command.map(|command| ToolCall {
+    Ok(command.map(|command| ToolCallFromApp {
         operation: Operation::Fix,
         stack: None,
         name: S("delete empty folders"),
         command,
+        files: None,
     }))
 }

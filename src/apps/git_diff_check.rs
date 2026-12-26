@@ -1,7 +1,7 @@
 use crate::config::{Application, ApplicationSection};
 use crate::domain::{EnabledWhen, Tool};
 use crate::git;
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -26,13 +26,14 @@ impl Tool for GitDiffCheck {
 /// provides the command that checks the Git changes for whitespace errors,
 /// if the current directory is a Git repository
 #[must_use]
-pub(crate) fn lint_command(repo: &git::Repo) -> ToolCall {
+pub(crate) fn lint_command(repo: &git::Repo) -> ToolCallFromApp {
     let mut command = repo.git_command();
     command.args(["diff", "HEAD", "--check"]);
-    ToolCall {
+    ToolCallFromApp {
         operation: crate::domain::Operation::Lint,
         stack: None,
         name: S("git diff HEAD --check"),
         command,
+        files: None,
     }
 }

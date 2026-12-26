@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Lint, Operation, Result, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -25,30 +25,24 @@ impl Tool for Ruff {
 }
 
 impl Lint for Ruff {
-    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
+    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(None);
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("check"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Ruff {},
-            args,
+            args: vec![S("check")],
         })?;
-        Ok(command.map(|command| ToolCall {
+        Ok(command.map(|command| ToolCallFromApp {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
             command,
+            files: Some(stack.files.except(&ignores)),
         }))
     }
 }
 
 impl Fix for Ruff {
-    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
+    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let mut commands = Vec::with_capacity(2);
 
         // NOTE: Ruff has separate commands for formatting and linting
@@ -56,78 +50,71 @@ impl Fix for Ruff {
 
         // run "ruff format --check"
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 2);
-        args.push(S("check"));
-        args.push(S("--fix"));
-        args.extend(files.clone().into_strings());
         let ruff = rta::applications::Ruff {};
-        let command = get_rta_command(&GetRTACmdArgs { app: &ruff, args })?;
+        let command = get_rta_command(&GetRTACmdArgs {
+            app: &ruff,
+            args: vec![S("check"), S("--fix")],
+        })?;
         if let Some(command) = command {
-            commands.push(ToolCall {
+            commands.push(ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             });
         }
 
         // run "ruff format"
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("format"));
-        args.extend(files.into_strings());
-        let command = get_rta_command(&GetRTACmdArgs { app: &ruff, args })?;
+        let command = get_rta_command(&GetRTACmdArgs {
+            app: &ruff,
+            args: vec![S("format")],
+        })?;
         if let Some(command) = command {
-            commands.push(ToolCall {
+            commands.push(ToolCallFromApp {
                 operation: Operation::Format,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             });
         }
 
         Ok(commands)
     }
 
-    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
+    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let mut executables = Vec::with_capacity(2);
 
         // run "ruff format --check"
         let ignores = config.ignores_for(self, Operation::FixUnsafe)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 3);
-        args.push(S("check"));
-        args.push(S("--fix"));
-        args.push(S("--unsafe-fixes"));
-        args.extend(files.clone().into_strings());
         let ruff = rta::applications::Ruff {};
-        let command = get_rta_command(&GetRTACmdArgs { app: &ruff, args })?;
+        let command = get_rta_command(&GetRTACmdArgs {
+            app: &ruff,
+            args: vec![S("check"), S("--fix"), S("--unsafe-fixes")],
+        })?;
         if let Some(command) = command {
-            executables.push(ToolCall {
+            executables.push(ToolCallFromApp {
                 operation: Operation::FixUnsafe,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             });
         }
 
         // run "ruff format"
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("format"));
-        args.extend(files.into_strings());
-        let command = get_rta_command(&GetRTACmdArgs { app: &ruff, args })?;
+        let command = get_rta_command(&GetRTACmdArgs {
+            app: &ruff,
+            args: vec![S("format")],
+        })?;
         if let Some(command) = command {
-            executables.push(ToolCall {
+            executables.push(ToolCallFromApp {
                 operation: Operation::Format,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             });
         }
 

@@ -5,7 +5,7 @@ use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope, load
 use crate::config::{Config, DefaultTests};
 use crate::domain::{FilesToFix, FilesToLint, Fixes, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCall};
+use crate::subshell::{self, ToolCallFromApp};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
@@ -50,7 +50,7 @@ pub(crate) struct RunTasksArgs<'a> {
     pub(crate) repo: Option<&'a Repo>,
 
     /// global and stack-specific tests to run together with the global lints
-    pub(crate) tests: Vec<NonEmpty<ToolCall>>,
+    pub(crate) tests: Vec<NonEmpty<ToolCallFromApp>>,
 }
 
 /// runs global fixes, then stack-specific fixes and lints, then global lints and tests
@@ -104,7 +104,7 @@ pub(crate) fn run_tasks(
     }
 
     // step 3: run concurrent sequences of stack-specific fixes and lints
-    let mut stack_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
+    let mut stack_executables: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
     for (stack_type, stack_specific_fixes) in stack_specific_fixes {
         let entry = stack_executables.entry(stack_type).or_default();
         entry.extend(stack_specific_fixes);

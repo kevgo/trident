@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, Tool};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallFromApp;
 use big_s::S;
 use std::fmt::Display;
 
@@ -24,27 +24,20 @@ impl Tool for Gofumpt {
 }
 
 impl Fix for Gofumpt {
-    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
+    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 2);
-        args.push(S("-l"));
-        args.push(S("-w"));
-        args.extend(files.into_strings());
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Gofumpt {},
-            args,
+            args: vec![S("-l"), S("-w")],
         })?;
         Ok(command
             .into_iter()
-            .map(|command| ToolCall {
+            .map(|command| ToolCallFromApp {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: Some(stack.files.except(&ignores)),
             })
             .collect())
     }
@@ -53,7 +46,7 @@ impl Fix for Gofumpt {
         &self,
         _stack: &DetectedStack,
         _config: &Config,
-    ) -> Result<Vec<ToolCall>> {
+    ) -> Result<Vec<ToolCallFromApp>> {
         Ok(vec![])
     }
 }

@@ -1,11 +1,11 @@
-use crate::domain::{EnabledWhen, File, Files, Stack, StackType};
+use crate::domain::{EnabledWhen, File, FilesVec, Stack, StackType};
 
 /// a stack and its files that a command processes
 // TODO: rename to StackWithFiles
 #[must_use]
 pub struct DetectedStack {
     pub stack: Box<dyn Stack>,
-    pub files: Files,
+    pub files: FilesVec,
 }
 
 impl std::fmt::Debug for DetectedStack {
@@ -122,14 +122,14 @@ impl<'a> IntoIterator for &'a DetectedStacks {
 #[cfg(test)]
 mod tests {
     mod stack_type_for_file {
-        use crate::domain::{DetectedStack, DetectedStacks, File, Files, StackType};
+        use crate::domain::{DetectedStack, DetectedStacks, File, FilesVec, StackType};
         use crate::stacks::Toml;
 
         #[test]
         fn returns_type_for_file_in_the_detected_list() {
             let stacks = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Toml {}),
-                files: Files::from_iter([File::from("changed.toml")]),
+                files: FilesVec::from_iter([File::from("changed.toml")]),
             }]);
             pretty::assert_eq!(
                 stacks.stack_type_for_file(&File::from("changed.toml")),
@@ -141,7 +141,7 @@ mod tests {
         fn ignores_same_type_file_not_in_the_detected_list() {
             let stacks = DetectedStacks::new(vec![DetectedStack {
                 stack: Box::new(Toml {}),
-                files: Files::from_iter([File::from("changed.toml")]),
+                files: FilesVec::from_iter([File::from("changed.toml")]),
             }]);
             pretty::assert_eq!(
                 stacks.stack_type_for_file(&File::from("untouched.toml")),

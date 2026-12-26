@@ -1,5 +1,5 @@
 use crate::domain::{DetectedStacks, StackType};
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallForShell;
 use ahash::AHashSet;
 use itertools::Itertools;
 
@@ -8,7 +8,7 @@ use itertools::Itertools;
 /// Only stacks that have at least one stack-specific tool call scheduled are listed.
 pub fn print_metadata<'a>(
     stacks: &DetectedStacks,
-    tool_calls: impl IntoIterator<Item = &'a ToolCall>,
+    tool_calls: impl IntoIterator<Item = &'a ToolCallForShell>,
 ) {
     if let Some(text) = metadata_text(stacks, tool_calls) {
         eprintln!("{text}");
@@ -17,7 +17,7 @@ pub fn print_metadata<'a>(
 
 fn metadata_text<'a>(
     stacks: &DetectedStacks,
-    tool_calls: impl IntoIterator<Item = &'a ToolCall>,
+    tool_calls: impl IntoIterator<Item = &'a ToolCallForShell>,
 ) -> Option<String> {
     let processed_stacks: AHashSet<StackType> = tool_calls
         .into_iter()
@@ -37,34 +37,35 @@ fn metadata_text<'a>(
 #[cfg(test)]
 mod tests {
     use super::metadata_text;
-    use crate::domain::{DetectedStack, DetectedStacks, Files, Operation, StackType};
+    use crate::domain::{DetectedStack, DetectedStacks, FilesVec, Operation, StackType};
     use crate::stacks::{Markdown, Rust, Unknown};
-    use crate::subshell::ToolCall;
+    use crate::subshell::ToolCallForShell;
     use std::path::PathBuf;
 
     fn detected_stacks() -> DetectedStacks {
         DetectedStacks::new(vec![
             DetectedStack {
                 stack: Box::new(Markdown {}),
-                files: Files::from(vec![PathBuf::from("README.md")]),
+                files: FilesVec::from(vec![PathBuf::from("README.md")]),
             },
             DetectedStack {
                 stack: Box::new(Rust {}),
-                files: Files::from(vec![PathBuf::from("main.rs"), PathBuf::from("lib.rs")]),
+                files: FilesVec::from(vec![PathBuf::from("main.rs"), PathBuf::from("lib.rs")]),
             },
             DetectedStack {
                 stack: Box::new(Unknown {}),
-                files: Files::from(vec![PathBuf::from("LICENSE")]),
+                files: FilesVec::from(vec![PathBuf::from("LICENSE")]),
             },
         ])
     }
 
-    fn tool_call(stack: Option<StackType>) -> ToolCall {
-        ToolCall {
+    fn tool_call(stack: Option<StackType>) -> ToolCallForShell {
+        ToolCallForShell {
             operation: Operation::Lint,
             stack,
             name: "true".to_string(),
             command: conc::shell_command("true"),
+            files: None,
         }
     }
 
@@ -98,7 +99,7 @@ mod tests {
 
     #[test]
     fn no_tool_calls() {
-        let tool_calls: [ToolCall; 0] = [];
+        let tool_calls: [ToolCallForShell; 0] = [];
         let have = metadata_text(&detected_stacks(), &tool_calls);
         pretty::assert_eq!(have, None);
     }
