@@ -3,6 +3,11 @@ use nonempty::NonEmpty;
 use std::fmt::Debug;
 use std::process::Command;
 
+/// A tool call as defined by an application.
+/// This struct intentionally allows invalid state (empty files)
+/// to make it easier for applications to provide their lints and fixes.
+/// The Trident framework then filters out calls without files later.
+/// This setup avoids code duplication.
 #[derive(Debug)]
 pub struct ToolCallFromApp {
     pub operation: Operation,
