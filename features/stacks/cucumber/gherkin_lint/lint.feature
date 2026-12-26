@@ -56,7 +56,7 @@ Feature: lint Cucumber
     Given a file "features/one.feature" with content
       """
       Feature: one
-      
+
         Scenario: one
           Given a step
       """
@@ -82,7 +82,7 @@ Feature: lint Cucumber
     Given a file "features/one.feature" with content
       """
       Feature: one
-      
+
         Scenario: one
                   Given a step
       """
@@ -95,7 +95,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)?"? "?features[/\\]+one.feature"?$
+      gherkin-lint(\.cmd)?"? .?features[/\\]+one.feature.?$
         4    Wrong indentation for "given", expected indentation level of 4, but got 12    indentation
       """
     And the exit code is 1
