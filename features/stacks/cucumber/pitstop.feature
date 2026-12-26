@@ -123,7 +123,7 @@ Feature: pitstop Cucumber
       fix Cucumber \(Ghokin\)
       ghokin(\.exe)? fmt replace main.feature$
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)?"? main.feature$
+      gherkin-lint(\.cmd)?.? main.feature.?$
         1    Feature file does not have any Scenarios    no-files-without-scenarios
       """
     And the exit code is 1
