@@ -69,7 +69,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)? '?features[/\\]one.feature'?$
+      gherkin-lint(\.cmd)?"? "?features[/\\]+one.feature"?$
       """
     And the exit code is 0
     And file "features/one.feature" is unchanged
@@ -95,7 +95,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)? '?features[/\\]one.feature'?$
+      gherkin-lint(\.cmd)?"? "?features[/\\]+one.feature"?$
         4    Wrong indentation for "given", expected indentation level of 4, but got 12    indentation
       """
     And the exit code is 1
@@ -119,7 +119,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)? '?features[/\\]one.feature'?$
+      gherkin-lint(\.cmd)?"? "?features[/\\]+one.feature"?$
         1    \(1:1\): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'    unexpected-error
       """
     And the exit code is 1

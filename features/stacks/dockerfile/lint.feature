@@ -52,7 +52,7 @@ Feature: lint Dockerfile
     And it prints the lines matching
       """
       lint Dockerfile \(hadolint\)
-      hadolint(\.exe)? Dockerfile '?subdir[/\\]Dockerfile'?$
+      hadolint(\.exe)? Dockerfile "?subdir[/\\]+Dockerfile"?$
       Dockerfile:2 DL3000 error: Use absolute WORKDIR
       subdir[/\\]Dockerfile:3 DL3000 error: Use absolute WORKDIR
       """
