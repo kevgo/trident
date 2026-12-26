@@ -59,21 +59,20 @@ impl From<PathBuf> for File {
 }
 
 impl From<String> for File {
-    fn from(text: String) -> Self {
-        File(text)
+    fn from(path: String) -> Self {
+        Self(path.trim_prefix("./").to_string())
     }
 }
 
 impl From<&String> for File {
     fn from(path: &String) -> Self {
-        Self::from(path.as_str())
+        Self(path.trim_prefix("./").to_string())
     }
 }
 
 impl From<&str> for File {
     fn from(path: &str) -> Self {
-        let stripped = path.strip_prefix("./").unwrap_or(path);
-        Self(stripped.to_string())
+        Self(path.trim_prefix("./").to_string())
     }
 }
 
