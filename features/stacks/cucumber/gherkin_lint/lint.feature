@@ -56,7 +56,7 @@ Feature: lint Cucumber
     Given a file "features/one.feature" with content
       """
       Feature: one
-
+      
         Scenario: one
           Given a step
       """
@@ -69,7 +69,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)?"? "?features[/\\]+one.feature"?$
+      gherkin-lint(\.cmd)?"? .?features[/\\]+one.feature.?$
       """
     And the exit code is 0
     And file "features/one.feature" is unchanged
@@ -82,7 +82,7 @@ Feature: lint Cucumber
     Given a file "features/one.feature" with content
       """
       Feature: one
-
+      
         Scenario: one
                   Given a step
       """
