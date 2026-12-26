@@ -13,7 +13,7 @@ pub struct ToolCall {
     pub operation: Operation,
     pub stack: Option<StackType>,
     pub name: String,
-    /// the command to run, without the files to process
+    /// the complete command, including any file arguments
     pub command: Command,
     /// the files to process
     /// - `None` = the tool takes no files on the CLI.
@@ -54,7 +54,7 @@ pub struct ToolCallForShell {
     pub operation: Operation,
     pub stack: Option<StackType>,
     pub name: String,
-    /// the command to run, without the files to process
+    /// the complete command, including any file arguments
     pub command: Command,
     /// the files to process, `None` = the tool takes no files on the CLI
     pub files: Option<FilesNonEmpty>,
@@ -66,12 +66,9 @@ impl From<ToolCallForShell> for conc::Executable {
             operation,
             stack,
             name,
-            mut command,
-            files,
+            command,
+            files: _,
         } = value;
-        if let Some(files) = files {
-            command.args(files.into_strings());
-        }
         conc::Executable {
             name: conc_name(operation, stack, &name),
             command,

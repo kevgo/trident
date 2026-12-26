@@ -77,6 +77,51 @@ Feature: lint Cucumber
       git rev-parse --is-inside-work-tree
       """
 
+  Scenario: gherkin-lint receives only the selected feature files
+    Given a file "trident.json" with content
+      """
+      {
+        "applications": {
+          "biome": { "enabled": false },
+          "gherkin-lint": { "ignore-files": ["ignored.feature"] }
+        }
+      }
+      """
+    And a file "features/with spaces/one.feature" with content
+      """
+      Feature: one
+      """
+    And a file "features/with spaces/two.feature" with content
+      """
+      Feature: two
+      """
+    And a file "ignored.feature" with content
+      """
+      Feature: ignored
+      """
+    When executing "trident lint --show=output"
+    Then it prints to STDERR
+      """
+      3 Cucumber
+      running 1 tasks
+      """
+    And it prints the lines matching
+      """
+      lint Cucumber \(gherkin-lint\)
+      one\.feature
+      two\.feature
+      """
+    And it does not print
+      """
+      ignored.feature
+      """
+    And the exit code is 1
+    And all files are unchanged
+    And it runs the Git commands
+      """
+      git rev-parse --is-inside-work-tree
+      """
+
   Scenario: unformatted Cucumber
     Given a file "features/one.feature" with content
       """

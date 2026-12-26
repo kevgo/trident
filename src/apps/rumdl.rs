@@ -1,4 +1,4 @@
-use crate::apps::{GetRTACmdArgs, get_rta_command};
+use crate::apps::RtaFileCall;
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Lint, Operation, Result, Tool};
 use crate::subshell::ToolCall;
@@ -32,37 +32,31 @@ impl Tool for Rumdl {
 impl Lint for Rumdl {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let command = get_rta_command(&GetRTACmdArgs {
+        RtaFileCall {
             app: &rta::applications::Rumdl {},
             args: vec![S("check")],
-        })?;
-        Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
-            stack: Some(stack.stack.stack_type()),
+            stack: stack.stack.stack_type(),
             name: self.to_string(),
-            command,
-            files: Some(stack.files.except(&ignores)),
-        }))
+            files: stack.files.except(&ignores),
+        }
+        .resolve()
     }
 }
 
 impl Fix for Rumdl {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let command = get_rta_command(&GetRTACmdArgs {
+        let call = RtaFileCall {
             app: &rta::applications::Rumdl {},
             args: vec![S("fmt")],
-        })?;
-        Ok(command
-            .into_iter()
-            .map(|command| ToolCall {
-                operation: Operation::Fix,
-                stack: Some(stack.stack.stack_type()),
-                name: self.to_string(),
-                command,
-                files: Some(stack.files.except(&ignores)),
-            })
-            .collect())
+            operation: Operation::Fix,
+            stack: stack.stack.stack_type(),
+            name: self.to_string(),
+            files: stack.files.except(&ignores),
+        }
+        .resolve()?;
+        Ok(call.into_iter().collect())
     }
 
     fn unsafe_fix_commands(

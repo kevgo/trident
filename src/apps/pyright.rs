@@ -1,4 +1,4 @@
-use crate::apps::{GetRTACmdArgs, get_rta_command};
+use crate::apps::RtaFileCall;
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Lint, Operation, Result, StackType, Tool};
 use crate::subshell::ToolCall;
@@ -28,16 +28,14 @@ impl Tool for Pyright {
 impl Lint for Pyright {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let command = get_rta_command(&GetRTACmdArgs {
+        RtaFileCall {
             app: &rta::applications::Pyright {},
             args: vec![],
-        })?;
-        Ok(command.map(|command| ToolCall {
             operation: Operation::TypeCheck,
-            stack: Some(stack.stack.stack_type()),
+            stack: stack.stack.stack_type(),
             name: self.to_string(),
-            command,
-            files: Some(stack.files.except(&ignores)),
-        }))
+            files: stack.files.except(&ignores),
+        }
+        .resolve()
     }
 }

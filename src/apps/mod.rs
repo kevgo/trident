@@ -20,13 +20,55 @@ pub mod taplo;
 pub mod tikibase;
 pub mod yamlfmt;
 
-use crate::domain::{Result, UserError};
+use crate::domain::{FilesVec, Operation, Result, StackType, UserError};
+use crate::subshell::ToolCall;
 use rta::applications::AppDefinition;
 use std::process::Command;
+
+/// An RTA application that takes the selected files after its fixed arguments.
+struct RtaFileCall<'a> {
+    app: &'a dyn AppDefinition,
+    args: Vec<String>,
+    operation: Operation,
+    stack: StackType,
+    name: String,
+    files: FilesVec,
+}
+
+impl RtaFileCall<'_> {
+    fn resolve(self) -> Result<Option<ToolCall>> {
+        if self.files.is_empty() {
+            return Ok(None);
+        }
+        // RTA embeds arguments in the script for `sh -c`. Appending paths to
+        // the resulting Command would pass them to the shell itself.
+        let command = resolve_rta_command(self.app, || {
+            self.args
+                .iter()
+                .cloned()
+                .chain(self.files.iter().map(String::from))
+                .collect()
+        })?;
+        Ok(command.map(|command| ToolCall {
+            operation: self.operation,
+            stack: Some(self.stack),
+            name: self.name,
+            command,
+            files: Some(self.files),
+        }))
+    }
+}
 
 /// Provides the RTA command to run the given RTA App.
 /// Installs the app if needed.
 pub(crate) fn get_rta_command(args: &GetRTACmdArgs<'_>) -> Result<Option<Command>> {
+    resolve_rta_command(args.app, || args.args.clone())
+}
+
+fn resolve_rta_command(
+    app: &dyn AppDefinition,
+    app_args: impl Fn() -> Vec<String>,
+) -> Result<Option<Command>> {
     // Apps like gherkin-lint need to install multiple apps to run (first Node, then gherkin-lint).
     // So we keep trying in a loop until either the command is available,
     // or we get stuck needing the same app installed again after having already installed it.
@@ -35,8 +77,8 @@ pub(crate) fn get_rta_command(args: &GetRTACmdArgs<'_>) -> Result<Option<Command
     let mut added = Vec::new();
     loop {
         let cmd_result = rta::get_cmd(rta::GetCmdArgs {
-            app: args.app,
-            app_args: args.args.clone(),
+            app,
+            app_args: app_args(),
             version: None,
             apps: &apps,
             from_source: false,

@@ -1,4 +1,4 @@
-use crate::apps::{GetRTACmdArgs, get_rta_command, ripgrep};
+use crate::apps::{RtaFileCall, ripgrep};
 use crate::domain::{File, FilesVec, Operation};
 use crate::domain::{FilesToFix, Result, StackType};
 use crate::subshell::ToolCall;
@@ -40,19 +40,17 @@ pub fn fix_commands(
     let mut result = Vec::with_capacity(grouped.len());
     for (stack_type, mut files) in grouped {
         files.sort_unstable();
-        let command = get_rta_command(&GetRTACmdArgs {
+        let call = RtaFileCall {
             app: &rta::applications::KeepSorted {},
             args: vec![],
-        })?;
-        if let Some(command) = command {
-            let tool_call = ToolCall {
-                operation: Operation::Fix,
-                stack: Some(stack_type),
-                name: S("keep-sorted"),
-                command,
-                files: Some(FilesVec::from(files)),
-            };
-            result.push((stack_type, tool_call));
+            operation: Operation::Fix,
+            stack: stack_type,
+            name: S("keep-sorted"),
+            files: FilesVec::from(files),
+        }
+        .resolve()?;
+        if let Some(call) = call {
+            result.push((stack_type, call));
         }
     }
     Ok(result)
