@@ -119,7 +119,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)?"? "?features[/\\]+one.feature"?$
+      gherkin-lint(\.cmd)?"? .?features[/\\]+one.feature.?$
         1    \(1:1\): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'    unexpected-error
       """
     And the exit code is 1
