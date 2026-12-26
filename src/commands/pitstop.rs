@@ -7,7 +7,7 @@ use crate::commands::{
 use crate::config::{Config, DefaultTests};
 use crate::domain::{FilesToFix, FilesToLint, Fixes, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCallForShell, ToolCallFromApp};
+use crate::subshell::{self, ToolCall, ToolCallForShell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
@@ -52,7 +52,7 @@ pub(crate) struct RunTasksArgs<'a> {
     pub(crate) repo: Option<&'a Repo>,
 
     /// global and stack-specific tests to run together with the global lints
-    pub(crate) tests: Vec<NonEmpty<ToolCallFromApp>>,
+    pub(crate) tests: Vec<NonEmpty<ToolCall>>,
 }
 
 /// runs global fixes, then stack-specific fixes and lints, then global lints and tests

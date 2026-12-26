@@ -5,7 +5,7 @@ use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::Config;
 use crate::domain::{FilesToLint, Operation, Result, StackType};
-use crate::subshell::{ToolCallForShell, ToolCallFromApp};
+use crate::subshell::{ToolCall, ToolCallForShell};
 use crate::{git, subshell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
@@ -57,7 +57,7 @@ pub fn determine_lints(
     git_repo: Option<&git::Repo>,
 ) -> Result<Lints> {
     // determine the lints for the stacks
-    let mut stack_specific: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
+    let mut stack_specific: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_lint in files_to_lint.stacks() {
         let stack_type = stack_to_lint.stack.stack_type();
         if !config.stack_enabled(stack_type) {
@@ -112,7 +112,7 @@ pub fn determine_lints(
     Ok(Lints {
         global: global
             .into_iter()
-            .filter_map(ToolCallFromApp::to_tool_call_for_shell)
+            .filter_map(ToolCall::to_tool_call_for_shell)
             .map(NonEmpty::new)
             .collect(),
         stack_specific: stack_specific
@@ -120,7 +120,7 @@ pub fn determine_lints(
             .map(|(stack_type, calls)| {
                 let calls = calls
                     .into_iter()
-                    .filter_map(ToolCallFromApp::to_tool_call_for_shell)
+                    .filter_map(ToolCall::to_tool_call_for_shell)
                     .collect();
                 (stack_type, calls)
             })

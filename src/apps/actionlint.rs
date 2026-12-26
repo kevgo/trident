@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Lint, Operation, Result, StackType, Tool};
-use crate::subshell::ToolCallFromApp;
+use crate::subshell::ToolCall;
 use std::fmt::Display;
 
 pub struct Actionlint;
@@ -26,16 +26,12 @@ impl Tool for Actionlint {
 }
 
 impl Lint for Actionlint {
-    fn lint_commands(
-        &self,
-        stack: &DetectedStack,
-        _config: &Config,
-    ) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Option<ToolCall>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::ActionLint {},
             args: vec![],
         })?;
-        Ok(command.map(|command| ToolCallFromApp {
+        Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),

@@ -9,7 +9,7 @@ use std::process::Command;
 /// The Trident framework then filters out calls without files later.
 /// This setup avoids code duplication.
 #[derive(Debug)]
-pub struct ToolCallFromApp {
+pub struct ToolCall {
     pub operation: Operation,
     pub stack: Option<StackType>,
     pub name: String,
@@ -19,10 +19,10 @@ pub struct ToolCallFromApp {
     pub files: Option<FilesVec>,
 }
 
-impl ToolCallFromApp {
+impl ToolCall {
     #[must_use]
     pub fn to_tool_call_for_shell(self) -> Option<ToolCallForShell> {
-        let ToolCallFromApp {
+        let ToolCall {
             operation,
             stack,
             name,
@@ -114,7 +114,7 @@ mod tests {
 
     mod debug {
         use crate::domain::{Operation, StackType};
-        use crate::subshell::ToolCallFromApp;
+        use crate::subshell::ToolCall;
         use big_s::S;
         use std::process::Command;
 
@@ -123,7 +123,7 @@ mod tests {
             let mut command = Command::new("echo");
             command.arg("one");
             command.arg("two");
-            let give = ToolCallFromApp {
+            let give = ToolCall {
                 operation: Operation::Fix,
                 stack: Some(StackType::Cucumber),
                 name: S("my name"),
@@ -142,7 +142,7 @@ mod tests {
             let mut command = Command::new("echo");
             command.arg("one");
             command.arg("two");
-            let give = ToolCallFromApp {
+            let give = ToolCall {
                 operation: Operation::Fix,
                 stack: None,
                 name: S("my name"),

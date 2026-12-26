@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Lint, Operation, Result, Tool};
-use crate::subshell::ToolCallFromApp;
+use crate::subshell::ToolCall;
 use std::fmt::Display;
 
 pub struct GherkinLint;
@@ -27,17 +27,13 @@ impl Tool for GherkinLint {
 }
 
 impl Lint for GherkinLint {
-    fn lint_commands(
-        &self,
-        stack: &DetectedStack,
-        config: &Config,
-    ) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::GherkinLint {},
             args: vec![],
         })?;
-        Ok(command.map(|command| ToolCallFromApp {
+        Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),

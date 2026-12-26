@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Lint, Operation, Result, Tool};
-use crate::subshell::ToolCallFromApp;
+use crate::subshell::ToolCall;
 use big_s::S;
 use std::fmt::Display;
 
@@ -25,17 +25,13 @@ impl Tool for Ruff {
 }
 
 impl Lint for Ruff {
-    fn lint_commands(
-        &self,
-        stack: &DetectedStack,
-        config: &Config,
-    ) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Ruff {},
             args: vec![S("check")],
         })?;
-        Ok(command.map(|command| ToolCallFromApp {
+        Ok(command.map(|command| ToolCall {
             operation: Operation::Lint,
             stack: Some(stack.stack.stack_type()),
             name: self.to_string(),
@@ -46,7 +42,7 @@ impl Lint for Ruff {
 }
 
 impl Fix for Ruff {
-    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
+    fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let mut commands = Vec::with_capacity(2);
 
         // NOTE: Ruff has separate commands for formatting and linting
@@ -60,7 +56,7 @@ impl Fix for Ruff {
             args: vec![S("check"), S("--fix")],
         })?;
         if let Some(command) = command {
-            commands.push(ToolCallFromApp {
+            commands.push(ToolCall {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -75,7 +71,7 @@ impl Fix for Ruff {
             args: vec![S("format")],
         })?;
         if let Some(command) = command {
-            commands.push(ToolCallFromApp {
+            commands.push(ToolCall {
                 operation: Operation::Format,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -87,11 +83,7 @@ impl Fix for Ruff {
         Ok(commands)
     }
 
-    fn unsafe_fix_commands(
-        &self,
-        stack: &DetectedStack,
-        config: &Config,
-    ) -> Result<Vec<ToolCallFromApp>> {
+    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let mut executables = Vec::with_capacity(2);
 
         // run "ruff format --check"
@@ -102,7 +94,7 @@ impl Fix for Ruff {
             args: vec![S("check"), S("--fix"), S("--unsafe-fixes")],
         })?;
         if let Some(command) = command {
-            executables.push(ToolCallFromApp {
+            executables.push(ToolCall {
                 operation: Operation::FixUnsafe,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -117,7 +109,7 @@ impl Fix for Ruff {
             args: vec![S("format")],
         })?;
         if let Some(command) = command {
-            executables.push(ToolCallFromApp {
+            executables.push(ToolCall {
                 operation: Operation::Format,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),

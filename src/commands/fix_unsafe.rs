@@ -4,7 +4,7 @@ use crate::cli::output::print_metadata;
 use crate::config::Config;
 use crate::domain::{FilesToFix, Operation, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCallForShell, ToolCallFromApp};
+use crate::subshell::{self, ToolCall, ToolCallForShell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
@@ -51,7 +51,7 @@ pub fn determine_unsafe_fixes(
     config: &Config,
 ) -> Result<Vec<NonEmpty<ToolCallForShell>>> {
     let stacks_to_fix = files_to_fix.stacks();
-    let mut stacks_executables: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
+    let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_fix in stacks_to_fix {
         let stack_type = stack_to_fix.stack.stack_type();
         if !config.stack_enabled(stack_type) {

@@ -1,7 +1,7 @@
 use crate::apps::{GetRTACmdArgs, get_rta_command};
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, StackType, Tool};
-use crate::subshell::ToolCallFromApp;
+use crate::subshell::ToolCall;
 use big_s::S;
 use std::fmt::Display;
 
@@ -27,18 +27,14 @@ impl Tool for CucumberSort {
 }
 
 impl Fix for CucumberSort {
-    fn fix_commands(
-        &self,
-        stack: &DetectedStack,
-        _config: &Config,
-    ) -> Result<Vec<ToolCallFromApp>> {
+    fn fix_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Vec<ToolCall>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::CucumberSort {},
             args: vec![S("format")],
         })?;
         Ok(command
             .into_iter()
-            .map(|command| ToolCallFromApp {
+            .map(|command| ToolCall {
                 operation: Operation::Fix,
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
@@ -52,7 +48,7 @@ impl Fix for CucumberSort {
         &self,
         _stack: &DetectedStack,
         _config: &Config,
-    ) -> Result<Vec<ToolCallFromApp>> {
+    ) -> Result<Vec<ToolCall>> {
         Ok(vec![])
     }
 }

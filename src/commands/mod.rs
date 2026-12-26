@@ -14,7 +14,7 @@ mod update_tools;
 use crate::cli::input::{CLIScope, ScopeFlag};
 use crate::domain::{FilesInScope, FilesInWorkspace, Ignores, Result, StacksToTest};
 use crate::git::Repo;
-use crate::subshell::{ToolCallForShell, ToolCallFromApp};
+use crate::subshell::{ToolCall, ToolCallForShell};
 use nonempty::NonEmpty;
 
 pub use ci::ci;
@@ -31,12 +31,12 @@ pub use test::test;
 pub use update_tools::update_tools;
 
 fn to_shell_sequence(
-    calls: impl IntoIterator<Item = ToolCallFromApp>,
+    calls: impl IntoIterator<Item = ToolCall>,
 ) -> Option<NonEmpty<ToolCallForShell>> {
     NonEmpty::collect(
         calls
             .into_iter()
-            .filter_map(ToolCallFromApp::to_tool_call_for_shell),
+            .filter_map(ToolCall::to_tool_call_for_shell),
     )
 }
 

@@ -7,7 +7,7 @@ use crate::cli::output::print_metadata;
 use crate::config::{Application, Config, ToolDefinition};
 use crate::domain::{FilesToFix, Fixes, Operation, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCallFromApp};
+use crate::subshell::{self, ToolCall};
 use ahash::AHashMap;
 use std::process::ExitCode;
 
@@ -79,7 +79,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     // stack-specific fixes
     // determine the sort calls for all stacks at once because this scans the entire workspace
     let mut sort_calls = determine_sort_calls(config, files_to_fix)?;
-    let mut stack_calls: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
+    let mut stack_calls: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_fix in files_to_fix.stacks() {
         let stack_type = stack_to_fix.stack.stack_type();
         if !config.stack_enabled(stack_type) {
@@ -147,7 +147,7 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
 fn determine_sort_calls(
     config: &Config,
     files_to_fix: &FilesToFix,
-) -> Result<AHashMap<StackType, ToolCallFromApp>> {
+) -> Result<AHashMap<StackType, ToolCall>> {
     if files_to_fix.stacks().is_empty() {
         return Ok(AHashMap::new());
     }
@@ -171,7 +171,7 @@ fn determine_sort_calls(
 }
 
 /// adds the custom fixes defined in the config file to the global fix collection
-fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCallFromApp>) {
+fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCall>) {
     global.extend(
         custom_fixes
             .iter()
@@ -183,10 +183,10 @@ fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCallFr
 mod tests {
     use super::add_custom_fixes;
     use crate::config::ToolDefinition;
-    use crate::subshell::ToolCallFromApp;
+    use crate::subshell::ToolCall;
     use big_s::S;
 
-    fn executable_names(tool_calls: &[ToolCallFromApp]) -> Vec<&str> {
+    fn executable_names(tool_calls: &[ToolCall]) -> Vec<&str> {
         tool_calls
             .iter()
             .map(|tool_call| tool_call.name.as_str())
