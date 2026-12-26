@@ -48,7 +48,7 @@ impl DetectedStacks {
         let Some(stack) = self.get_stack(stack_type) else {
             return false;
         };
-        stack.files.contains(file)
+        stack.files.contains_str(file)
     }
 
     /// indicates whether a folder with the given name exists in the files,
