@@ -5,7 +5,7 @@ use crate::domain::{EnabledWhen, File, FilesVec, Stack, StackType};
 #[must_use]
 pub struct DetectedStack {
     pub stack: Box<dyn Stack>,
-    pub files: FilesVec,
+    pub files: FilesVec, // TODO: use FilesNonEmpty because a detected stack must have at least one file otherwise it wouldn't exist
 }
 
 impl std::fmt::Debug for DetectedStack {
