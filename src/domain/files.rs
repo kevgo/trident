@@ -1,6 +1,5 @@
-use nonempty::NonEmpty;
-
 use crate::domain::{File, Ignores};
+use nonempty::NonEmpty;
 use std::path::PathBuf;
 
 /// a list of files that a tool should process
@@ -28,6 +27,10 @@ impl FilesVec {
             .filter(|file| !ignores.matches_path_or_parent(file.as_ref()))
             .cloned()
             .collect()
+    }
+
+    pub fn into_vec(self) -> Vec<File> {
+        self.0
     }
 
     #[must_use]
@@ -112,6 +115,12 @@ impl FilesNonEmpty {
     #[must_use]
     pub fn into_strings(self) -> Vec<String> {
         self.0.into_iter().map(|file| file.to_string()).collect()
+    }
+}
+
+impl From<NonEmpty<File>> for FilesNonEmpty {
+    fn from(files: NonEmpty<File>) -> Self {
+        FilesNonEmpty(files)
     }
 }
 

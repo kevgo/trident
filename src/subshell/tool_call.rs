@@ -1,3 +1,5 @@
+use nonempty::NonEmpty;
+
 use crate::domain::{FilesNonEmpty, FilesVec, Operation, StackType};
 use std::fmt::Debug;
 use std::process::Command;
@@ -11,6 +13,32 @@ pub struct ToolCallFromApp {
     pub command: Command,
     /// the files to process, `None` = the tool takes no files on the CLI
     pub files: Option<FilesVec>,
+}
+
+impl ToolCallFromApp {
+    pub fn to_tool_call_for_shell(self) -> Option<ToolCallForShell> {
+        let ToolCallFromApp {
+            operation,
+            stack,
+            name,
+            command,
+            files,
+        } = self;
+        let files = match files {
+            Some(files) => match NonEmpty::from_vec(files.into_vec()) {
+                Some(files) => Some(FilesNonEmpty::from(files)),
+                None => return None,
+            },
+            None => None,
+        };
+        Some(ToolCallForShell {
+            operation,
+            stack,
+            name,
+            command,
+            files,
+        })
+    }
 }
 
 #[derive(Debug)]
