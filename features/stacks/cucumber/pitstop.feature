@@ -81,7 +81,7 @@ Feature: pitstop Cucumber
       fix Cucumber \(Ghokin\)
       ghokin(\.exe)? fmt replace main.feature other.feature$
       lint Cucumber \(gherkin-lint\)
-      gherkin-lint(\.cmd)?"? main.feature other.feature$
+      gherkin-lint(\.cmd)?.? main.feature other.feature.?$
       """
     And the exit code is 0
     And file "main.feature" now has content
