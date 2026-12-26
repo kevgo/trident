@@ -58,7 +58,7 @@ Feature: custom fixes
       """
 
   @unix
-  Scenario: custom lint fails
+  Scenario: custom lint fails on Unix
     Given a file "trident.json" with unix newlines
       """
       {
@@ -102,7 +102,7 @@ Feature: custom fixes
       """
 
   @windows
-  Scenario: custom lint fails
+  Scenario: custom lint fails on Windows
     Given a file "trident.json" with unix newlines
       """
       {

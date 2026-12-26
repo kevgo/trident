@@ -65,7 +65,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
       """
 
   @unix
-  Scenario: test fails
+  Scenario: test fails on Unix
     Given a file "trident.json" with unix newlines
       """
       {
@@ -112,7 +112,7 @@ Feature: CI runs all fixes, formatters, lints, and tests
       """
 
   @windows
-  Scenario: test fails
+  Scenario: test fails on Windows
     Given a file "trident.json" with unix newlines
       """
       {

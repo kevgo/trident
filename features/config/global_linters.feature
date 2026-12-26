@@ -10,7 +10,7 @@ Feature: custom lints
       """
 
   @unix
-  Scenario: custom lint passes
+  Scenario: custom lint passes on Unix
     Given a file "trident.json" with unix newlines
       """
       {
@@ -60,7 +60,7 @@ Feature: custom lints
       """
 
   @windows
-  Scenario: custom lint passes
+  Scenario: custom lint passes on Windows
     Given a file "trident.json" with unix newlines
       """
       {
@@ -105,7 +105,7 @@ Feature: custom lints
       """
 
   @unix
-  Scenario: custom lint fails
+  Scenario: custom lint fails on Unix
     Given a file "trident.json" with unix newlines
       """
       {
@@ -146,7 +146,7 @@ Feature: custom lints
       """
 
   @windows
-  Scenario: custom lint fails
+  Scenario: custom lint fails on Windows
     Given a file "trident.json" with unix newlines
       """
       {

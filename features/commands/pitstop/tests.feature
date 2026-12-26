@@ -172,7 +172,7 @@ Feature: pitstop --test runs selected tests
       """
 
   @unix
-  Scenario: test fails
+  Scenario: test fails on Unix
     Given a file "trident.json" with unix newlines
       """
       {
@@ -215,7 +215,7 @@ Feature: pitstop --test runs selected tests
       """
 
   @windows
-  Scenario: test fails
+  Scenario: test fails on Windows
     Given a file "trident.json" with unix newlines
       """
       {
