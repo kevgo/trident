@@ -130,7 +130,7 @@ pub fn determine_lints(
 
 pub struct Lints {
     pub global: Vec<NonEmpty<ToolCallForShell>>,
-    pub stack_specific: AHashMap<StackType, Vec<ToolCallForShell>>,
+    pub stack_specific: AHashMap<StackType, Vec<ToolCallForShell>>, // TODO: use NonEmpty<ToolCallForShell> instead of Vec<ToolCallForShell> because a stack must have at least one lint otherwise it wouldn't exist
 }
 
 impl Lints {
