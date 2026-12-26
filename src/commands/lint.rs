@@ -3,9 +3,9 @@ use crate::apps::git_diff_check;
 use crate::apps::git_diff_check::GitDiffCheck;
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
-use crate::config::{Config, ToolDefinition};
+use crate::config::Config;
 use crate::domain::{FilesToLint, Operation, Result, StackType};
-use crate::subshell::ToolCallFromApp;
+use crate::subshell::{ToolCallForShell, ToolCallFromApp};
 use crate::{git, subshell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
@@ -93,36 +93,44 @@ pub fn determine_lints(
     }
 
     // determine the runnables for the custom lints
-    let mut global: Vec<NonEmpty<ToolCallFromApp>> = vec![];
+    let mut global = Vec::new();
     if let Some(custom_lints) = &config.global_lint {
-        for ToolDefinition { name, command } in custom_lints {
-            global.push(NonEmpty::new(ToolCallFromApp {
-                operation: Operation::Lint,
-                stack: None,
-                name: name.clone().unwrap_or_else(|| command.clone()),
-                command: conc::shell_command(command),
-                files: None,
-            }));
-        }
+        global.extend(
+            custom_lints
+                .iter()
+                .map(|tool| tool.to_call(Operation::Lint, None)),
+        );
     }
 
     // determine the Git lint
     if config.operation_enabled(&GitDiffCheck {}, Operation::Lint)
         && let Some(repo) = git_repo
     {
-        let executable = git_diff_check::lint_command(repo);
-        global.push(NonEmpty::new(executable));
+        global.push(git_diff_check::lint_command(repo));
     }
 
     Ok(Lints {
-        global,
-        stack_specific,
+        global: global
+            .into_iter()
+            .filter_map(ToolCallFromApp::to_tool_call_for_shell)
+            .map(NonEmpty::new)
+            .collect(),
+        stack_specific: stack_specific
+            .into_iter()
+            .map(|(stack_type, calls)| {
+                let calls = calls
+                    .into_iter()
+                    .filter_map(ToolCallFromApp::to_tool_call_for_shell)
+                    .collect();
+                (stack_type, calls)
+            })
+            .collect(),
     })
 }
 
 pub struct Lints {
-    pub global: Vec<NonEmpty<ToolCallFromApp>>,
-    pub stack_specific: AHashMap<StackType, Vec<ToolCallFromApp>>,
+    pub global: Vec<NonEmpty<ToolCallForShell>>,
+    pub stack_specific: AHashMap<StackType, Vec<ToolCallForShell>>,
 }
 
 impl Lints {
@@ -139,7 +147,7 @@ impl Lints {
     }
 
     /// provides all tool calls in these lints
-    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCallFromApp> {
+    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCallForShell> {
         self.global
             .iter()
             .flatten()
@@ -154,7 +162,7 @@ impl Lints {
         global.is_empty() && stack_specific.values().all(Vec::is_empty)
     }
 
-    pub fn into_sequences(self) -> Vec<NonEmpty<ToolCallFromApp>> {
+    pub fn into_sequences(self) -> Vec<NonEmpty<ToolCallForShell>> {
         let Lints {
             global,
             stack_specific,
