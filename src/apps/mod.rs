@@ -37,24 +37,31 @@ struct RtaFileCall<'a> {
 
 impl RtaFileCall<'_> {
     fn resolve(self) -> Result<Option<ToolCall>> {
-        if self.files.is_empty() {
+        let RtaFileCall {
+            app,
+            args,
+            operation,
+            stack,
+            name,
+            files,
+        } = self;
+        if files.is_empty() {
             return Ok(None);
         }
         // RTA embeds arguments in the script for `sh -c`. Appending paths to
         // the resulting Command would pass them to the shell itself.
-        let command = resolve_rta_command(self.app, || {
-            self.args
-                .iter()
+        let command = resolve_rta_command(app, || {
+            args.iter()
                 .cloned()
-                .chain(self.files.iter().map(String::from))
+                .chain(files.iter().map(String::from))
                 .collect()
         })?;
         Ok(command.map(|command| ToolCall {
-            operation: self.operation,
-            stack: Some(self.stack),
-            name: self.name,
+            operation,
+            stack: Some(stack),
+            name,
             command,
-            files: Some(self.files),
+            files: Some(files),
         }))
     }
 }
