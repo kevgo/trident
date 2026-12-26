@@ -1,4 +1,4 @@
-use super::{LoadFilesInScopeArgs, load_files_in_scope};
+use super::{LoadFilesInScopeArgs, load_files_in_scope, to_shell_sequence};
 use crate::apps::delete_empty_folders;
 use crate::apps::delete_empty_folders::DeleteEmptyFolders;
 use crate::apps::keep_sorted;
@@ -7,9 +7,8 @@ use crate::cli::output::print_metadata;
 use crate::config::{Application, Config, ToolDefinition};
 use crate::domain::{FilesToFix, Fixes, Operation, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCallForShell, ToolCallFromApp};
+use crate::subshell::{self, ToolCallFromApp};
 use ahash::AHashMap;
-use nonempty::NonEmpty;
 use std::process::ExitCode;
 
 pub fn fix(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<ExitCode> {
@@ -80,15 +79,14 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     // stack-specific fixes
     // determine the sort calls for all stacks at once because this scans the entire workspace
     let mut sort_calls = determine_sort_calls(config, files_to_fix)?;
-    let mut stacks_executables_from_apps: AHashMap<StackType, Vec<ToolCallFromApp>> =
-        AHashMap::new();
+    let mut stack_calls: AHashMap<StackType, Vec<ToolCallFromApp>> = AHashMap::new();
     for stack_to_fix in files_to_fix.stacks() {
         let stack_type = stack_to_fix.stack.stack_type();
         if !config.stack_enabled(stack_type) {
             continue;
         }
         let stack_config = config.stack_config(stack_type);
-        let stack_executables = stacks_executables_from_apps.entry(stack_type).or_default();
+        let stack_executables = stack_calls.entry(stack_type).or_default();
         let stack_fixes = stack_config.and_then(|stack_config| stack_config.fix.as_ref());
         // schedule the before fixes
         if let Some(additions) = stack_fixes.and_then(|stack_fixes| stack_fixes.before.as_ref()) {
@@ -132,27 +130,15 @@ pub fn determine_fixes(config: &Config, files_to_fix: &FilesToFix) -> Result<Fix
     }
 
     // convert to tool calls for the shell
-    let mut stack_specific: AHashMap<StackType, NonEmpty<ToolCallForShell>> = AHashMap::new();
-    for (stack_type, tool_calls_from_app) in stacks_executables_from_apps {
-        let tool_calls_for_shell = tool_calls_from_app
-            .into_iter()
-            .map(ToolCallFromApp::to_tool_call_for_shell)
-            .flatten()
-            .collect();
-        if let Some(stack_sequence) = NonEmpty::from_vec(tool_calls_for_shell) {
-            stack_specific.insert(stack_type, stack_sequence);
-        }
-    }
-    let global = NonEmpty::from_vec(
-        global
-            .into_iter()
-            .map(ToolCallFromApp::to_tool_call_for_shell)
-            .flatten()
-            .collect(),
-    );
+    let stack_specific = stack_calls
+        .into_iter()
+        .filter_map(|(stack_type, calls)| {
+            to_shell_sequence(calls).map(|sequence| (stack_type, sequence))
+        })
+        .collect();
 
     Ok(Fixes {
-        global,
+        global: to_shell_sequence(global),
         stack_specific,
     })
 }
@@ -186,15 +172,11 @@ fn determine_sort_calls(
 
 /// adds the custom fixes defined in the config file to the global fix collection
 fn add_custom_fixes(custom_fixes: &[ToolDefinition], global: &mut Vec<ToolCallFromApp>) {
-    for fix in custom_fixes {
-        global.push(ToolCallFromApp {
-            operation: Operation::Fix,
-            stack: None,
-            name: fix.name.clone().unwrap_or_else(|| fix.command.clone()),
-            command: conc::shell_command(&fix.command),
-            files: None,
-        });
-    }
+    global.extend(
+        custom_fixes
+            .iter()
+            .map(|fix| fix.to_call(Operation::Fix, None)),
+    );
 }
 
 #[cfg(test)]

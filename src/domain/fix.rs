@@ -17,5 +17,9 @@ pub trait Fix: Tool {
     /// If it runs, the fix should only format the files in the given `DetectedStack`,
     /// not find all the files to fix by itself.
     /// This allows running all fixes in parallel.
-    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>>;
+    fn unsafe_fix_commands(
+        &self,
+        stack: &DetectedStack,
+        config: &Config,
+    ) -> Result<Vec<ToolCallFromApp>>;
 }

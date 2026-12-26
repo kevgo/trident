@@ -27,7 +27,11 @@ impl Tool for Tikibase {
 }
 
 impl Lint for Tikibase {
-    fn lint_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(
+        &self,
+        stack: &DetectedStack,
+        _config: &Config,
+    ) -> Result<Option<ToolCallFromApp>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Tikibase {},
             args: vec![S("check")],
@@ -43,7 +47,11 @@ impl Lint for Tikibase {
 }
 
 impl Fix for Tikibase {
-    fn fix_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Vec<ToolCallFromApp>> {
+    fn fix_commands(
+        &self,
+        stack: &DetectedStack,
+        _config: &Config,
+    ) -> Result<Vec<ToolCallFromApp>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Tikibase {},
             args: vec![S("fix")],

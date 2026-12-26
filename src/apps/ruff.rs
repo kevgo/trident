@@ -25,7 +25,11 @@ impl Tool for Ruff {
 }
 
 impl Lint for Ruff {
-    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(
+        &self,
+        stack: &DetectedStack,
+        config: &Config,
+    ) -> Result<Option<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::Ruff {},
@@ -83,7 +87,11 @@ impl Fix for Ruff {
         Ok(commands)
     }
 
-    fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCallFromApp>> {
+    fn unsafe_fix_commands(
+        &self,
+        stack: &DetectedStack,
+        config: &Config,
+    ) -> Result<Vec<ToolCallFromApp>> {
         let mut executables = Vec::with_capacity(2);
 
         // run "ruff format --check"

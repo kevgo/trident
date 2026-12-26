@@ -33,6 +33,7 @@ impl FilesVec {
         NonEmpty::from_vec(self.into_vec()).map(FilesNonEmpty::from)
     }
 
+    #[must_use]
     pub fn into_vec(self) -> Vec<File> {
         self.0
     }

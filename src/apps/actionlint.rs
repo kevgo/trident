@@ -26,7 +26,11 @@ impl Tool for Actionlint {
 }
 
 impl Lint for Actionlint {
-    fn lint_commands(&self, stack: &DetectedStack, _config: &Config) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(
+        &self,
+        stack: &DetectedStack,
+        _config: &Config,
+    ) -> Result<Option<ToolCallFromApp>> {
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::ActionLint {},
             args: vec![],

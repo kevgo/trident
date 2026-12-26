@@ -23,7 +23,11 @@ impl Tool for ShellCheck {
 }
 
 impl Lint for ShellCheck {
-    fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCallFromApp>> {
+    fn lint_commands(
+        &self,
+        stack: &DetectedStack,
+        config: &Config,
+    ) -> Result<Option<ToolCallFromApp>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
         let command = get_rta_command(&GetRTACmdArgs {
             app: &rta::applications::ShellCheck {},

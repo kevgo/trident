@@ -294,7 +294,11 @@ impl ToolDefinition {
     }
 
     #[must_use]
-    pub fn to_sequence(self, operation: Operation, stack: Option<StackType>) -> NonEmpty<ToolCallFromApp> {
+    pub fn to_sequence(
+        self,
+        operation: Operation,
+        stack: Option<StackType>,
+    ) -> NonEmpty<ToolCallFromApp> {
         NonEmpty::new(self.to_call(operation, stack))
     }
 }

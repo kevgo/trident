@@ -15,6 +15,7 @@ pub struct ToolCallFromApp {
 }
 
 impl ToolCallFromApp {
+    #[must_use]
     pub fn to_tool_call_for_shell(self) -> Option<ToolCallForShell> {
         let ToolCallFromApp {
             operation,
@@ -24,10 +25,10 @@ impl ToolCallFromApp {
             files,
         } = self;
         let files = match files {
-            Some(files) => match NonEmpty::from_vec(files.into_vec()) {
-                Some(files) => Some(FilesNonEmpty::from(files)),
-                None => return None,
-            },
+            Some(files) => {
+                let files = NonEmpty::from_vec(files.into_vec())?;
+                Some(FilesNonEmpty::from(files))
+            }
             None => None,
         };
         Some(ToolCallForShell {
