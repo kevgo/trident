@@ -29,6 +29,10 @@ impl FilesVec {
             .collect()
     }
 
+    pub fn into_files_non_empty(self) -> Option<FilesNonEmpty> {
+        NonEmpty::from_vec(self.into_vec()).map(FilesNonEmpty::from)
+    }
+
     pub fn into_vec(self) -> Vec<File> {
         self.0
     }

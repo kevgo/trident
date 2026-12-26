@@ -1,6 +1,5 @@
-use nonempty::NonEmpty;
-
 use crate::domain::{FilesNonEmpty, FilesVec, Operation, StackType};
+use nonempty::NonEmpty;
 use std::fmt::Debug;
 use std::process::Command;
 
