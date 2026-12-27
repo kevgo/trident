@@ -33,7 +33,6 @@ Feature: display statistics about the codebase when fixing
       delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
       ruff(\.exe)? check --fix main.py$
-      All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
       """

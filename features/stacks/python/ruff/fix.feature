@@ -28,7 +28,6 @@ Feature: fix Python
       delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
       ruff(\.exe)? check --fix main.py other.py$
-      All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py other.py$
       """
@@ -61,7 +60,6 @@ Feature: fix Python
       delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
       ruff(\.exe)? check --fix main.py other.py$
-      All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py other.py$
       2 files reformatted

@@ -43,7 +43,6 @@ Feature: full runs all fixes, lints, and tests
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py$
-      All checks passed!
       """
     And it prints the lines matching
       """

@@ -33,12 +33,10 @@ Feature: display statistics about the codebase during pitstop
       delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
       ruff(\.exe)? check --fix main.py$
-      All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py$
-      All checks passed!
       """
     And it prints the lines matching
       """

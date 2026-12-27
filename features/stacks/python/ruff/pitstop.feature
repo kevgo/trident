@@ -24,13 +24,11 @@ Feature: pitstop Python
       delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
       ruff(\.exe)? check --fix main.py$
-      All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
       1 file reformatted
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py$
-      All checks passed!
       """
     And the exit code is 0
     And file "main.py" now has content

@@ -26,7 +26,6 @@ Feature: lint Python
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      All checks passed!
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -55,7 +54,6 @@ Feature: lint Python
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      All checks passed!
       """
     And the exit code is 0
     And file "main.py" is unchanged

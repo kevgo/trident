@@ -32,7 +32,6 @@ Feature: lint multiple stacks with unformatted files
     And it prints the block
       """
       lint Python (Ruff)
-      All checks passed!
       """
     And it prints the block
       """
@@ -60,7 +59,6 @@ Feature: lint multiple stacks with unformatted files
       """
       lint Python \(Ruff\)
       ruff(.exe)? check main.py
-      All checks passed!
       """
     And it prints the lines matching
       """

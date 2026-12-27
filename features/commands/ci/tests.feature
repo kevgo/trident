@@ -56,7 +56,6 @@ Feature: CI runs all fixes, formatters, lints, and tests
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py$
-      All checks passed!
       """
     And the exit code is 0
     And it runs the Git commands

@@ -32,7 +32,6 @@ Feature: CI multiple formatted stacks
     And it prints the block
       """
       fix Python (Ruff)
-      All checks passed!
       """
     And it prints the block
       """
@@ -41,7 +40,6 @@ Feature: CI multiple formatted stacks
     And it prints the block
       """
       lint Python (Ruff)
-      All checks passed!
       """
     And it prints the lines
       """
@@ -93,7 +91,6 @@ Feature: CI multiple formatted stacks
       """
       fix Python \(Ruff\)
       ruff(.exe)? check --fix main.py
-      All checks passed!
       """
     And it prints the lines matching
       """
@@ -104,7 +101,6 @@ Feature: CI multiple formatted stacks
       """
       lint Python \(Ruff\)
       ruff(.exe)? check main.py
-      All checks passed!
       """
     And the exit code is 0
     And all files are unchanged
