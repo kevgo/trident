@@ -70,6 +70,7 @@ Feature: "trident postedit" correctly handles deleted files
       """
       lint Markdown \(rumdl\)
       .*rumdl(.exe)? check unrelated.md$
+      unrelated.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it does not print
       """
@@ -95,6 +96,7 @@ Feature: "trident postedit" correctly handles deleted files
       """
       lint Markdown \(rumdl\)
       .*rumdl(.exe)? check renamed.md$
+      renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it does not print
       """
@@ -121,6 +123,7 @@ Feature: "trident postedit" correctly handles deleted files
       """
       lint Markdown \(rumdl\)
       .*rumdl(.exe)? check renamed.md$
+      renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it does not print
       """
