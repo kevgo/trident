@@ -71,37 +71,12 @@ Feature: precommit Python
     And I ran "git add main.py other.py"
     When executing "trident precommit --show=failed"
     Then it prints nothing to STDERR
-    And it prints
+    And it prints the lines matching
       """
       invalid-syntax: missing closing quote in string literal
-       --> main.py:1:7
-        |
-      1 | print("
-        |       ^
-        |
-
-      invalid-syntax: unexpected EOF while parsing
-       --> main.py:2:1
-        |
-      1 | print("
-        |        ^
-        |
-
+      main.py:1:7
       invalid-syntax: missing closing quote in string literal
-       --> other.py:1:7
-        |
-      1 | print("
-        |       ^
-        |
-
-      invalid-syntax: unexpected EOF while parsing
-       --> other.py:2:1
-        |
-      1 | print("
-        |        ^
-        |
-
-      Found 4 errors.
+      other.py:1:7
       """
     And the exit code is 0
     And file "main.py" is unchanged

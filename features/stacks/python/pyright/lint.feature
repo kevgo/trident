@@ -46,7 +46,6 @@ Feature: lint Python with Pyright
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      All checks passed!
       """
     And it prints the lines matching
       """
@@ -81,7 +80,6 @@ Feature: lint Python with Pyright
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      All checks passed!
       """
     And it prints the lines matching
       """

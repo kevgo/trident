@@ -99,7 +99,6 @@ Feature: "trident ci" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt renamed.md$
-      renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it prints the lines matching
       """

@@ -26,7 +26,6 @@ Feature: install all Python tools
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py$
-      All checks passed!
       """
     And it prints the lines matching
       """

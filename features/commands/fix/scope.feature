@@ -34,7 +34,6 @@ Feature: "trident fix --scope" selects which files to format
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
@@ -60,13 +59,12 @@ Feature: "trident fix --scope" selects which files to format
       2 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md untracked.md$
       """
     And it prints the lines matching
       """
@@ -107,17 +105,12 @@ Feature: "trident fix --scope" selects which files to format
       3 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md on-main.md untracked.md$
       """
     And it prints the lines matching
       """

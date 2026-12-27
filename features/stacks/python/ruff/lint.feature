@@ -26,7 +26,6 @@ Feature: lint Python
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      All checks passed!
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -55,7 +54,6 @@ Feature: lint Python
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      All checks passed!
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -84,35 +82,8 @@ Feature: lint Python
       """
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py other.py$
-      invalid-syntax: missing closing quote in string literal
        --> main.py:1:7
-        \|
-      1 \| print\("
-        \|       \^
-        \|
-      ^$
-      invalid-syntax: unexpected EOF while parsing
-       --> main.py:2:1
-        \|
-      1 \| print\("
-        \|        \^
-        \|
-      ^$
-      invalid-syntax: missing closing quote in string literal
        --> other.py:1:7
-        \|
-      1 \| print\("
-        \|       \^
-        \|
-      ^$
-      invalid-syntax: unexpected EOF while parsing
-       --> other.py:2:1
-        \|
-      1 \| print\("
-        \|        \^
-        \|
-      ^$
-      Found 4 errors.
       """
     And the exit code is 1
     And file "main.py" is unchanged

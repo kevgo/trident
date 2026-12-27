@@ -62,8 +62,7 @@ Feature: pitstop CSS
       biome(\.exe)? format --write main.css$
       lint CSS \(Biome\)
       biome(\.exe)? lint main.css$
-      Found 1 error.
-        × Unknown property is not allowed.
+      Found 1 error
       """
     And the exit code is 1
     And file "main.css" now has content

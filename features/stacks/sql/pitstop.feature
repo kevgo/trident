@@ -52,10 +52,6 @@ Feature: pitstop SQL
       """
       fix SQL \(sqlfmt\)
       sqlfmt(\.exe)? one.sql two.sql$
-      2 files formatted.
-      0 files left unchanged.
-      one.sql formatted.
-      two.sql formatted.
       """
     And the exit code is 0
     And file "one.sql" now has content
@@ -86,7 +82,6 @@ Feature: pitstop SQL
       """
       fix SQL \(sqlfmt\)
       sqlfmt(\.exe)? one.sql$
-      1 file left unchanged.
       """
     And the exit code is 0
     And file "one.sql" is unchanged

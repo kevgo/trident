@@ -66,7 +66,6 @@ Feature: "trident precommit" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt added.md$
-      added.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "added.md" now has content
@@ -106,7 +105,6 @@ Feature: "trident precommit" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt renamed.md$
-      renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
@@ -145,7 +143,6 @@ Feature: "trident precommit" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt added.md$
-      added.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """

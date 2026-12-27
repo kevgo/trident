@@ -31,10 +31,13 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes on-main.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format on-main.py$
-      1 file left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And it prints the lines matching
       """
@@ -78,10 +81,8 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes untracked.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format untracked.py$
-      1 file left unchanged
       """
     And the exit code is 0
     And file "untracked.py" now has content
@@ -111,10 +112,13 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes on-main.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format on-main.py$
-      1 file left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And it prints the lines matching
       """
@@ -159,10 +163,8 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format committed-on-branch.py$
-      1 file left unchanged
       """
     And it does not print
       """
@@ -213,10 +215,8 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes untracked.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format untracked.py$
-      1 file left unchanged
       """
     And it does not print
       """

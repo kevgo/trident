@@ -19,9 +19,16 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check on-main.md$
+      on-main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """
@@ -58,9 +65,16 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check untracked.md$
+      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """
@@ -93,9 +107,16 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check on-main.md$
+      on-main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """
@@ -133,9 +154,16 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check committed-on-branch.md$
+      committed-on-branch.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """
@@ -181,9 +209,16 @@ Feature: "trident lint" chooses the smallest "--scope" based on the workspace st
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
+      """
+    And it prints the lines matching
+      """
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check untracked.md$
+      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[\*\]
       """
     And it prints the lines matching
       """

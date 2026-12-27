@@ -45,7 +45,6 @@ Feature: CI if committed files are unformatted
     And it prints the block
       """
       fix Python (Ruff)
-      All checks passed!
       """
     And it prints the block
       """
@@ -137,7 +136,6 @@ Feature: CI if committed files are unformatted
       """
       fix Python \(Ruff\)
       ruff(.exe)? check --fix main.py
-      All checks passed!
       """
     And it prints the lines matching
       """

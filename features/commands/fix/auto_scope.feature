@@ -19,9 +19,12 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt on-main.md$
       """
     And it prints the lines matching
       """
@@ -57,9 +60,12 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
       """
     And it prints the lines matching
       """
@@ -88,9 +94,12 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt on-main.md$
       """
     And it prints the lines matching
       """
@@ -127,9 +136,12 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md$
       """
     And it prints the lines matching
       """
@@ -175,9 +187,12 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       1 Markdown
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
       """
     And it prints the lines matching
       """

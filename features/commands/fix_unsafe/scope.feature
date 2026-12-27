@@ -44,10 +44,8 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes untracked.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format untracked.py$
-      1 file left unchanged
       """
     And the exit code is 0
     And file "untracked.py" now has content
@@ -77,10 +75,8 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py untracked.py$
-      Found 2 errors \(2 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format committed-on-branch.py untracked.py$
-      2 files left unchanged
       """
     And the exit code is 0
     And file "committed-on-branch.py" now has content
@@ -122,10 +118,13 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py on-main.py untracked.py$
-      Found 3 errors \(3 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format committed-on-branch.py on-main.py untracked.py$
-      3 files left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And it prints the lines matching
       """

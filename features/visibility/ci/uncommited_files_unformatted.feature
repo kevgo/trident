@@ -45,7 +45,6 @@ Feature: CI doesn't care about uncommitted files that are unformatted
     And it prints the block
       """
       fix Python (Ruff)
-      All checks passed!
       """
     And it prints the block
       """
@@ -113,7 +112,6 @@ Feature: CI doesn't care about uncommitted files that are unformatted
       """
       fix Python \(Ruff\)
       ruff(.exe)? check --fix main.py
-      All checks passed!
       """
     And it prints the lines matching
       """

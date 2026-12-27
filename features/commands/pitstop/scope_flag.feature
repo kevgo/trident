@@ -34,7 +34,6 @@ Feature: "trident pitstop --scope" selects which files to process
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       lint Markdown \(rumdl\)
       rumdl(\.exe)? check untracked.md$
       lint all \(git diff HEAD --check\)
@@ -69,13 +68,16 @@ Feature: "trident pitstop --scope" selects which files to process
       2 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md untracked.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check committed-on-branch.md untracked.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """
@@ -121,17 +123,16 @@ Feature: "trident pitstop --scope" selects which files to process
       3 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
-      """
-    And it prints the block
-      """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md on-main.md untracked.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check committed-on-branch.md on-main.md untracked.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """

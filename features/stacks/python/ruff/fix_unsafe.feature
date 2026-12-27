@@ -34,10 +34,13 @@ Feature: unsafe-fix Python
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes main.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
-      1 file left unchanged
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And it prints the lines matching
       """

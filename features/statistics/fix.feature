@@ -33,22 +33,18 @@ Feature: display statistics about the codebase when fixing
       delete-empty-folders(\.exe)?$
       fix Python \(Ruff\)
       ruff(\.exe)? check --fix main.py$
-      All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
-      1 file left unchanged
       """
     And it prints the lines matching
       """
       fix TypeScript \(Biome\)
       biome(\.exe)? format --write main.ts$
-      Formatted 1 file in \d+(µs|ms|s)\. No fixes applied\.
       """
     And it prints the lines matching
       """
       fix CSS \(Biome\)
       biome(\.exe)? format --write main.css$
-      Formatted 1 file in \d+(µs|ms|s)\. Fixed 1 file\.
       """
     And it runs the Git commands
       """

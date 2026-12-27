@@ -19,9 +19,16 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       1 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt on-main.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check on-main.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """
@@ -62,9 +69,16 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       1 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check untracked.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """
@@ -102,9 +116,16 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       1 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      on-main.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt on-main.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check on-main.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """
@@ -146,9 +167,16 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       1 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      committed-on-branch.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt committed-on-branch.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check committed-on-branch.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """
@@ -199,9 +227,16 @@ Feature: "trident pitstop" chooses the smallest "--scope" based on the workspace
       1 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      untracked.md:1:2: [MD019] Multiple spaces (5) after # in heading [fixed]
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt untracked.md$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check untracked.md$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it prints the lines matching
       """

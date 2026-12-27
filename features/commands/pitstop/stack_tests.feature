@@ -409,10 +409,6 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       1 Markdown, 1 TypeScript
       running 5 tasks
       """
-    And it prints the block
-      """
-      running Markdown tests
-      """
     And it prints the lines matching
       """
       test Rust \(backend\)
@@ -425,6 +421,7 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       delete-empty-folders(\.exe)?$
       test Markdown \(text-runner\)
       sh(\.exe)? -c 'echo running Markdown tests'$
+      running Markdown tests
       """
     And it prints the lines matching
       """
@@ -538,34 +535,25 @@ Feature: "trident pitstop" runs the tests of the stacks that have changes
       1 Markdown, 2 Rust, 1 TypeScript
       running 5 tasks
       """
-    And it prints the block
-      """
-      running Markdown tests
-      """
-    And it prints the block
-      """
-      running Rust tests
-      """
-    And it prints the block
-      """
-      running TypeScript tests
-      """
     And it prints the lines matching
       """
       fix all \(delete empty folders\)
       delete-empty-folders(\.exe)?$
       test Markdown \(text-runner\)
       sh(\.exe)? -c 'echo running Markdown tests'$
+      running Markdown tests
       """
     And it prints the lines matching
       """
       test Rust \(backend\)
       sh(\.exe)? -c 'echo running Rust tests'$
+      running Rust tests
       """
     And it prints the lines matching
       """
       test TypeScript \(frontend\)
       sh(\.exe)? -c 'echo running TypeScript tests'$
+      running TypeScript tests
       """
     And it prints the lines matching
       """
