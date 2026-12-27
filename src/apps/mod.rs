@@ -28,10 +28,12 @@ use std::process::Command;
 /// An RTA application that takes the selected files after its fixed arguments.
 struct RtaFileCall<'a> {
     app: &'a dyn AppDefinition,
+    /// arguments for the app, without files to process
     args: Vec<String>,
     operation: Operation,
     stack: StackType,
     name: String,
+    /// the files to process, will get appended to the args by the Trident engine
     files: FilesVec,
 }
 
