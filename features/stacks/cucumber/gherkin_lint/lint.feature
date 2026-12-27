@@ -109,7 +109,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
-      sh -c .*gherkin-lint(\.cmd)?['"]? ['"]?features[/\\]+with spaces[/\\]+one.feature['"]? ['"]?features[/\\]+with spaces[/\\]+two.feature['"]+?$
+      gherkin-lint(\.cmd)?['"]? ['"]?features[/\\]+with spaces[/\\]+one.feature['"]? ['"]?features[/\\]+with spaces[/\\]+two.feature['"]+?$
       one\.feature
       two\.feature
       """
