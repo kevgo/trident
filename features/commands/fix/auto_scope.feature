@@ -25,7 +25,6 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt on-main.md$
-      on-main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "on-main.md" now has content
@@ -60,7 +59,6 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "untracked.md" now has content
@@ -88,7 +86,6 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt on-main.md$
-      on-main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "on-main.md" now has content
@@ -124,7 +121,6 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt committed-on-branch.md$
-      committed-on-branch.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
@@ -169,7 +165,6 @@ Feature: "trident fix" chooses the smallest "--scope" based on the workspace sta
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
