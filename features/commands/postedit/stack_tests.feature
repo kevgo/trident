@@ -22,14 +22,15 @@ Feature: how the "postedit" command handles stack tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident postedit --show=output"
+    When executing "trident postedit --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      lint all (git diff HEAD --check)
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And it does not print
       """

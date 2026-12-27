@@ -14,15 +14,16 @@ Feature: lint CSS
       \tcolor: red;
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint CSS (Biome)
+      lint CSS \(Biome\)
+      biome(\.exe)? lint main.css$
       """
     And the exit code is 0
     And file "main.css" is unchanged
@@ -38,15 +39,16 @@ Feature: lint CSS
         color : red ;
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint CSS (Biome)
+      lint CSS \(Biome\)
+      biome(\.exe)? lint main.css$
       """
     And the exit code is 0
     And file "main.css" is unchanged
@@ -62,15 +64,16 @@ Feature: lint CSS
         col
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 CSS
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint CSS (Biome)
+      lint CSS \(Biome\)
+      biome(\.exe)? lint main.css$
       Found 2 errors.
       """
     And the exit code is 1

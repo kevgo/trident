@@ -42,7 +42,7 @@ Feature: pitstop SQL
       """
       SELECT            id, name FROM two
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 SQL
@@ -51,10 +51,7 @@ Feature: pitstop SQL
     And it prints the lines matching
       """
       fix SQL \(sqlfmt\)
-      2 files formatted.
-      0 files left unchanged.
-      one.sql formatted.
-      two.sql formatted.
+      sqlfmt(\.exe)? one.sql two.sql$
       """
     And the exit code is 0
     And file "one.sql" now has content
@@ -75,16 +72,16 @@ Feature: pitstop SQL
       """
       SELECT INTO
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 SQL
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix SQL (sqlfmt)
-      1 file left unchanged.
+      fix SQL \(sqlfmt\)
+      sqlfmt(\.exe)? one.sql$
       """
     And the exit code is 0
     And file "one.sql" is unchanged

@@ -8,14 +8,17 @@ Feature: install all CSS tools
         color:    red;
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/biomejs/biome/releases/latest) ... ok
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix CSS (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix CSS \(Biome\)
+      biome(\.exe)? format --write main.css$
       """
     And the exit code is 0
     And file "main.css" now has content

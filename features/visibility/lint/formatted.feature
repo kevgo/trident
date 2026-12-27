@@ -32,7 +32,6 @@ Feature: lint multiple stacks
     And it prints the block
       """
       lint Python (Ruff)
-      All checks passed!
       """
     And it prints the lines
       """
@@ -67,7 +66,6 @@ Feature: lint multiple stacks
       """
       lint Python \(Ruff\)
       ruff(.exe)? check main.py
-      All checks passed!
       """
     And all files are unchanged
     And it runs the Git commands

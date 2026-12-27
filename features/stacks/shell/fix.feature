@@ -17,15 +17,18 @@ Feature: fix Shell
       }
       foo
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Shell
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Shell (shfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh$
       """
     And the exit code is 0
     And file "one.sh" is unchanged
@@ -51,15 +54,18 @@ Feature: fix Shell
       }
       foo
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 Shell
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Shell (shfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh two.sh$
       """
     And the exit code is 0
     And file "one.sh" now has content
@@ -88,15 +94,18 @@ Feature: fix Shell
       #!/usr/bin/env bash
       if [ "$1" = "a" ]
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Shell
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Shell (shfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh$
       one.sh:2:1: `if <cond>` must be followed by `then`
       """
     And the exit code is 1
@@ -112,15 +121,18 @@ Feature: fix Shell
       #!/usr/bin/env bash
       echo $1
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Shell
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Shell (shfmt)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Shell \(shfmt\)
+      shfmt(\.exe)? --write one.sh$
       """
     And the exit code is 0
     And file "one.sh" is unchanged

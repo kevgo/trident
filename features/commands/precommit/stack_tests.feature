@@ -23,14 +23,15 @@ Feature: how the "precommit" command handles stack tests
       // uncommitted Rust code on main branch
       """
     And I ran "git add main.rs"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       """
     And it does not print
       """

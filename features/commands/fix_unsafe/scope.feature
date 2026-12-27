@@ -34,18 +34,18 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
 
   Scenario: --scope=uncommitted fixes only uncommitted files
-    When executing "trident fix-unsafe --scope=uncommitted --show=output"
+    When executing "trident fix-unsafe --scope=uncommitted --show=verbose"
     Then it prints to STDERR
       """
       1 Python
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 1 error (1 fixed, 0 remaining).
-      format Python (Ruff)
-      1 file left unchanged
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes untracked.py$
+      format Python \(Ruff\)
+      ruff(\.exe)? format untracked.py$
       """
     And the exit code is 0
     And file "untracked.py" now has content
@@ -65,18 +65,18 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
 
   Scenario: --scope=branch fixes files changed on the current branch
-    When executing "trident fix-unsafe --scope=branch --show=output"
+    When executing "trident fix-unsafe --scope=branch --show=verbose"
     Then it prints to STDERR
       """
       2 Python
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 2 errors (2 fixed, 0 remaining).
-      format Python (Ruff)
-      2 files left unchanged
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py untracked.py$
+      format Python \(Ruff\)
+      ruff(\.exe)? format committed-on-branch.py untracked.py$
       """
     And the exit code is 0
     And file "committed-on-branch.py" now has content
@@ -108,18 +108,23 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
 
   Scenario: --scope=all fixes all files
-    When executing "trident fix-unsafe --scope=all --show=output"
+    When executing "trident fix-unsafe --scope=all --show=verbose"
     Then it prints to STDERR
       """
       3 Python, 1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      unsafe-fix Python (Ruff)
-      Found 3 errors (3 fixed, 0 remaining).
-      format Python (Ruff)
-      3 files left unchanged
+      unsafe-fix Python \(Ruff\)
+      ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py on-main.py untracked.py$
+      format Python \(Ruff\)
+      ruff(\.exe)? format committed-on-branch.py on-main.py untracked.py$
+      """
+    And it prints the lines matching
+      """
+      unsafe-fix TOML \(Taplo\)
+      taplo(\.exe)? format --force ruff.toml$
       """
     And the exit code is 0
     And file "committed-on-branch.py" now has content

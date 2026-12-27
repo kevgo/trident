@@ -12,15 +12,18 @@ Feature: fix JSON
       """
       { "key": "value" }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json$
       """
     And the exit code is 0
     And file "main.json" is unchanged
@@ -34,15 +37,18 @@ Feature: fix JSON
       """
       {"key":"value"}
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json$
       """
     And the exit code is 0
     And file "main.json" now has content
@@ -59,7 +65,7 @@ Feature: fix JSON
       """
       { "key":
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
@@ -67,7 +73,10 @@ Feature: fix JSON
       """
     And it prints the lines matching
       """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
       fix JSON \(Biome\)
+      biome(\.exe)? format --write main.json$
       Expected an array, an object, or a literal but instead found the end of the file
       """
     And the exit code is 1

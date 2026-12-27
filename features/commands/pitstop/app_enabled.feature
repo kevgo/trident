@@ -23,7 +23,7 @@ Feature: "trident pitstop" skips disabled applications
         }
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
@@ -32,6 +32,15 @@ Feature: "trident pitstop" skips disabled applications
     And it prints the block
       """
       delete empty folders
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print
       """
@@ -55,7 +64,7 @@ Feature: "trident pitstop" skips disabled applications
         }
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 TOML
@@ -64,6 +73,20 @@ Feature: "trident pitstop" skips disabled applications
     And it prints the block
       """
       Taplo
+      """
+    And it prints the lines matching
+      """
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format config.toml$
+      lint TOML \(Taplo\)
+      taplo(\.exe)? lint config.toml$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And it does not print
       """

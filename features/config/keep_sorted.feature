@@ -25,16 +25,18 @@ Feature: keep-sorted support
       """
 
   Scenario: keep-sorted is disabled by default
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 TOML
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format unsorted_1.toml unsorted_2.toml$
       """
     And it does not print
       """
@@ -58,15 +60,25 @@ Feature: keep-sorted support
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 2 TOML
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix TOML (keep-sorted)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(keep-sorted\)
+      keep-sorted(\.exe)? unsorted_1.toml unsorted_2.toml$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format unsorted_1.toml unsorted_2.toml$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And the exit code is 0
     And file "unsorted_1.toml" now has content
@@ -100,7 +112,7 @@ Feature: keep-sorted support
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 TOML
@@ -109,6 +121,20 @@ Feature: keep-sorted support
     And it prints the block
       """
       keep-sorted
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(keep-sorted\)
+      keep-sorted(\.exe)? unsorted_2.toml$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format unsorted_2.toml$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And file "unsorted_2.toml" now has content
       """
@@ -135,7 +161,7 @@ Feature: keep-sorted support
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 2 TOML
@@ -144,6 +170,20 @@ Feature: keep-sorted support
     And it prints the block
       """
       keep-sorted
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(keep-sorted\)
+      keep-sorted(\.exe)? unsorted_2.toml$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format unsorted_1.toml unsorted_2.toml$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And file "unsorted_2.toml" now has content
       """

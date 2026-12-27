@@ -40,7 +40,7 @@ Feature: lint SQL
       """
       select id, name from two
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -59,7 +59,7 @@ Feature: lint SQL
       """
       SELECT            id, name FROM one
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -81,7 +81,7 @@ Feature: lint SQL
       """
       SELECT FROM "
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -100,7 +100,7 @@ Feature: lint SQL
       """
       CREATE TABLE orders (id INT, total DECIMAL(10,2));
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

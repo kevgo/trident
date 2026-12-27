@@ -44,7 +44,6 @@ Feature: pitstop multiple unformatted stacks
     And it prints the block
       """
       fix Python (Ruff)
-      All checks passed!
       """
     And it prints the block
       """
@@ -108,7 +107,6 @@ Feature: pitstop multiple unformatted stacks
       """
       fix Python \(Ruff\)
       ruff(.exe)? check --fix main.py
-      All checks passed!
       """
     And it prints the lines matching
       """

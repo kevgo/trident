@@ -99,7 +99,6 @@ Feature: precommit SQL
     And it prints the lines matching
       """
       2 files had errors while formatting.
-      0 files left unchanged.
       one.sql
           sqlfmt encountered an error: Could not parse SQL at position 11: '"'
       two.sql
@@ -120,7 +119,7 @@ Feature: precommit SQL
       CREATE TABLE orders (id INT, total DECIMAL(10,2));
       """
     And I ran "git add migration.<FILE EXTENSION>"
-    When executing "trident precommit --show=output"
+    When executing "trident precommit --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
