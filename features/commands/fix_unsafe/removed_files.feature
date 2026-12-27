@@ -71,9 +71,9 @@ Feature: "trident fix-unsafe" correctly handles deleted files
     And it prints the lines matching
       """
       unsafe-fix Python \(Ruff\)
-      .*ruff(.exe)? check --fix --unsafe-fixes untracked.py$
+      ruff(.exe)? check --fix --unsafe-fixes untracked.py$
       format Python \(Ruff\)
-      .*ruff(.exe)? format untracked.py$
+      ruff(.exe)? format untracked.py$
       """
     And the exit code is 0
     And file "untracked.py" now has content
