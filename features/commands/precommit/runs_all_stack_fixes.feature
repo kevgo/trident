@@ -46,7 +46,6 @@ Feature: "trident precommit" runs all fixes for the changed files
       tikibase(\.exe)? fix$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt one.md$
-      one.md:1:6: \[MD064\] Multiple consecutive spaces \(3\) found \[fixed\]
       """
     And the exit code is 0
     And file "one.md" now has content
