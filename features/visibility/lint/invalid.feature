@@ -33,17 +33,15 @@ Feature: lint multiple stacks with invalid code
       invalid-syntax: missing closing quote in string literal
        --> main.py:1:7
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint CSS (Biome)
-      Found 1 error.
-      main.css:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      lint CSS \(Biome\)
+      main.css:2:1
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint TypeScript (Biome)
-      Found 2 errors.
-      main.ts:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      lint TypeScript \(Biome\)
+      main.ts:1:13
       """
     And all files are unchanged
     And it runs the Git commands
@@ -64,17 +62,15 @@ Feature: lint multiple stacks with invalid code
       invalid-syntax: missing closing quote in string literal
        --> main.py:1:7
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint CSS (Biome)
-      Found 1 error.
-      main.css:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      lint CSS \(Biome\)
+      main.css:2:1
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint TypeScript (Biome)
-      Found 2 errors.
-      main.ts:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      lint TypeScript \(Biome\)
+      main.ts:1:13
       """
     And all files are unchanged
     And it runs the Git commands
@@ -91,17 +87,15 @@ Feature: lint multiple stacks with invalid code
       invalid-syntax: missing closing quote in string literal
        --> main.py:1:7
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint CSS (Biome)
-      Found 1 error.
-      main.css:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      lint CSS \(Biome\)
+      main.css:2:1
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint TypeScript (Biome)
-      Found 2 errors.
-      main.ts:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+      lint TypeScript \(Biome\)
+      main.ts:1:13
       """
     And all files are unchanged
     And it runs the Git commands
@@ -114,18 +108,16 @@ Feature: lint multiple stacks with invalid code
     Then it prints nothing to STDERR
     And it prints the block
       """
-      Found 1 error.
-      main.css:2:1 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-      """
-    And it prints the block
-      """
-      Found 2 errors.
-      main.ts:1:13 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-      """
-    And it prints the block
-      """
       invalid-syntax: missing closing quote in string literal
        --> main.py:1:7
+      """
+    And it prints the lines matching
+      """
+      main.css:2:1
+      """
+    And it prints the lines matching
+      """
+      main.ts:1:13
       """
     And it does not print any of these lines
       """

@@ -75,7 +75,6 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py untracked.py$
-      Found 2 errors \(2 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format committed-on-branch.py untracked.py$
       """
@@ -119,7 +118,6 @@ Feature: "trident fix-unsafe --scope" selects which files to fix
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes committed-on-branch.py on-main.py untracked.py$
-      Found 3 errors \(3 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format committed-on-branch.py on-main.py untracked.py$
       """

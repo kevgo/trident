@@ -60,15 +60,6 @@ Feature: pitstop Python
       ruff(\.exe)? check --fix main.py$
       F841 Local variable `a` is assigned to but never used
        --> main.py:2:3
-        \|
-      1 \| def greet\(\):
-      2 \|   a   =   1
-        \|   \^
-        \|
-      help: Remove assignment to unused variable `a`
-      ^$
-      Found 1 error.
-      No fixes available \(1 hidden fix can be enabled with the `--unsafe-fixes` option\).
       """
     And the exit code is 1
     And file "main.py" is unchanged

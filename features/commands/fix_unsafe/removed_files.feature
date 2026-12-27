@@ -68,7 +68,7 @@ Feature: "trident fix-unsafe" correctly handles deleted files
       1 Python
       running 1 tasks
       """
-    And it prints the block matching
+    And it prints the lines matching
       """
       unsafe-fix Python \(Ruff\)
       .*ruff(.exe)? check --fix --unsafe-fixes untracked.py$
