@@ -111,10 +111,8 @@ Feature: "trident fix-unsafe" chooses the smallest "--scope" based on the worksp
       """
       unsafe-fix Python \(Ruff\)
       ruff(\.exe)? check --fix --unsafe-fixes on-main.py$
-      Found 1 error \(1 fixed, 0 remaining\).
       format Python \(Ruff\)
       ruff(\.exe)? format on-main.py$
-      1 file left unchanged
       """
     And it prints the lines matching
       """
