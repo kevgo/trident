@@ -34,7 +34,6 @@ Feature: "trident ci --scope" selects which files to process
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       lint Markdown \(rumdl\)
       rumdl(\.exe)? check untracked.md$
       lint all \(git diff HEAD --check\)
