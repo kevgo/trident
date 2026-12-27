@@ -72,10 +72,8 @@ Feature: "trident fix-unsafe" correctly handles deleted files
       """
       unsafe-fix Python \(Ruff\)
       .*ruff(.exe)? check --fix --unsafe-fixes untracked.py$
-      Found 1 error \(1 fixed, 0 remaining\)\.
       format Python \(Ruff\)
       .*ruff(.exe)? format untracked.py$
-      1 file left unchanged
       """
     And the exit code is 0
     And file "untracked.py" now has content

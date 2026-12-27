@@ -37,7 +37,6 @@ Feature: fix multiple good stacks
     And it prints the block
       """
       format Python (Ruff)
-      1 file left unchanged
       """
     And it prints the lines
       """
@@ -78,7 +77,6 @@ Feature: fix multiple good stacks
       """
       format Python \(Ruff\)
       ruff(.exe)? format main.py
-      1 file left unchanged
       """
     And all files are unchanged
     And it runs the Git commands

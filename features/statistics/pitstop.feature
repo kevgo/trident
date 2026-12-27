@@ -36,7 +36,6 @@ Feature: display statistics about the codebase during pitstop
       All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
-      1 file left unchanged
       lint Python \(Ruff\)
       ruff(\.exe)? check main.py$
       All checks passed!

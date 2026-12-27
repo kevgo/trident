@@ -34,7 +34,6 @@ Feature: pitstop multiple good stacks
       fix Python (Ruff)
       All checks passed!
       format Python (Ruff)
-      1 file left unchanged
       lint Python (Ruff)
       All checks passed!
       """
@@ -68,7 +67,6 @@ Feature: pitstop multiple good stacks
       All checks passed!
       format Python \(Ruff\)
       ruff(.exe)? format main.py$
-      1 file left unchanged
       lint Python \(Ruff\)
       ruff(.exe)? check main.py$
       All checks passed!

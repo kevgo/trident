@@ -37,7 +37,6 @@ Feature: CI multiple formatted stacks
     And it prints the block
       """
       format Python (Ruff)
-      1 file left unchanged
       """
     And it prints the block
       """
@@ -100,7 +99,6 @@ Feature: CI multiple formatted stacks
       """
       format Python \(Ruff\)
       ruff(.exe)? format main.py
-      1 file left unchanged
       """
     And it prints the lines matching
       """

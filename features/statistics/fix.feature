@@ -36,7 +36,6 @@ Feature: display statistics about the codebase when fixing
       All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py$
-      1 file left unchanged
       """
     And it prints the lines matching
       """

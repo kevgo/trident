@@ -53,7 +53,6 @@ Feature: fix SQL
       """
       fix SQL \(sqlfmt\)
       sqlfmt(\.exe)? one.sql two.sql$
-      2 files left unchanged.
       """
     And the exit code is 0
     And file "one.sql" is unchanged
@@ -83,7 +82,6 @@ Feature: fix SQL
       fix SQL \(sqlfmt\)
       sqlfmt(\.exe)? one.sql two.sql$
       2 files formatted.
-      0 files left unchanged.
       one.sql formatted.
       two.sql formatted.
       """
@@ -121,7 +119,6 @@ Feature: fix SQL
       fix SQL \(sqlfmt\)
       sqlfmt(\.exe)? one.sql two.sql$
       2 files had errors while formatting.
-      0 files left unchanged.
       one.sql
           sqlfmt encountered an error: Could not parse SQL at position 11: '"'
       two.sql

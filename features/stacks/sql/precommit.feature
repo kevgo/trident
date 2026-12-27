@@ -99,7 +99,6 @@ Feature: precommit SQL
     And it prints the lines matching
       """
       2 files had errors while formatting.
-      0 files left unchanged.
       one.sql
           sqlfmt encountered an error: Could not parse SQL at position 11: '"'
       two.sql

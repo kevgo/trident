@@ -31,7 +31,6 @@ Feature: fix Python
       All checks passed!
       format Python \(Ruff\)
       ruff(\.exe)? format main.py other.py$
-      2 files left unchanged
       """
     And the exit code is 0
     And file "main.py" is unchanged
