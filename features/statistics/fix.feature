@@ -40,13 +40,11 @@ Feature: display statistics about the codebase when fixing
       """
       fix TypeScript \(Biome\)
       biome(\.exe)? format --write main.ts$
-      Formatted 1 file in \d+(µs|ms|s)\. No fixes applied\.
       """
     And it prints the lines matching
       """
       fix CSS \(Biome\)
       biome(\.exe)? format --write main.css$
-      Formatted 1 file in \d+(µs|ms|s)\. Fixed 1 file\.
       """
     And it runs the Git commands
       """

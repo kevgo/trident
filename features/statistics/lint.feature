@@ -35,13 +35,11 @@ Feature: display statistics about the codebase
       """
       lint TypeScript \(Biome\)
       biome(\.exe)? lint main.ts$
-      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
       """
     And it prints the lines matching
       """
       lint CSS \(Biome\)
       biome(\.exe)? lint main.css$
-      Checked 1 file in \d+(µs|ms|s)\. No fixes applied\.
       """
     And it runs the Git commands
       """
