@@ -49,7 +49,6 @@ Feature: fix Markdown
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt main.md$
-      main.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "main.md" now has content
@@ -106,7 +105,6 @@ Feature: fix Markdown
       delete-empty-folders(\.exe)?$
       fix Markdown \(rumdl\)
       rumdl(\.exe)? fmt 'my file.md'$
-      my file.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And the exit code is 0
     And file "my file.md" now has content

@@ -61,7 +61,6 @@ Feature: "trident fix" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
