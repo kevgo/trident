@@ -12,7 +12,7 @@ Feature: lint Rust
       """
 
   Scenario: no custom linters defined
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -43,16 +43,22 @@ Feature: lint Rust
         }
       }
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Rust
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      lint Rust (my custom linter)
+      lint Rust \(my custom linter\)
+      sh(\.exe)? -c "echo 'custom linter running'"$
       custom linter running
+      """
+    And it prints the lines matching
+      """
+      lint JSON \(Biome\)
+      biome(\.exe)? lint trident.json$
       """
     And the exit code is 0
     And file "main.rs" is unchanged

@@ -12,15 +12,18 @@ Feature: fix TOML
       """
       key = "value"
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
       """
     And the exit code is 0
     And file "main.toml" is unchanged
@@ -38,15 +41,18 @@ Feature: fix TOML
       """
       key =     "other"
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml other.toml$
       """
     And the exit code is 0
     And file "main.toml" now has content
@@ -67,15 +73,18 @@ Feature: fix TOML
       """
       key = "
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 TOML
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TOML (Taplo)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TOML \(Taplo\)
+      taplo(\.exe)? format main.toml$
       error: invalid TOML
       """
     And the exit code is 1

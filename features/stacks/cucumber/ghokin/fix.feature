@@ -15,15 +15,18 @@ Feature: fix Cucumber
         Scenario: bar
           Given a step
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Cucumber
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Cucumber (Ghokin)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Cucumber \(Ghokin\)
+      ghokin(\.exe)? fmt replace main.feature$
       "main.feature" formatted
       """
     And the exit code is 0
@@ -48,15 +51,18 @@ Feature: fix Cucumber
         Scenario:   bar2
           Given   another step
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 Cucumber
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Cucumber (Ghokin)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Cucumber \(Ghokin\)
+      ghokin(\.exe)? fmt replace main.feature other.feature$
       "main.feature" formatted
       "other.feature" formatted
       """
@@ -85,17 +91,20 @@ Feature: fix Cucumber
       """
       Feat
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 Cucumber
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Cucumber (Ghokin)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Cucumber \(Ghokin\)
+      ghokin(\.exe)? fmt replace main.feature$
       Parser errors:
-      (1:1): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'
+      \(1:1\): expected: #EOF, #Language, #TagLine, #FeatureLine, #Comment, #Empty, got 'Feat'
       """
     And the exit code is 1
     And file "main.feature" is unchanged

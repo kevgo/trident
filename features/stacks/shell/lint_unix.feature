@@ -15,15 +15,16 @@ Feature: lint Shell on Unix
       #!/usr/bin/env bash
       echo "one"
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Shell
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Shell (ShellCheck)
+      lint Shell \(ShellCheck\)
+      shellcheck(\.exe)? one.sh$
       """
     And the exit code is 0
     And file "one.sh" is unchanged
@@ -41,15 +42,16 @@ Feature: lint Shell on Unix
       }
       foo
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       1 Shell
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Shell (ShellCheck)
+      lint Shell \(ShellCheck\)
+      shellcheck(\.exe)? one.sh$
       """
     And the exit code is 0
     And file "one.sh" is unchanged
@@ -69,24 +71,22 @@ Feature: lint Shell on Unix
       #!/usr/bin/env bash
       cd /tmp
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 Shell
       running 1 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Shell (ShellCheck)
+      lint Shell \(ShellCheck\)
+      shellcheck(\.exe)? one.sh two.sh$
       In one.sh line 2:
-      echo $1
-           ^-- SC2086 (info): Double quote to prevent globbing and word splitting.
-      """
-    And it prints the lines
-      """
+      echo \$1
+           \^-- SC2086 \(info\): Double quote to prevent globbing and word splitting.
       In two.sh line 2:
       cd /tmp
-      ^-----^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
+      \^-----\^ SC2164 \(warning\): Use 'cd ... \|\| exit' or 'cd ... \|\| return' in case cd fails.
       """
     And the exit code is 1
     And file "one.sh" is unchanged

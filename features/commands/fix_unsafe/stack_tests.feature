@@ -22,7 +22,7 @@ Feature: how the "fix-unsafe" command handles stack tests
       """
       // uncommitted Rust code on main branch
       """
-    When executing "trident fix-unsafe --show=output"
+    When executing "trident fix-unsafe --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

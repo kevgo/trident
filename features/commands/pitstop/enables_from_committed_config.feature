@@ -38,19 +38,29 @@ Feature: "trident pitstop" enables fixes whose config is already committed
 
       also check out [Two](two.md)
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 6 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (tikibase)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(tikibase\)
+      tikibase(\.exe)? fix$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check one.md$
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt one.md$
       """
     And the exit code is 0
     And file "one.md" now has content
@@ -73,19 +83,29 @@ Feature: "trident pitstop" enables fixes whose config is already committed
 
       also check out [Two](two.md)
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown
       running 6 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (tikibase)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(tikibase\)
+      tikibase(\.exe)? fix$
+      lint Markdown \(rumdl\)
+      rumdl(\.exe)? check one.md$
+      lint Markdown \(tikibase\)
+      tikibase(\.exe)? check$
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt one.md$
       """
     And the exit code is 0
     And file "one.md" now has content

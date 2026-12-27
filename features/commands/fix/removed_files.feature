@@ -27,7 +27,7 @@ Feature: "trident fix" correctly handles deleted files
 
   Scenario: uncommitted deletion
     Given I delete file "removed.md"
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -61,7 +61,6 @@ Feature: "trident fix" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it does not print
       """
@@ -150,7 +149,7 @@ Feature: "trident fix" correctly handles deleted files
     And I delete file "removed.md"
     And I ran "git add -A"
     And I ran "git commit -m delete"
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks

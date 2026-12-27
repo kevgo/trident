@@ -11,14 +11,15 @@ Feature: install hadolint
       FROM alpine:3.20
       USER 65534
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints the lines to STDERR
       """
       Talking to GitHub API (https://api.github.com/repos/hadolint/hadolint/releases/latest) ... ok
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      lint Dockerfile (hadolint)
+      lint Dockerfile \(hadolint\)
+      hadolint(\.exe)? Dockerfile$
       """
     And the exit code is 0
     And file "run-that-app" now has an additional line matching

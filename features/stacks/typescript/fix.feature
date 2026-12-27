@@ -12,7 +12,7 @@ Feature: fix TypeScript
       """
       console.log("hello");
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
@@ -21,6 +21,13 @@ Feature: fix TypeScript
     And it prints the block
       """
       TypeScript (Biome)
+      """
+    And it prints the lines matching
+      """
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
       """
     And the exit code is 0
     And file "main.ts" is unchanged
@@ -38,15 +45,18 @@ Feature: fix TypeScript
       """
       console.log(  "other"  );
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       2 TypeScript
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts other.ts$
       """
     And the exit code is 0
     And file "main.ts" now has content
@@ -67,15 +77,18 @@ Feature: fix TypeScript
       """
       console.log("
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 2 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
       Found 2 errors.
       """
     And the exit code is 1

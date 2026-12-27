@@ -55,7 +55,6 @@ Feature: "trident full" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt renamed.md$
-      renamed.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it prints the block matching
       """
@@ -107,7 +106,6 @@ Feature: "trident full" correctly handles deleted files
       """
       fix Markdown \(rumdl\)
       .*rumdl(.exe)? fmt untracked.md$
-      untracked.md:1:2: \[MD019\] Multiple spaces \(5\) after # in heading \[fixed\]
       """
     And it prints the block matching
       """

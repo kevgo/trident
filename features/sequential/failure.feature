@@ -11,18 +11,21 @@ Feature: sequential runs continue after a failure
         ]
       }
       """
-    When executing "trident test --sequential --show=output"
+    When executing "trident test --sequential --show=verbose"
     Then it prints to STDERR
       """
       running 3 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      test all (one)
+      test all \(one\)
+      sh(\.exe)? -c 'echo one failed && exit 3'$
       one failed
-      test all (two)
+      test all \(two\)
+      sh(\.exe)? -c 'echo two done'$
       two done
-      test all (three)
+      test all \(three\)
+      sh(\.exe)? -c 'echo three failed && exit 4'$
       three failed
       """
     And the exit code is 4

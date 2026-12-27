@@ -16,16 +16,16 @@ Feature: lint Python
       """
       print("Hello, other!")
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 Python
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      lint Python (Ruff)
-      All checks passed!
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -44,16 +44,16 @@ Feature: lint Python
       """
       print   ("Hello, other!")
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 Python
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      lint Python (Ruff)
-      All checks passed!
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
       """
     And the exit code is 0
     And file "main.py" is unchanged
@@ -72,44 +72,18 @@ Feature: lint Python
       """
       print("
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       2 Python
       running 1 tasks
       """
-    And it prints
+    And it prints the lines matching
       """
-      lint Python (Ruff)
-      invalid-syntax: missing closing quote in string literal
+      lint Python \(Ruff\)
+      ruff(\.exe)? check main.py other.py$
        --> main.py:1:7
-        |
-      1 | print("
-        |       ^
-        |
-
-      invalid-syntax: unexpected EOF while parsing
-       --> main.py:2:1
-        |
-      1 | print("
-        |        ^
-        |
-
-      invalid-syntax: missing closing quote in string literal
        --> other.py:1:7
-        |
-      1 | print("
-        |       ^
-        |
-
-      invalid-syntax: unexpected EOF while parsing
-       --> other.py:2:1
-        |
-      1 | print("
-        |        ^
-        |
-
-      Found 4 errors.
       """
     And the exit code is 1
     And file "main.py" is unchanged

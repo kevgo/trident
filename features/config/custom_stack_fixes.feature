@@ -27,20 +27,31 @@ Feature: stack-specific fixes
       """
       # some Python code
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Python
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Python (Ruff)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Python \(Ruff\)
+      ruff(\.exe)? check --fix main.py$
+      format Python \(Ruff\)
+      ruff(\.exe)? format main.py$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Python (my fix)
+      fix Python \(my fix\)
+      sh(\.exe)? -c 'echo MY FIX RAN'$
       MY FIX RAN
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -67,16 +78,24 @@ Feature: stack-specific fixes
       """
       # some Python code
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Python
       running 3 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Python (my fix)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Python \(my fix\)
+      sh(\.exe)? -c 'echo MY FIX RAN'$
       MY FIX RAN
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And it does not print any of these lines
       """
@@ -105,16 +124,18 @@ Feature: stack-specific fixes
       """
       # some Python code
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And it does not print any of these lines
       """
@@ -141,16 +162,18 @@ Feature: stack-specific fixes
         }
       }
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix all (delete empty folders)
-      fix JSON (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write trident.json$
       """
     And it does not print any of these lines
       """

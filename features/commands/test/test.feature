@@ -18,19 +18,21 @@ Feature: custom tests
       #!/usr/bin/env bash
       echo "custom test is running"
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (tests/one.sh)
+      test all \(tests/one.sh\)
+      sh(\.exe)? -c tests/one.sh$
       custom test is running
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (list all files)
+      test all \(list all files\)
+      sh(\.exe)? -c 'find . \| sort \| xargs echo'$
       . ./tests ./tests/one.sh ./trident.json
       """
     And the exit code is 0
@@ -51,14 +53,15 @@ Feature: custom tests
       echo "custom test failed"
       exit 4
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (tests/fail.sh)
+      test all \(tests/fail.sh\)
+      sh(\.exe)? -c tests/fail.sh$
       custom test failed
       """
     And the exit code is 4
@@ -73,21 +76,22 @@ Feature: custom tests
         ]
       }
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (echo unnamed)
+      test all \(echo unnamed\)
+      sh(\.exe)? -c 'echo unnamed'$
       unnamed
       """
     And the exit code is 0
     And it runs no Git commands
 
   Scenario: missing tests succeeds
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 0 tasks
@@ -107,19 +111,21 @@ Feature: custom tests
         ]
       }
       """
-    When executing "trident test --test=unit+cuke --show=output"
+    When executing "trident test --test=unit+cuke --show=verbose"
     Then it prints to STDERR
       """
       running 2 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running unit tests'$
       running unit tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (cuke)
+      test all \(cuke\)
+      sh(\.exe)? -c 'echo running cuke tests'$
       running cuke tests
       """
     And it does not print
@@ -144,14 +150,15 @@ Feature: custom tests
         }
       }
       """
-    When executing "trident test --show=output"
+    When executing "trident test --show=verbose"
     Then it prints to STDERR
       """
       running 1 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test all (unit)
+      test all \(unit\)
+      sh(\.exe)? -c 'echo running unit tests'$
       running unit tests
       """
     And it does not print

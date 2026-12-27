@@ -16,16 +16,20 @@ Feature: pitstop TypeScript
       """
       console.log(  "other"  );
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       2 TypeScript
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
-      lint TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts other.ts$
+      lint TypeScript \(Biome\)
+      biome(\.exe)? lint main.ts other.ts$
       """
     And the exit code is 0
     And file "main.ts" now has content
@@ -48,16 +52,20 @@ Feature: pitstop TypeScript
         let a = 1;
       }
       """
-    When executing "trident pitstop --show=output"
+    When executing "trident pitstop --show=verbose"
     Then it prints to STDERR
       """
       1 TypeScript
       running 3 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix TypeScript (Biome)
-      lint TypeScript (Biome)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix TypeScript \(Biome\)
+      biome(\.exe)? format --write main.ts$
+      lint TypeScript \(Biome\)
+      biome(\.exe)? lint main.ts$
       Found 3 warnings.
       """
     And the exit code is 0

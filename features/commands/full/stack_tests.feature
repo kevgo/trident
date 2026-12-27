@@ -50,26 +50,36 @@ Feature: "trident full" runs stack-specific tests
       """
       // Rust code
       """
-    When executing "trident full --show=output"
+    When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 2 Rust, 1 TypeScript
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Markdown (text-runner)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
       running Markdown tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test TypeScript (frontend)
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
       running TypeScript tests
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands
@@ -88,16 +98,34 @@ Feature: "trident full" runs stack-specific tests
     Given I ran "git checkout -b feature"
     And I ran "git rm main.rs"
     And I ran "git commit --message=delete"
-    When executing "trident full --show=output"
+    When executing "trident full --show=verbose"
     Then it prints to STDERR
       """
       1 Markdown, 1 TypeScript
       running 5 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      test Rust (backend)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      test Rust \(backend\)
+      sh(\.exe)? -c 'echo running Rust tests'$
       running Rust tests
+      """
+    And it prints the lines matching
+      """
+      test Markdown \(text-runner\)
+      sh(\.exe)? -c 'echo running Markdown tests'$
+      """
+    And it prints the lines matching
+      """
+      test TypeScript \(frontend\)
+      sh(\.exe)? -c 'echo running TypeScript tests'$
+      """
+    And it prints the lines matching
+      """
+      lint all \(git diff HEAD --check\)
+      ^git diff HEAD --check$
       """
     And the exit code is 0
     And it runs the Git commands

@@ -31,16 +31,25 @@ Feature: fix Markdown with Tikibase
 
       also check out [One](one.md)
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 2 Markdown
       running 4 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (tikibase)
-      fix Markdown (rumdl)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(tikibase\)
+      tikibase(\.exe)? fix$
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt one.md two.md$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write tikibase.json$
       """
     And the exit code is 0
     And file "one.md" is unchanged
@@ -61,17 +70,26 @@ Feature: fix Markdown with Tikibase
       """
       # Two
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 2 Markdown
       running 4 tasks
       """
-    And it prints the lines
+    And it prints the lines matching
       """
-      fix Markdown (tikibase)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(tikibase\)
+      tikibase(\.exe)? fix$
       two.md:3  added one.md to occurrences section
-      fix Markdown (rumdl)
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt one.md two.md$
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write tikibase.json$
       """
     And the exit code is 0
     And file "two.md" now has content
@@ -95,20 +113,29 @@ Feature: fix Markdown with Tikibase
 
       [e]()
       """
-    When executing "trident fix --show=output"
+    When executing "trident fix --show=verbose"
     Then it prints to STDERR
       """
       1 JSON, 1 Markdown
       running 4 tasks
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (tikibase)
+      fix all \(delete empty folders\)
+      delete-empty-folders(\.exe)?$
+      fix Markdown \(tikibase\)
+      tikibase(\.exe)? fix$
       """
-    And it prints the block
+    And it prints the lines matching
       """
-      fix Markdown (rumdl)
-      main.md:3:1: [MD042] Empty link found: [e]()
+      fix Markdown \(rumdl\)
+      rumdl(\.exe)? fmt main.md$
+      main.md:3:1: \[MD042\] Empty link found: \[e\]\(\)
+      """
+    And it prints the lines matching
+      """
+      fix JSON \(Biome\)
+      biome(\.exe)? format --write tikibase.json$
       """
     And the exit code is 0
     And file "main.md" is unchanged
