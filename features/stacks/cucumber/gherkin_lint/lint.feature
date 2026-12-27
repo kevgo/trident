@@ -100,7 +100,7 @@ Feature: lint Cucumber
       """
       Feature: ignored
       """
-    When executing "trident lint --show=output"
+    When executing "trident lint --show=verbose"
     Then it prints to STDERR
       """
       3 Cucumber
@@ -109,6 +109,7 @@ Feature: lint Cucumber
     And it prints the lines matching
       """
       lint Cucumber \(gherkin-lint\)
+      gherkin-lint(\.cmd)?['"]? ['"]?features[/\\]+with spaces[/\\]+one.feature['"]? ['"]?features[/\\]+with spaces[/\\]+two.feature['"]+?$
       one\.feature
       two\.feature
       """
