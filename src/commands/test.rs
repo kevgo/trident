@@ -1,4 +1,4 @@
-use super::{LoadFilesInScopeArgs, load_files_in_scope, load_stacks_to_test};
+use super::{LoadFilesInScopeArgs, load_files_in_scope, load_stacks_to_test, to_shell_sequence};
 use crate::cli::input::{RunArgsWithTestAndScope, ShowExt};
 use crate::config::{Config, DefaultTests};
 use crate::domain::Result;
@@ -29,6 +29,7 @@ pub fn test(
             load_stacks_to_test(scope_args, &files_in_scope)
         },
     )?;
+    let tests: Vec<_> = tests.into_iter().filter_map(to_shell_sequence).collect();
     if show.display_metadata() {
         eprintln!("running {} tasks", tests.len());
     }

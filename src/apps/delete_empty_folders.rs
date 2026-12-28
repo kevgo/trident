@@ -35,5 +35,6 @@ pub fn format_command() -> Result<Option<ToolCall>> {
         stack: None,
         name: S("delete empty folders"),
         command,
+        files: None,
     }))
 }

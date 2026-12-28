@@ -1,22 +1,73 @@
-use crate::domain::{Operation, StackType};
+use crate::domain::{FilesNonEmpty, FilesVec, Operation, StackType};
+use nonempty::NonEmpty;
 use std::fmt::Debug;
 use std::process::Command;
 
+/// A tool call as defined by an application.
+/// This struct intentionally allows invalid state (empty files)
+/// to make it easier for applications to provide their lints and fixes.
+/// The Trident framework then filters out calls without files later.
+/// This setup avoids code duplication.
 #[derive(Debug)]
 pub struct ToolCall {
     pub operation: Operation,
     pub stack: Option<StackType>,
     pub name: String,
+    /// the complete command, including any file arguments
     pub command: Command,
+    /// the files to process
+    /// - `None` = the tool takes no files on the CLI.
+    /// - `Some(files)` = the tool takes files on the CLI.
+    /// - `Some(empty vec)` = no files to process found --> skip this tool call
+    pub files: Option<FilesVec>,
 }
 
-impl From<ToolCall> for conc::Executable {
-    fn from(value: ToolCall) -> Self {
+impl ToolCall {
+    #[must_use]
+    pub fn to_tool_call_for_shell(self) -> Option<ToolCallForShell> {
         let ToolCall {
             operation,
             stack,
             name,
             command,
+            files,
+        } = self;
+        let files = match files {
+            Some(files) => {
+                let files = NonEmpty::from_vec(files.into_vec())?;
+                Some(FilesNonEmpty::from(files))
+            }
+            None => None,
+        };
+        Some(ToolCallForShell {
+            operation,
+            stack,
+            name,
+            command,
+            files,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct ToolCallForShell {
+    pub operation: Operation,
+    pub stack: Option<StackType>,
+    pub name: String,
+    /// the complete command, including any file arguments
+    pub command: Command,
+    /// the files to process, `None` = the tool takes no files on the CLI
+    pub files: Option<FilesNonEmpty>,
+}
+
+impl From<ToolCallForShell> for conc::Executable {
+    fn from(value: ToolCallForShell) -> Self {
+        let ToolCallForShell {
+            operation,
+            stack,
+            name,
+            command,
+            files: _,
         } = value;
         conc::Executable {
             name: conc_name(operation, stack, &name),
@@ -77,10 +128,11 @@ mod tests {
                 stack: Some(StackType::Cucumber),
                 name: S("my name"),
                 command,
+                files: None,
             };
             let have = format!("{give:?}");
             let want = S(
-                r#"ToolCall { operation: Fix, stack: Some(Cucumber), name: "my name", command: "echo" "one" "two" }"#,
+                r#"ToolCall { operation: Fix, stack: Some(Cucumber), name: "my name", command: "echo" "one" "two", files: None }"#,
             );
             assert_eq!(have, want);
         }
@@ -95,10 +147,11 @@ mod tests {
                 stack: None,
                 name: S("my name"),
                 command,
+                files: None,
             };
             let have = format!("{give:?}");
             let want = S(
-                r#"ToolCall { operation: Fix, stack: None, name: "my name", command: "echo" "one" "two" }"#,
+                r#"ToolCall { operation: Fix, stack: None, name: "my name", command: "echo" "one" "two", files: None }"#,
             );
             assert_eq!(have, want);
         }

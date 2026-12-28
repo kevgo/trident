@@ -1,4 +1,4 @@
-use crate::apps::{GetRTACmdArgs, get_rta_command};
+use crate::apps::RtaFileCall;
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Operation, Result, Tool};
 use crate::subshell::ToolCall;
@@ -26,34 +26,16 @@ impl Tool for Ghokin {
 impl Fix for Ghokin {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = &stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 2);
-        args.push(S("fmt"));
-        args.push(S("replace"));
-        for file in files {
-            let filename = if file.starts_with("./") {
-                file[2..].to_string()
-            } else {
-                file.to_string()
-            };
-            args.push(filename);
-        }
-        let command = get_rta_command(&GetRTACmdArgs {
+        let call = RtaFileCall {
             app: &rta::applications::Ghokin {},
-            args,
-        })?;
-        Ok(command
-            .into_iter()
-            .map(|command| ToolCall {
-                operation: Operation::Fix,
-                stack: Some(stack.stack.stack_type()),
-                name: self.to_string(),
-                command,
-            })
-            .collect())
+            args: vec![S("fmt"), S("replace")],
+            operation: Operation::Fix,
+            stack: stack.stack.stack_type(),
+            name: self.to_string(),
+            files: stack.files.except(&ignores).strip_relative_prefixes(),
+        }
+        .resolve()?;
+        Ok(call.into_iter().collect())
     }
 
     fn unsafe_fix_commands(

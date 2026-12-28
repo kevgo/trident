@@ -1,10 +1,10 @@
-use super::{LoadFilesInScopeArgs, load_files_in_scope};
+use super::{LoadFilesInScopeArgs, load_files_in_scope, to_shell_sequence};
 use crate::cli::input::{RunArgsWithScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::config::Config;
 use crate::domain::{FilesToFix, Operation, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCall};
+use crate::subshell::{self, ToolCall, ToolCallForShell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
@@ -49,7 +49,7 @@ pub fn fix_unsafe(RunArgsWithScope { run, scope }: RunArgsWithScope) -> Result<E
 pub fn determine_unsafe_fixes(
     files_to_fix: &FilesToFix,
     config: &Config,
-) -> Result<Vec<NonEmpty<ToolCall>>> {
+) -> Result<Vec<NonEmpty<ToolCallForShell>>> {
     let stacks_to_fix = files_to_fix.stacks();
     let mut stacks_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
     for stack_to_fix in stacks_to_fix {
@@ -68,6 +68,6 @@ pub fn determine_unsafe_fixes(
     }
     Ok(stacks_executables
         .into_values()
-        .filter_map(NonEmpty::from_vec)
+        .filter_map(to_shell_sequence)
         .collect())
 }

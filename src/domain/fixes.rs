@@ -1,15 +1,15 @@
 use crate::domain::StackType;
-use crate::subshell::ToolCall;
+use crate::subshell::ToolCallForShell;
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 
 #[derive(Debug)]
 pub struct Fixes {
     /// fixes that affect all files
-    pub global: Option<NonEmpty<ToolCall>>,
+    pub global: Option<NonEmpty<ToolCallForShell>>,
 
     /// fixes that affect stack-specific files
-    pub stack_specific: AHashMap<StackType, NonEmpty<ToolCall>>,
+    pub stack_specific: AHashMap<StackType, NonEmpty<ToolCallForShell>>,
 }
 
 impl Fixes {
@@ -19,7 +19,7 @@ impl Fixes {
     }
 
     /// provides all tool calls in these runnables
-    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCall> {
+    pub fn tool_calls(&self) -> impl Iterator<Item = &ToolCallForShell> {
         self.global
             .iter()
             .flatten()
@@ -39,14 +39,15 @@ impl Fixes {
 #[cfg(test)]
 mod tests {
     use crate::domain::Operation;
-    use crate::subshell::ToolCall;
+    use crate::subshell::ToolCallForShell;
 
-    fn executable() -> ToolCall {
-        ToolCall {
+    fn executable() -> ToolCallForShell {
+        ToolCallForShell {
             operation: Operation::Fix,
             stack: None,
             name: "true".to_string(),
             command: conc::shell_command("true"),
+            files: None,
         }
     }
 

@@ -39,6 +39,7 @@ impl Fix for CucumberSort {
                 stack: Some(stack.stack.stack_type()),
                 name: self.to_string(),
                 command,
+                files: None,
             })
             .collect())
     }

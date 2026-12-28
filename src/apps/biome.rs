@@ -1,4 +1,4 @@
-use crate::apps::{GetRTACmdArgs, get_rta_command};
+use crate::apps::RtaFileCall;
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Fix, Lint, Operation, Result, Tool};
 use crate::subshell::ToolCall;
@@ -28,75 +28,44 @@ impl Tool for Biome {
 impl Lint for Biome {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(None);
-        }
-        let mut args = Vec::with_capacity(files.len() + 1);
-        args.push(S("lint"));
-        args.extend(files.into_strings());
-        let command = get_rta_command(&GetRTACmdArgs {
+        RtaFileCall {
             app: &rta::applications::Biome {},
-            args,
-        })?;
-        Ok(command.map(|command| ToolCall {
+            args: vec![S("lint")],
             operation: Operation::Lint,
-            stack: Some(stack.stack.stack_type()),
+            stack: stack.stack.stack_type(),
             name: self.to_string(),
-            command,
-        }))
+            files: stack.files.except(&ignores),
+        }
+        .resolve()
     }
 }
 
 impl Fix for Biome {
     fn fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Fix)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 2);
-        args.push(S("format"));
-        args.push(S("--write"));
-        args.extend(files.into_strings());
-        let command = get_rta_command(&GetRTACmdArgs {
+        let call = RtaFileCall {
             app: &rta::applications::Biome {},
-            args,
-        })?;
-        Ok(command
-            .into_iter()
-            .map(|command| ToolCall {
-                operation: Operation::Fix,
-                stack: Some(stack.stack.stack_type()),
-                name: self.to_string(),
-                command,
-            })
-            .collect())
+            args: vec![S("format"), S("--write")],
+            operation: Operation::Fix,
+            stack: stack.stack.stack_type(),
+            name: self.to_string(),
+            files: stack.files.except(&ignores),
+        }
+        .resolve()?;
+        Ok(call.into_iter().collect())
     }
 
     fn unsafe_fix_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Vec<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::FixUnsafe)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(vec![]);
-        }
-        let mut args = Vec::with_capacity(files.len() + 3);
-        args.push(S("lint"));
-        args.push(S("--write"));
-        args.push(S("--unsafe"));
-        args.extend(files.into_strings());
-        let command = get_rta_command(&GetRTACmdArgs {
+        let call = RtaFileCall {
             app: &rta::applications::Biome {},
-            args,
-        })?;
-        Ok(command
-            .into_iter()
-            .map(|command| ToolCall {
-                operation: Operation::FixUnsafe,
-                stack: Some(stack.stack.stack_type()),
-                name: self.to_string(),
-                command,
-            })
-            .collect())
+            args: vec![S("lint"), S("--write"), S("--unsafe")],
+            operation: Operation::FixUnsafe,
+            stack: stack.stack.stack_type(),
+            name: self.to_string(),
+            files: stack.files.except(&ignores),
+        }
+        .resolve()?;
+        Ok(call.into_iter().collect())
     }
 }

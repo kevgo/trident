@@ -1,4 +1,4 @@
-use crate::apps::{GetRTACmdArgs, get_rta_command};
+use crate::apps::RtaFileCall;
 use crate::config::{Application, ApplicationSection, Config};
 use crate::domain::{DetectedStack, EnabledWhen, Lint, Operation, Result, Tool};
 use crate::subshell::ToolCall;
@@ -25,19 +25,14 @@ impl Tool for ShellCheck {
 impl Lint for ShellCheck {
     fn lint_commands(&self, stack: &DetectedStack, config: &Config) -> Result<Option<ToolCall>> {
         let ignores = config.ignores_for(self, Operation::Lint)?;
-        let files = stack.files.except(&ignores);
-        if files.is_empty() {
-            return Ok(None);
-        }
-        let command = get_rta_command(&GetRTACmdArgs {
+        RtaFileCall {
             app: &rta::applications::ShellCheck {},
-            args: files.into_strings(),
-        })?;
-        Ok(command.map(|command| ToolCall {
+            args: vec![],
             operation: Operation::Lint,
-            stack: Some(stack.stack.stack_type()),
+            stack: stack.stack.stack_type(),
             name: self.to_string(),
-            command,
-        }))
+            files: stack.files.except(&ignores),
+        }
+        .resolve()
     }
 }

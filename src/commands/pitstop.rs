@@ -1,11 +1,13 @@
 use crate::cli::input::{RunArgs, RunArgsWithTestAndScope, ShowExt};
 use crate::cli::output::print_metadata;
 use crate::commands::lint::Lints;
-use crate::commands::{LoadFilesInScopeArgs, fix, lint, load_files_in_scope, load_stacks_to_test};
+use crate::commands::{
+    LoadFilesInScopeArgs, fix, lint, load_files_in_scope, load_stacks_to_test, to_shell_sequence,
+};
 use crate::config::{Config, DefaultTests};
 use crate::domain::{FilesToFix, FilesToLint, Fixes, Result, StackType};
 use crate::git::Repo;
-use crate::subshell::{self, ToolCall};
+use crate::subshell::{self, ToolCall, ToolCallForShell};
 use ahash::AHashMap;
 use nonempty::NonEmpty;
 use std::process::ExitCode;
@@ -75,7 +77,9 @@ pub(crate) fn run_tasks(
     // step 1: discover the runnables
     let fixes = fix::determine_fixes(config, files_to_fix)?;
     let mut lints = lint::determine_lints(config, files_to_lint, repo)?;
-    lints.global.extend(tests);
+    lints
+        .global
+        .extend(tests.into_iter().filter_map(to_shell_sequence));
     if show.display_metadata() {
         // the files to lint include the files to fix
         print_metadata(
@@ -104,7 +108,7 @@ pub(crate) fn run_tasks(
     }
 
     // step 3: run concurrent sequences of stack-specific fixes and lints
-    let mut stack_executables: AHashMap<StackType, Vec<ToolCall>> = AHashMap::new();
+    let mut stack_executables: AHashMap<StackType, Vec<ToolCallForShell>> = AHashMap::new();
     for (stack_type, stack_specific_fixes) in stack_specific_fixes {
         let entry = stack_executables.entry(stack_type).or_default();
         entry.extend(stack_specific_fixes);
