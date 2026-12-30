@@ -23,13 +23,13 @@ Feature: set the "failed" output format via CLI
   Scenario: some fail
     Given a file "main.md" with content
       """
-      #      Hello
+      #     Hello
       """
     When executing "trident lint --show=failed"
     Then it prints nothing to STDERR
     And it prints the block
       """
-      main.md:1:2: [MD019] Multiple spaces (6) after # in heading [*]
+      main.md:1:2: [MD019] Multiple spaces (5) after # in heading [*]
       """
     And the exit code is 1
     And it runs the Git commands
