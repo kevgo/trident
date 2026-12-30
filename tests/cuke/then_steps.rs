@@ -164,11 +164,11 @@ fn it_does_not_print_a_block_matching(world: &mut TridentWorld, step: &Step) {
 #[then("it runs the Git commands")]
 fn it_runs_the_git_commands(world: &mut TridentWorld, step: &Step) {
     world.git_commands_verified = true;
-    let want = step.docstring.as_ref().unwrap().trim();
+    let want = step.docstring.as_ref().expect("no docstring").trim();
     let have = world.git_commands().join("\n");
     if snapshots::update_git() {
         if have != want {
-            let path = world.feature_path.clone().unwrap();
+            let path = world.feature_path.clone().unwrap(); // TODO: remove the clone
             let display_path = path.strip_prefix(&world.cwd).unwrap_or(&path);
             // starts with a newline to not append to the dots that the DotWriter prints
             println!(
@@ -228,7 +228,7 @@ fn it_prints_nothing_to_stderr(world: &mut TridentWorld) {
 #[then("it prints to STDERR")]
 fn it_prints_to_stderr(world: &mut TridentWorld, step: &Step) {
     world.stderr_verified = true;
-    let want = step.docstring.as_ref().unwrap().trim();
+    let want = step.docstring.as_ref().expect("no docstring").trim();
     let output = world.output.as_ref().expect("no command run");
     let stderr = command_stderr(&output.stderr);
     pretty::assert_eq!(want, stderr.trim());

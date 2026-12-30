@@ -2,25 +2,33 @@ Feature: ignore files in .gitignore
 
   Scenario: all Python files are ignored
     Given a Git repository
+    And a committed file "run-that-app" with content
+      """
+      delete-empty-folders 0.0.2
+      rumdl 0.2.14
+      """
     And a file ".gitignore" with content
       """
-      *.py
+      *.md
       """
     And a file ".git/info/exclude" with content
       """
       this file must exist for the .gitignore detection to work
       """
-    And a file "main.py" with content
+    And a file "main.md" with content
       """
-      # this file will get ignored
+      #     Broken file that is gitignored
       """
-    And a file "run-that-app" with content
+    When executing "trident lint --show=verbose"
+    Then it prints to STDERR
       """
-      delete-empty-folders 0.0.2
+      running 1 tasks
       """
-    When executing "trident lint --show=failed"
-    Then it prints nothing to STDERR
-    And it prints nothing to STDOUT
+    And it prints the block
+      """
+      lint all (git diff HEAD --check)
+      git diff HEAD --check
+      """
     And the exit code is 0
     And it runs the Git commands
       """
