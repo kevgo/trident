@@ -228,7 +228,7 @@ fn it_prints_nothing_to_stderr(world: &mut TridentWorld) {
 #[then("it prints to STDERR")]
 fn it_prints_to_stderr(world: &mut TridentWorld, step: &Step) {
     world.stderr_verified = true;
-    let want = step.docstring.as_ref().unwrap().trim();
+    let want = step.docstring.as_ref().expect("no docstring").trim();
     let output = world.output.as_ref().expect("no command run");
     let stderr = command_stderr(&output.stderr);
     pretty::assert_eq!(want, stderr.trim());
